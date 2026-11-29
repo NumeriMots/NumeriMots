@@ -731,7 +731,7 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 <div class="row tabs" id="recLg"><button class="btn" data-rl="fr">🇫🇷 Français</button><button class="btn" data-rl="en">🇬🇧 English</button></div>
 <div id="recL"></div><p class="dnote" id="recH" style="margin-top:12px"></p><button class="btn mb" data-st="recsP" data-t="back"></button></section>
 <section id="myStP" class="pg hide"><h2 data-t="stMine"></h2><p class="dnote" id="myN"></p><div id="myS"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section>
-<section id="cmStP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmStN"></p><div id="cmStS"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section> <section id="mpStP" class="pg hide"><h2 data-t="stMulti"></h2><p class="dnote" id="mpN"></p><div id="mpS"></div><div id="rMulti"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section>
+<section id="cmStP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmStN"></p><div class="row tabs" id="cmStLv"><button class="btn" data-cmsv="n"></button><button class="btn" data-cmsv="x"></button></div><div id="cmStS"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section> <section id="mpStP" class="pg hide"><h2 data-t="stMulti"></h2><p class="dnote" id="mpN"></p><div id="mpS"></div><div id="rMulti"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section>
 <section id="dictP" class="pg hide"><h2 data-t="chooseDict"></h2><button class="btn p mb" data-d="fr" data-t="dFr"></button><button class="btn p mb" data-d="en" data-t="dEn"></button><div id="dst" style="min-height:24px;text-align:center;color:var(--mut);margin-bottom:12px"></div><button class="btn mb" id="dback" data-t="back"></button></section>
 <section id="drawP" class="pg hide gs"><div class="gh"><div class="stg hide"></div><div class="ghr"><button class="gb" data-quit aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button><div class="ghm"></div><span class="gb gbx"></span></div></div><div class="dwc"><span class="gti"></span><h2 id="drawH" data-t="drawT"></h2><div class="tiles" id="slots"></div><div class="vcc" id="vcC"><span><b id="nvC">0</b> <i id="nvL"></i></span><span><b id="ncC">0</b> <i id="ncL"></i></span></div><p id="dmsg" data-t="drawH"></p></div><div class="row" id="vcRow"><button class="btn p" id="vow" data-t="pickV"></button><button class="btn bl" id="con" data-t="pickC"></button></div><button class="btn hide" id="vcAuto" data-t2="vcAuto"></button></section>
 <section id="gm" class="pg hide gs"><div class="gh"><div class="stg hide"></div><div class="ghr"><button class="gb" data-quit aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button><div class="ghm"></div><button class="gb mute" aria-label="Son"></button></div></div><div class="mpSt hide"><button class="btn" data-mpstop data-t2="mpHStop"></button></div>
@@ -828,10 +828,10 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 <section id="cmP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmInfo"></p>
 <div class="row tabs" id="cmLg"><button class="btn" data-cml="fr">🇫🇷 Français</button><button class="btn" data-cml="en">🇬🇧 English</button></div>
 <div id="cmB0"></div><button class="btn mb" id="cmBk" data-t="back"></button></section>
-<section id="cmLvP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmLvI"></p><p class="mph" data-lv="cmLvQ" style="margin:14px 0 2px"></p><button class="btn lvC" id="cmLvN"><span class="lvT"><span data-lv="cmLvN"></span></span><small data-lv="cmLvNS"></small></button><button class="btn p lvC" id="cmLvX"><span class="lvT"><span data-lv="cmLvX"></span><span class="lvNew" data-lv="cmLvNew"></span></span><small data-lv="cmLvXS"></small><small class="lvS" data-lv="cmLvXT"></small></button><div class="lvP" id="cmLvPg"></div><button class="btn mb" data-back data-t="back"></button></section>
+<section id="cmLvP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmLvI"></p><p class="mph" data-lv="cmLvQ" style="margin:14px 0 2px"></p><button class="btn lvC" id="cmLvN"><span class="lvT"><span data-lv="cmLvN"></span></span><small data-lv="cmLvNS"></small></button><button class="btn p lvC" id="cmLvX"><span class="lvT"><span data-lv="cmLvX"></span><span class="lvNew" data-lv="cmLvNew"></span></span><small data-lv="cmLvXS"></small><small class="lvS" data-lv="cmLvXT"></small></button><button class="btn mb" id="cmLvRk" data-net style="margin-top:6px"><span data-lv="cmLvRk"></span></button><button class="btn mb" data-back data-t="back"></button></section>
 <section id="cmAn" class="pg hide"><div class="stg" id="cmAS"></div><h2 id="cmAT"></h2><div class="win" id="cmAG" style="font-size:28px;margin:4px 0 10px"></div><div id="cmAH" class="rt"></div>
 <p class="mpw" data-t="cmWarn"></p><button class="btn p mb" id="cmAGo" data-t="cmGo" data-net></button><button class="btn mb" id="cmABack" data-t="tbLater"></button></section>
-<section id="cmRkP" class="pg hide"><h2 data-t="cmRkT"></h2><div class="row" id="cmRkNav"><button class="btn rkA" id="cmRkPrev" aria-label="-1">‹</button><select id="cmRkSel"></select><button class="btn rkA" id="cmRkNext" aria-label="+1">›</button></div>
+<section id="cmRkP" class="pg hide"><h2 data-t="cmRkT"></h2><div class="row tabs" id="cmRkLv"><button class="btn" data-cmrv="n"></button><button class="btn" data-cmrv="x"></button></div><div class="row" id="cmRkNav"><button class="btn rkA" id="cmRkPrev" aria-label="-1">‹</button><select id="cmRkSel"></select><button class="btn rkA" id="cmRkNext" aria-label="+1">›</button></div>
 <div class="row tabs" id="cmRkLg"><button class="btn" data-cmrl="fr">🇫🇷 Français</button><button class="btn" data-cmrl="en">🇬🇧 English</button></div>
 <div class="row tabs" id="cmRkTabs"><button class="btn" data-cmsc="top" data-t="top10"></button><button class="btn" data-cmsc="friends" data-t="frTab"></button></div>
 <div id="cmRkL"></div><div id="cmRkS"></div><button class="btn mb" id="cmRkBack" data-t="back" style="margin-top:16px"></button></section>
@@ -7473,12 +7473,13 @@ let CMSD=null,cmStTok=0;
 async function cmStLoad(){if(!ME||!sb||!SESS){CMSD=null;return}const id=ME.id,tok=++cmStTok;let d=null,err=false;
  try{try{await cmFlush()}catch(e){}const r=await sb.rpc("cm_my_stats");if(r.error)throw r.error;d=r.data||{}}catch(e){err=true}
  if(tok===cmStTok&&ME&&ME.id===id)CMSD={id,err,cur:d&&d.cur||cmCur(),seasons:d&&d.seasons||[],plays:d&&d.plays||[]}}
-function renderCmSt(){const B=$("cmStS");$("cmStN").textContent=ME?t("cmStN",ME.pseudo):"";
+function renderCmSt(){const B=$("cmStS"),X=cmStV==="x",N=X?12:10,CL=X?CML_X:CML_N;$("cmStN").textContent=ME?t("cmStN",ME.pseudo):"";
+ all("#cmStLv [data-cmsv]").forEach(b=>{b.textContent=t(b.dataset.cmsv==="x"?"cmLvX":"cmLvN");b.classList.toggle("on",b.dataset.cmsv===cmStV)});
  if(!ME){B.innerHTML='<p class="dnote">'+t("cmStG")+"</p>";return}
- const M=CMSD&&CMSD.id===ME.id?CMSD:null;if(!M){B.innerHTML='<p class="dnote">'+t("frLoad")+"</p>";return}
+ const D=X?CMXD:CMSD,M=D&&D.id===ME.id?D:null;if(!M){B.innerHTML='<p class="dnote">'+t("frLoad")+"</p>";return}
  if(M.err){B.innerHTML='<p class="dnote">'+t("cmStErr")+"</p>";return}
- const S=M.seasons,P=M.plays,LG=["fr","en"],cur=M.cur;if(!P.length){B.innerHTML='<p class="dnote">'+t("cmSt0")+"</p>";return}
- const fin=S.filter(x=>x.n>=10),okN=P.filter(x=>x.ok).length,dash="—";let h="";
+ const S=M.seasons,P=M.plays,LG=["fr","en"],cur=M.cur;if(!P.length){B.innerHTML='<p class="dnote">'+t(X?"cmStX0":"cmSt0")+"</p>";return}
+ const fin=S.filter(x=>x.n>=N),okN=P.filter(x=>x.ok).length,dash="—";let h="";
  // général
  h+="<h3>"+t("sGen")+"</h3>"+sg([tile(new Set(S.map(x=>x.season)).size,t("cmStSeas")),tile(fin.length,t("cmStFin")),tile(P.length,t("cmStEp")),tile(pc(okN,P.length),t("cmStOk"),okN+" / "+P.length)]);
  // les courses, en français et en anglais
@@ -7486,22 +7487,25 @@ function renderCmSt(){const B=$("cmStS");$("cmStN").textContent=ME?t("cmStN",ME.
  const ended=s=>s.filter(x=>x.season<cur&&x.pos);
  h+="<h3>"+t("cmStRaces")+"</h3>"+stb(["",FLAG.fr,FLAG.en],[
   [t("cmStSeas"),...col(s=>s.length)],
-  [t("cmStFin"),...col(s=>s.filter(x=>x.n>=10).length)],
-  [t("cmStBest"),...col(s=>{const f=s.filter(x=>x.n>=10);return f.length?"<b>"+fmtCM(Math.min(...f.map(x=>+x.total_ms)))+"</b>":dash})],
-  [t("cmStAvg"),...col(s=>{const f=s.filter(x=>x.n>=10);return f.length?fmtCM(avg(f.map(x=>+x.total_ms))):dash})],
+  [t("cmStFin"),...col(s=>s.filter(x=>x.n>=N).length)],
+  [t("cmStBest"),...col(s=>{const f=s.filter(x=>x.n>=N);return f.length?"<b>"+fmtCM(Math.min(...f.map(x=>+x.total_ms)))+"</b>":dash})],
+  [t("cmStAvg"),...col(s=>{const f=s.filter(x=>x.n>=N);return f.length?fmtCM(avg(f.map(x=>+x.total_ms))):dash})],
   [t("cmStPos"),...col(s=>{const e=ended(s);if(!e.length)return dash;const b=e.reduce((a,x)=>x.pos<a.pos?x:a);return ordN(b.pos)+" <small>/ "+b.nfin+"</small>"})],
   [t("cmStWin"),...col(s=>ended(s).filter(x=>x.pos===1).length)],
   [t("cmStPod"),...col(s=>ended(s).filter(x=>x.pos<=3).length)]])+'<p class="dnote">'+t("cmStPosN")+"</p>";
  // par épreuve
- const rows=[[t("nC"),x=>x.g==="c"],...[5,6,7,8].map(n=>[t("cmA",n),x=>x.g==="a"&&CML_N[x.idx]===n]),...DF7.map(g=>[t("m"+g.toUpperCase()),x=>x.g===g])];
+ const rows=[[t("nC"),x=>x.g==="c"],...[5,6,7,8].map(n=>[t("cmA",n),x=>x.g==="a"&&CL[x.idx]===n]),...DF7.map(g=>[t("m"+g.toUpperCase()),x=>x.g===g])];
  h+="<h3>"+t("cmStByEp")+"</h3>"+stb(["",FLAG.fr,FLAG.en],rows.map(([l,f])=>[l,...LG.map(lg=>{const a=P.filter(x=>x.lang===lg&&f(x)),o=a.filter(x=>x.ok);
   return a.length?"<b>"+pc(o.length,a.length)+"</b>"+(o.length?"<br><small>"+fmtCM(avg(o.map(x=>x.ms)))+"</small>":""):dash})]).filter(r=>r.slice(1).some(c=>c!==dash)))+'<p class="dnote">'+t("cmStByEpN")+"</p>";
  // saison par saison
  const ss=[...new Set(S.map(x=>x.season))].sort((a,b)=>b-a);
  h+="<h3>"+t("cmStHist")+"</h3>"+stb(["",FLAG.fr,FLAG.en],ss.map(n=>[t("cmSeason",n)+(n===cur?"<br><small>"+t("cmCur")+"</small>":""),...LG.map(lg=>{const x=S.find(z=>z.season===n&&z.lang===lg);if(!x)return dash;
-  if(x.n>=10)return"<b>"+fmtCM(+x.total_ms)+"</b>"+(x.pos?"<br><small>"+ordN(x.pos)+" / "+x.nfin+"</small>":"");return x.n+"/10"+(n<cur?"<br><small>"+t("cmNoFin")+"</small>":"")})]));
+  if(x.n>=N)return"<b>"+fmtCM(+x.total_ms)+"</b>"+(x.pos?"<br><small>"+ordN(x.pos)+" / "+x.nfin+"</small>":"");return x.n+"/"+N+(n<cur?"<br><small>"+t("cmNoFin")+"</small>":"")})]));
  B.innerHTML=h}
-function openCmSt(){renderCmSt();show("cmStP");if(ME)cmStLoad().then(()=>{if(!$("cmStP").classList.contains("hide"))renderCmSt()})}
+let cmStV="n";
+function cmStGo(){const v=cmStV;renderCmSt();if(!ME)return;(v==="x"?cmxStLoad():cmStLoad()).then(()=>{if(!$("cmStP").classList.contains("hide")&&cmStV===v)renderCmSt()})}
+function openCmSt(){cmStV=CM.lv==="x"?"x":"n";show("cmStP");cmStGo()}
+all("#cmStLv [data-cmsv]").forEach(b=>b.onclick=()=>{if(cmStV===b.dataset.cmsv)return;cmStV=b.dataset.cmsv;cmStGo()});
 $("stCm").onclick=openCmSt;HBP.add("cmStP");
 
 
@@ -9265,7 +9269,7 @@ Object.assign(T.en,{cmLvX:"Expert level",cmLvXs:"Expert",cmLvN:"Normal level",cm
 
 // ----- écran de choix du niveau -----
 function openCmLv(){const s=cmCur(),lf=cmLeftS(s);$("cmLvI").innerHTML="<b>"+t("cmSeason",s)+"</b> · "+esc(t("cmUntil",cmDayL(cmLast(s))))+(lf?"<br>"+esc(t("cmLeft",lf)):"");
- $("cmLvPg").innerHTML=t("cmLvPg");all("#cmLvP [data-lv]").forEach(e=>e.textContent=t(e.dataset.lv));show("cmLvP")}
+ all("#cmLvP [data-lv]").forEach(e=>e.textContent=t(e.dataset.lv));show("cmLvP")}
 $("cmLvN").onclick=()=>{cmSetLv("n");CM.st=null;openCm()};
 $("cmLvX").onclick=()=>{cmSetLv("x");CM.st=null;openCm()};
 $("cmBk").onclick=()=>openCmLv();
@@ -9602,4 +9606,31 @@ mpRound=(o=>function(){const R=MP.R;if(!gbOn()||!R.sl)return o.apply(this,argume
 mpSub=(o=>async function(a,gid){if(a&&a.p_mode==="g"&&a.p_game==="b"){const R=MP&&MP.R;a=Object.assign({},a,{p_dict:R&&R.gbl&&R.gbl!=="2"?R.gbl:null});
  let r=await o.call(this,a,gid);if(r&&r.error)r=await o.call(this,Object.assign({},a,{p_game:"q",p_detail:"b"}),gid);return r}return o.apply(this,arguments)})(mpSub);
 NW0.push({d:"2026-11-28",e:"⚔️",t:"Nouveau : la Bataille de défis",b:"• Le **Grand Prix** (Multijoueur › salon) a un 3e mode : la **Bataille de défis**, rien que des défis !\n• Tout le monde répond en même temps, sans buzzer, une seule proposition : les plus rapides marquent les points de la Formule 1.\n• L'hôte choisit la langue (**français**, **anglais** ou **les deux**) et le nombre de **tours** (1, 2 ou 3) : à chaque tour, chaque défi passe une fois."});
+// ===== v38 : statistiques de la Course des as Expert ; touche Classements (normal et expert) sur l'écran du choix du niveau =====
+Object.assign(T.fr,{cmLvRk:"🏆 Classements",cmStX0:"Aucune épreuve expert jouée pour l'instant. Lance-toi !"});
+Object.assign(T.en,{cmLvRk:"🏆 Leaderboards",cmStX0:"No expert rounds played yet. Give it a go!"});
+// statistiques expert : reconstituées à partir de mes épreuves (cmx_state) et de ma place (cmx_rank), saison par saison
+let CMXD=null,cmxTok=0;
+const cmMaxX=i=>CMST_X[i]==="c"?45000:30000;
+async function cmxStLoad(){if(!ME||!sb||!SESS){CMXD=null;return}const id=ME.id,tok=++cmxTok;let d=null,err=false;
+ try{try{await cmFlush()}catch(e){}const cur=cmCur(),q=[];
+  for(let s=CMX0;s<=cur;s++)for(const lg of["fr","en"])q.push(Promise.all([sb.rpc("cmx_state",{p_season:s,p_lang:lg}),sb.rpc("cmx_rank",{p_season:s,p_lang:lg,p_scope:"top"})]).then(([a,b])=>{
+   if(a.error)throw a.error;if(b.error)throw b.error;return{s,lg,st:a.data||{},me:(b.data||[]).find(x=>x.me)}}));
+  const R=await Promise.all(q),seasons=[],plays=[];
+  R.forEach(({s,lg,st,me})=>{const dr={};(st.draws||[]).forEach(z=>{if(z&&z.d)dr[z.idx]=z.d.g});
+   const df=sh(cmDL(s),rngOf("cmx|"+s+"|"+lg)).slice(0,4),ps=(st.plays||[]).filter(p=>p&&p.idx!=null&&p.idx<CMST_X.length);
+   ps.forEach(p=>{const k=CMST_X[p.idx],g=k==="d"?(p.g||dr[p.idx]||df[CMST_X.slice(0,p.idx).filter(z=>z==="d").length]):k;
+    plays.push({season:s,lang:lg,idx:p.idx,g,ok:!!(p.done&&p.ok),ms:+p.ms||0})});
+   if(ps.length||me)seasons.push({season:s,lang:lg,n:me?me.n|0:ps.length,
+    total_ms:me?+me.total_ms:ps.reduce((a,p)=>a+(p.done&&p.ok?+p.ms:cmMaxX(p.idx)),0),pos:me&&me.pos||null,nfin:me?me.nfin|0:0})});
+  d={cur,seasons,plays}}catch(e){err=true}
+ if(tok===cmxTok&&ME&&ME.id===id)CMXD={id,err,cur:d?d.cur:cmCur(),seasons:d?d.seasons:[],plays:d?d.plays:[]}}
+// classements : onglets Niveau normal / Niveau expert
+cmRkNav=(o=>function(){const r=o.apply(this,arguments);all("#cmRkLv [data-cmrv]").forEach(b=>{b.textContent=t(b.dataset.cmrv==="x"?"cmLvX":"cmLvN");b.classList.toggle("on",b.dataset.cmrv===CM.lv)});return r})(cmRkNav);
+all("#cmRkLv [data-cmrv]").forEach(b=>b.onclick=()=>{if(CM.lv===b.dataset.cmrv)return;cmSetLv(b.dataset.cmrv);CM.st=null;cmRank(cmR.s)});
+// ouverts depuis le choix du niveau : le retour y ramène
+let cmRkLvGo=0;
+cmRank=(o=>function(){if($("cmRkP").classList.contains("hide"))cmR.lv0=cmRkLvGo;cmRkLvGo=0;return o.apply(this,arguments)})(cmRank);
+$("cmLvRk").onclick=()=>{cmRkLvGo=1;cmRank(cmCur(),cmLg())};
+$("cmRkBack").onclick=()=>cmR.lv0?openCmLv():openCm();
 </script></body></html>
