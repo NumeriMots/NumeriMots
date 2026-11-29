@@ -705,7 +705,7 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 <section id="dailyP" class="pg hide"><h2 data-t="pD"></h2><p id="dInfo" class="dnote"></p><p id="serL" class="serL hide"></p><div id="dList"></div>
 <button class="btn mb" id="dPs" style="font-size:16px;padding:12px"></button><button class="btn mb" data-back data-t="back"></button></section>
 <section id="rankP" class="pg hide"><h2 data-t="a3RkT"></h2><div class="rkg"><button class="btn" id="rkGP" aria-label="‹">‹</button><div class="rkgt"><b id="rkT"></b><small id="rkD"></small></div><button class="btn" id="rkGN" aria-label="›">›</button></div><div class="seg" id="rkTabs"><button class="btn" data-sc="top" data-t="a3Top"></button><button class="btn" data-sc="friends" data-t="a3Fr"></button></div><div id="rkMd"></div><div class="row" id="rkNav"><button class="btn rkA" id="rkPrev" aria-label="-1">‹</button><select id="rkSel"></select><button class="btn rkA" id="rkNext" aria-label="+1">›</button></div><div class="row hide" id="wkNav"><button class="btn rkA" id="wkPrev" aria-label="-1">‹</button><select id="wkSel"></select><button class="btn rkA" id="wkNext" aria-label="+1">›</button></div><div id="rkL"></div><div id="rkPlay"></div><div id="rkSer"></div><div id="rkS"></div><button class="btn mb" id="rkBack" data-t="back" style="margin-top:16px"></button></section>
-<section id="durP" class="pg hide"><h2 id="durT"></h2><p style="text-align:center;color:var(--mut)" data-t="dur"></p><div id="durB"></div><button class="btn mb" id="durBack" data-t="back"></button></section>
+<section id="durP" class="pg hide"><h2 id="durT"></h2><div id="durLgW" class="hide"><p style="text-align:center;color:var(--mut)" id="durLgQ"></p><div class="row tabs" id="durLg"><button class="btn" data-dlg="fr">🇫🇷 Français</button><button class="btn" data-dlg="en">🇬🇧 English</button></div></div><p style="text-align:center;color:var(--mut)" data-t="dur"></p><div id="durB"></div><div id="durSt" style="min-height:24px;text-align:center;color:var(--mut)"></div><button class="btn mb" id="durBack" data-t="back"></button></section>
 <section id="freeP" class="pg hide"><h2 data-t="pF"></h2>
 <div class="mrow"><button class="btn p mb" data-m="l"><span data-t="mL"></span><small class="sub" data-t="s30"></small></button><button class="info" data-info="L">?</button></div>
 <div class="mrow"><button class="btn p mb" data-m="c"><span data-t="mC"></span><small class="sub" data-t="s45"></small></button><button class="info" data-info="C">?</button></div>
@@ -924,8 +924,9 @@ all("[data-r]").forEach(b=>b.onclick=()=>showRule(b.dataset.r));$("rback").oncli
 all("[data-p]").forEach(b=>b.onclick=()=>{const ty=b.dataset.p;{const go=()=>{closeModal();trn=null;chNav=false;dfNav=false;dur={l:30,c:45};party={type:ty,steps:ty==="n"?mkNS():mkQS(),i:0,total:0};clrS(ty);$("dst").textContent="";show("dictP")};getS()[ty]?modal(t("pO"),"<p>"+t("over")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:go}]):go()}});
 all("[data-m]").forEach(b=>b.onclick=()=>{party=null;trn=null;chNav=false;dfNav=false;dur={l:30,c:45};mode=b.dataset.m;if(mode==="c")startC();else{$("dst").textContent="";show("dictP")}});
 all("[data-tm]").forEach(b=>b.onclick=()=>{const g=b.dataset.tm;durDf=false;party=null;trn=g;chNav=false;dfNav=false;$("durT").textContent=t("m"+g.toUpperCase());if(g==="w"){dur={l:30,c:45};mode="w";$("dst").textContent="";show("dictP");return}
+ $("durLgW").classList.toggle("hide",g!=="l");$("durSt").textContent="";if(g==="l")durLgUI();
  const o=g==="l"?[30,60,0]:[45,90,0];$("durB").innerHTML=o.map(v=>'<button class="btn p mb" data-du="'+v+'">'+(v?t("secs",v):t("inf"))+"</button>").join("");
- all("[data-du]").forEach(x=>x.onclick=()=>{dur[g]=+x.dataset.du;mode=g;if(g==="c")startC();else{$("dst").textContent="";show("dictP")}});show("durP")});
+ all("[data-du]").forEach(x=>x.onclick=()=>{dur[g]=+x.dataset.du;mode=g;if(g==="c")startC();else if(g==="l")durGoL();else{$("dst").textContent="";show("dictP")}});show("durP")});
 $("durBack").onclick=()=>show(durDf?"dfMenu":"trainP");
 // sauvegarde
 const SK="fwsave3";
@@ -935,7 +936,7 @@ function clrS(ty){const o=getS();delete o[ty];putS(o)}
 function rsv(){const o=getS();["n","q"].forEach(ty=>{const b=$("res"+ty),x=o[ty];b.classList.toggle("hide",!x);if(x)b.textContent=t("resume",x.i+1,(x.st||(ty==="n"?NS0:QS0)).length).replace("{p}",x.total)})}
 ["n","q"].forEach(ty=>$("res"+ty).onclick=()=>{const x=getS()[ty];if(!x)return;trn=null;dur={l:30,c:45};party={type:ty,steps:x.st||(ty==="n"?NS0:QS0),i:x.i,total:x.total,sec:x.sec||0};$("dst").textContent="";show("dictP");goDict(x.dl)});
 all("[data-d]").forEach(b=>b.onclick=()=>goDict(b.dataset.d));
-function quitGame(){if(tbx)return tbLeave();if(cmx)return cmLeave();if(daily&&!daily.done)dFinish();const wasD=daily,wc=chl&&chl.opp&&!chl.fin?chl.opp.i:null;if(wc){const e=chFind(wc);if(e){e.st="done";chSave(e)}}chl=null;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;party=null;daily=null;closeModal();setStage();if(wasD)openDaily();else if(wc)chOpenId(wc);else if(chNav)openChMenu();else if(dfNav)show("dfMenu");else show("soloP")}
+function quitGame(){if(tbx)return tbLeave();if(cmx)return cmLeave();if(daily&&!daily.done)dFinish();const wasD=daily,wc=chl&&chl.opp&&!chl.fin?chl.opp.i:null;if(wc){const e=chFind(wc);if(e){e.st="done";chSave(e)}}chl=null;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;party=null;daily=null;closeModal();setStage();if(wasD)openDaily();else if(wc)chOpenId(wc);else if(chNav)openChMenu();else if(dfNav)show("dfMenu");else show(lastHub==="freeP"||lastHub==="trainP"?lastHub:"soloP")}
 all("[data-quit]").forEach(b=>b.onclick=()=>tbx?tbQuitAsk():cmx?cmQuitAsk():MP?(MP.host?mpStopAsk():mpLeaveAsk()):chl&&chl.opp&&!chl.fin?modal(t("quit"),"<p>"+t("chQuitQ")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:()=>{closeModal();over?quitGame():chEndNow()}}]):daily&&!daily.done?modal(t("quit"),"<p>"+t("quitD")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:()=>{dFinish();quitGame()}}]):party?modal(t("quit"),"<p>"+t(party.i>0?"quitS":"quitQ")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:quitGame}]):quitGame());
 $("tomenu").onclick=quitGame;
 function runStep(){mode=party.steps[party.i];dfIs(mode)?startDf(mode):mode==="c"?startC():mode==="l"?startL():startW()}
@@ -3004,7 +3005,7 @@ $("dfBack").onclick=()=>{dfNav=false;if(dfFrom==="chMenu")return openChMenu();sh
 all("[data-df]").forEach(b=>b.onclick=()=>{const g=b.dataset.df,fc=dfFrom==="chMenu";party=null;trn=null;daily=null;chl=null;chNav=fc;dfNav=!fc;dur={l:30,c:45};dfDu=30;mode=g;
  const go=()=>{if(g==="k")startDf("k");else{$("dst").textContent="";show("dictP")}};
  if(dfFrom!=="trainP")return go();
- durDf=true;$("durT").textContent=t("m"+g.toUpperCase());$("durB").innerHTML=[30,60,0].map(v=>'<button class="btn p mb" data-ddu="'+v+'">'+(v?t("secs",v):t("inf"))+"</button>").join("");
+ durDf=true;$("durLgW").classList.add("hide");$("durSt").textContent="";$("durT").textContent=t("m"+g.toUpperCase());$("durB").innerHTML=[30,60,0].map(v=>'<button class="btn p mb" data-ddu="'+v+'">'+(v?t("secs",v):t("inf"))+"</button>").join("");
  all("[data-ddu]").forEach(x=>x.onclick=()=>{dfDu=+x.dataset.ddu;mode=g;go()});show("durP")});
 // fenêtre « règles du défi » avant un défi de la Partie classique en multijoueur
 document.addEventListener("click",e=>{const b=e.target.closest("[data-dfr]");if(!b)return;const g=b.dataset.dfr.toUpperCase();modal(t("m"+g),t("i"+g)+t(isGP()?"gpProc":"dfProc"),[{l:t("close"),c:"p",f:closeModal}])});
@@ -9633,4 +9634,16 @@ let cmRkLvGo=0;
 cmRank=(o=>function(){if($("cmRkP").classList.contains("hide"))cmR.lv0=cmRkLvGo;cmRkLvGo=0;return o.apply(this,arguments)})(cmRank);
 $("cmLvRk").onclick=()=>{cmRkLvGo=1;cmRank(cmCur(),cmLg())};
 $("cmRkBack").onclick=()=>cmR.lv0?openCmLv():openCm();
+// ===== v39 : touche Menu de fin de jeu → menu du mode (Partie rapide / Entraînement) ; Chasse aux mots en entraînement : langue et durée sur un seul écran =====
+Object.assign(T.fr,{durLgQ:"Choisis la langue"});Object.assign(T.en,{durLgQ:"Choose the language"});
+// dernier menu traversé avant de lancer un jeu
+let lastHub="soloP";
+const HUBS=new Set(["home","soloP","freeP","trainP","origP","dailyP","dfMenu","chMenu","mpMenu","cmP","cmLvP","statsP"]);
+onShow=(o=>function(id){if(HUBS.has(id))lastHub=id;return o.apply(this,arguments)})(onShow);
+// langue de la Chasse aux mots en entraînement, retenue sur le téléphone
+function durLg(){let v=null;try{v=localStorage.getItem("fwtrlg")}catch(e){}return v==="fr"||v==="en"?v:(L==="en"?"en":"fr")}
+function durLgUI(){const v=durLg();$("durLgQ").textContent=t("durLgQ");all("#durLg [data-dlg]").forEach(b=>b.classList.toggle("on",b.dataset.dlg===v))}
+all("#durLg [data-dlg]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("fwtrlg",b.dataset.dlg)}catch(e){}durLgUI()});
+async function durGoL(){const B=all("#durB [data-du]");B.forEach(b=>b.disabled=true);$("durSt").textContent=t("loading");
+ try{await goDict(durLg())}finally{B.forEach(b=>b.disabled=false);$("durSt").textContent=""}}
 </script></body></html>
