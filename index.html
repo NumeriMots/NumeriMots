@@ -9793,4 +9793,112 @@ Object.assign(T.en,{sprNext:"✗ Missed! Next word (you can come back to it)",sp
  sprHX:"Your special challenge: 8 words (7, 8, 9 and 10 letters, twice), always 10 letters drawn (so some are decoys), no Shuffle button, in 2 minutes. A wrong guess moves you on to the next word, but you can come back to it. One attempt only, to play before the season ends. Find all 8 words to become a ⭐ Legend!",
  sprConfX:"<p>One attempt only: 8 words (7, 8, 9 and 10 letters, twice), 10 letters drawn including decoys, no Shuffle button, 2 minutes. A wrong guess moves you on to the next word: you can come back to it.</p><p>Ready?</p>"});
 
+// ===== 06/12 (2) : Nombre cible en Expert — le calcul en lignes a, b, c, d, e (résultats cachés), explications ; date limite du Super Sprint final =====
+// Chaque ligne : plaque ou lettre, opération, plaque ou lettre. Aucune valeur affichée, aucune alerte avant Valider :
+// tout est vérifié d'un coup (une seule tentative). Effacer une ligne efface aussi les lignes qui s'en servent.
+const XNL="abcde";let XN={ln:[],cur:{a:null,o:null,b:null},ans:null,arm:false,id:0};
+const xnReset=()=>{XN={ln:[],cur:{a:null,o:null,b:null},ans:null,arm:false,id:0}};
+const xnLt=id=>{const i=XN.ln.findIndex(x=>x.id===id);return i<0?"?":XNL[i]};
+const xnSame=(x,y)=>!!(x&&y&&(x.p!=null?x.p===y.p:x.l===y.l));
+const xnTx=k=>k==null?"":k.p!=null?String(items[k.p].v):xnLt(k.l);
+function xnUsed(){const p=new Set(),l=new Set(),f=k=>{if(!k)return;if(k.p!=null)p.add(k.p);else l.add(k.l)};XN.ln.forEach(x=>{f(x.a);f(x.b)});return{p,l}}
+function xnInCur(k){const c=XN.cur;return xnSame(c.a,k)||xnSame(c.b,k)}
+function xnFree(k){const U=xnUsed();return k.p!=null?!U.p.has(k.p):!U.l.has(k.l)}
+// effacer une ligne et toutes celles qui en dépendent
+function xnDel(id){const rm=new Set([id]);let ch=true;while(ch){ch=false;for(const x of XN.ln)if(!rm.has(x.id)&&[x.a,x.b].some(k=>k&&k.l!=null&&rm.has(k.l))){rm.add(x.id);ch=true}}
+ XN.ln=XN.ln.filter(x=>!rm.has(x.id));const c=XN.cur;["a","b"].forEach(s=>{if(c[s]&&c[s].l!=null&&rm.has(c[s].l))c[s]=null});if(XN.ans&&XN.ans.l!=null&&rm.has(XN.ans.l))XN.ans=null}
+function xnTap(k){if(cl||over)return;msg("","","cmsg");
+ if(XN.arm){XN.arm=false;if(xnFree(k)&&!xnInCur(k))XN.ans=xnSame(XN.ans,k)?null:k;return xpR()}
+ const c=XN.cur;if(xnSame(c.a,k)){c.a=null;return xpR()}if(xnSame(c.b,k)){c.b=null;return xpR()}
+ if(!xnFree(k))return;if(!c.a)c.a=k;else if(!c.b)c.b=k;else return;xnCommit();xpR()}
+function xnCommit(){const c=XN.cur;if(!(c.a&&c.o&&c.b)||XN.ln.length>=5)return;const L={id:++XN.id,a:c.a,o:c.o,b:c.b};XN.ln.push(L);XN.cur={a:null,o:null,b:null};
+ if(XN.ans&&!xnFree(XN.ans))XN.ans=null}
+// valeur de la réponse (seules les lignes utiles comptent) ; null si un calcul utile est impossible
+function xnEval(){const V={},need=new Set(),val=k=>k==null?null:k.p!=null?items[k.p].v:V[k.l];
+ const mark=k=>{if(k&&k.l!=null&&!need.has(k.l)){need.add(k.l);const L=XN.ln.find(x=>x.id===k.l);if(L){mark(L.a);mark(L.b)}}};mark(XN.ans);let bad=0;
+ for(const L of XN.ln){const x=val(L.a),y=val(L.b);let r=null;if(x!=null&&y!=null){r=L.o==="+"?x+y:L.o==="−"?x-y:L.o==="×"?x*y:y?x/y:NaN;if(!(r>0)||!Number.isInteger(r))r=null}V[L.id]=r;if(r==null&&need.has(L.id))bad=1}
+ return{v:XN.ans&&!bad?val(XN.ans):null,V}}
+// affichage
+xpKeys=function(){$("xpK").innerHTML=["+","−","×","÷"].map(o=>'<button class="btn" data-xk="'+o+'">'+o+"</button>").join("")+
+ '<button class="btn" data-xk="del" aria-label="⌫">⌫</button><button class="btn sm" data-xk="clr" style="grid-column:span 3">'+t("xpAll")+"</button>"};
+xpR=function(){if(!xpOn())return;const U=xnUsed(),c=XN.cur;items.forEach((x,i)=>x.u=U.p.has(i)?1:0);
+ sa=c.a&&c.a.p!=null?c.a.p:null;sz=c.b&&c.b.p!=null?c.b.p:null;so=null;rdC();
+ if(XN.arm)all("#pl .plate").forEach(e=>{if(!e.disabled)e.classList.add("arm")});
+ const off=cl||over,sl=(k,ph)=>k?"<span>"+esc(xnTx(k))+"</span>":'<span class="xnS">'+ph+"</span>";
+ let h=XN.ln.map((L,i)=>'<div class="xnl"><b class="xnB">'+XNL[i]+"</b> = "+esc(xnTx(L.a))+" "+L.o+" "+esc(xnTx(L.b))+(off?"":'<button class="xnD" data-xd="'+L.id+'" aria-label="✕">✕</button>')+"</div>").join("");
+ if(XN.ln.length<5&&!off)h+='<div class="xnl cur"><b class="xnB">'+XNL[XN.ln.length]+"</b> = "+sl(c.a,"?")+" "+(c.o?"<span>"+c.o+"</span>":'<span class="xnS">○</span>')+" "+sl(c.b,"?")+"</div>";
+ $("xpS").innerHTML=h;
+ $("xpLt").innerHTML=XN.ln.map((L,i)=>{const u=U.l.has(L.id),s=xnInCur({l:L.id}),a=XN.arm&&!u&&!s;
+  return'<button class="plate xnP'+(u?" used":"")+(s?" sel":"")+(a?" arm":"")+'" data-xl="'+L.id+'"'+(u||off?" disabled":"")+">"+XNL[i]+"</button>"}).join("");
+ const A=$("xpA");A.innerHTML=t("xnAns")+' <b class="xnB'+(XN.ans?"":" e")+'">'+(XN.ans?esc(xnTx(XN.ans)):"?")+"</b>";A.classList.toggle("arm",XN.arm);A.disabled=off;
+ $("xpH0").textContent=t(XN.arm?"xnArm":"xpH0")};
+// commandes
+$("pl").onclick=e=>{if(!xpOn())return pickC(e);const b=e.target.closest("[data-i]");if(!b||b.disabled)return;const i=+b.dataset.i;if(i>5||!items[i])return;xnTap({p:i})};
+$("xpK").onclick=e=>{const b=e.target.closest("[data-xk]");if(!b||!xpOn()||cl||over)return;const k=b.dataset.xk,c=XN.cur;msg("","","cmsg");XN.arm=false;
+ if(k==="clr"){xnReset()}
+ else if(k==="del"){if(c.b)c.b=null;else if(c.o)c.o=null;else if(c.a)c.a=null;else if(XN.ans)XN.ans=null;else if(XN.ln.length)xnDel(XN.ln[XN.ln.length-1].id)}
+ else{c.o=c.o===k?null:k;xnCommit()}xpR()};
+$("xpOk").onclick=()=>{if(!xpOn()||cl||over)return;XN.arm=false;if(!XN.ans){msg(t("xnNoAns"),"ko","cmsg");return xpR()}
+ const r=xnEval();cmx.xpN={ln:XN.ln.map((L,i)=>({x:XNL[i],a:xnTx(L.a),o:L.o,b:xnTx(L.b),r:r.V[L.id]})),ans:xnTx(XN.ans)};
+ bv=r.v==null?null:r.v;if(bv===tgt)bt=Math.min(dEl(),45000);cEnd()};
+// mise en place des éléments (lettres, case Réponse) et remise à zéro à chaque épreuve
+{const X=$("xpx");X.insertAdjacentHTML("afterbegin",'<div class="xnLt" id="xpLt"></div>');$("xpOk").insertAdjacentHTML("beforebegin",'<button class="btn" id="xpA"></button>');
+ $("xpLt").onclick=e=>{const b=e.target.closest("[data-xl]");if(!b||b.disabled)return;xnTap({l:+b.dataset.xl})};
+ $("xpS").onclick=e=>{const b=e.target.closest("[data-xd]");if(!b||cl||over)return;msg("","","cmsg");XN.arm=false;xnDel(+b.dataset.xd);xpR()};
+ $("xpA").onclick=()=>{if(!xpOn()||cl||over)return;msg("","","cmsg");if(XN.ans&&!XN.arm){XN.ans=null;return xpR()}XN.arm=!XN.arm;xpR()};
+ $("xpS").classList.add("xn")}
+startC=(o=>function(){if(cmx&&cmx.xp)xnReset();return o.apply(this,arguments)})(startC);
+// résultats : le détail des lignes, valeurs révélées
+cmEnd=(o=>function(){const x=cmx,r=o.apply(this,arguments);try{if(x&&x.xp&&x.g==="c"){const N=x.xpN;let h='<div class="xnR"><p><b>'+t("xpYour")+"</b></p>";
+  if(!N||!N.ln.length&&!N.ans)h+="<p>"+t("none")+"</p>";else{N.ln.forEach(L=>{h+='<div class="xnl"><b class="xnB">'+L.x+"</b> = "+esc(L.a)+" "+L.o+" "+esc(L.b)+" = "+(L.r==null?'<span class="ko">✗</span>':"<b>"+L.r+"</b>")+"</div>"});
+   h+='<p class="xnRa">'+t("xnAns")+" <b>"+esc(N.ans||"?")+"</b>"+(bv!==null?" = <b>"+bv+"</b>":' · <span class="ko">'+t("xnImp")+"</span>")+"</p>"}
+  $("extra").insertAdjacentHTML("afterbegin",h+"</div>")}}catch(e){}return r})(cmEnd);
+// première épreuve de chiffres en Expert après la mise à jour : fenêtre d'explication (une seule fois)
+const XNK="nmXnSeen";
+cmAnnShow=(o=>function(i){const r=o.apply(this,arguments);try{if(CM.lv==="x"&&CMST[i]==="c"&&!localStorage.getItem(XNK)){localStorage.setItem(XNK,"1");
+ modal(t("xnT"),t("xnB"),[{l:t("xnOk"),c:"p",f:closeModal}])}}catch(e){}return r})(cmAnnShow);
+Object.assign(T.fr,{xpL:"Tes calculs",xpH:"Les résultats restent cachés : à toi de calculer de tête !",xpH0:"Touche une plaque ou une lettre, une opération, puis une autre plaque ou lettre",
+ xnArm:"Touche la lettre (ou la plaque) qui donne ton résultat",xnAns:"Réponse :",xnNoAns:"Choisis ta réponse : touche la case Réponse, puis une lettre.",xnImp:"calcul impossible",xnOk:"Compris ! ▶",
+ xnT:"🆕 Nouveau : le calcul en lignes",
+ xnB:"<p>En Nombre cible Expert, tu écris maintenant ton calcul <b>ligne par ligne</b>, comme en niveau normal, mais <b>les résultats restent cachés</b> : chaque ligne devient une lettre (a, b, c, d, e).</p>"+
+  '<div class="xnEx"><div><b class="xnB">a</b> = 75 × 4</div><div><b class="xnB">b</b> = a + 8</div><div>Réponse : <b class="xnB">b</b></div></div>'+
+  "<p>• Une ligne : une plaque ou une lettre, une opération, puis une autre plaque ou lettre.<br>• Une lettre se réutilise comme une plaque, une seule fois.<br>• Touche ✕ pour effacer une ligne (les lignes qui s'en servent sont effacées aussi).<br>• À la fin, touche la case <b>Réponse</b> puis la lettre qui donne ton résultat.</p>"+
+  "<p>⚠️ Aucune indication pendant le calcul, même si une ligne est impossible : tout est vérifié quand tu touches <b>Valider</b>. Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p>",
+ cmAcX:"<p>Six plaques et un nombre à trouver, <b>de tête</b> : écris ton calcul ligne par ligne. Chaque ligne devient une lettre (a, b, c, d, e) et <b>sa valeur reste cachée</b>.</p><p>À la fin, touche la case <b>Réponse</b> puis la lettre qui donne ton résultat. Aucune indication avant Valider.</p><p>⚠️ Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p><p>⏱ 45 secondes maximum.</p>",
+ cmLvXS:"12 épreuves · 10 lettres dont des leurres, sans Mélanger · calcul de tête, résultats cachés · une seule tentative",
+ sprDl:"⏳ À jouer avant le {n} à 23 h 59 (2 semaines maximum)"});
+Object.assign(T.en,{xpL:"Your calculations",xpH:"Results stay hidden: work them out in your head!",xpH0:"Tap a tile or a letter, an operation, then another tile or letter",
+ xnArm:"Tap the letter (or tile) that gives your result",xnAns:"Answer:",xnNoAns:"Choose your answer: tap the Answer box, then a letter.",xnImp:"impossible calculation",xnOk:"Got it! ▶",
+ xnT:"🆕 New: calculating in lines",
+ xnB:"<p>In Expert Target Number, you now write your calculation <b>line by line</b>, as in the normal level, but <b>the results stay hidden</b>: each line becomes a letter (a, b, c, d, e).</p>"+
+  '<div class="xnEx"><div><b class="xnB">a</b> = 75 × 4</div><div><b class="xnB">b</b> = a + 8</div><div>Answer: <b class="xnB">b</b></div></div>'+
+  "<p>• One line: a tile or a letter, an operation, then another tile or letter.<br>• A letter can be reused like a tile, once only.<br>• Tap ✕ to delete a line (any lines that use it are deleted too).<br>• At the end, tap the <b>Answer</b> box, then the letter that gives your result.</p>"+
+  "<p>⚠️ No hints while you calculate, even if a line is impossible: everything is checked when you tap <b>Submit</b>. One attempt only: if it isn't exact, you get the maximum time.</p>",
+ cmAcX:"<p>Six tiles and a target, <b>in your head</b>: write your calculation line by line. Each line becomes a letter (a, b, c, d, e) and <b>its value stays hidden</b>.</p><p>At the end, tap the <b>Answer</b> box, then the letter that gives your result. No hints before Submit.</p><p>⚠️ One attempt only: if it isn't exact, you get the maximum time.</p><p>⏱ 45 seconds maximum.</p>",
+ cmLvXS:"12 rounds · 10 letters including decoys, no Shuffle · mental maths, results hidden · one attempt only",
+ sprDl:"⏳ To be played before {n} at 11:59 pm (2 weeks maximum)"});
+// règles de la Course des as : le niveau expert
+{const R={fr:["Chiffres : le calcul s'écrit de tête en une seule ligne, sans résultat intermédiaire.","Chiffres : le calcul s'écrit ligne par ligne, chaque ligne devient une lettre (a, b, c, d, e) dont la valeur reste cachée ; on choisit la lettre de sa réponse, et tout est vérifié à Valider."],
+ en:["Numbers: write the calculation in your head on one line, with no intermediate results.","Numbers: write the calculation line by line; each line becomes a letter (a, b, c, d, e) whose value stays hidden; choose the letter of your answer, and everything is checked on Submit."]};
+ for(const lg of["fr","en"])for(const k of["iCM","rCM"])if(typeof T[lg][k]==="string")T[lg][k]=T[lg][k].split(R[lg][0]).join(R[lg][1])}
+// Super Sprint final : date limite affichée sur la carte (fin de la saison suivante)
+for(const k of["sprH","sprHX"]){T.fr[k]=T.fr[k].replace("à jouer avant la fin de la saison","à jouer dans les 2 semaines");T.en[k]=T.en[k].replace("to play before the season ends","to play within 2 weeks")}
+sprCard=(o=>function(lg){let h=o.apply(this,arguments);try{if(h&&SPR.d&&h.indexOf("data-sprgx")>=0)h=h.replace('<button class="btn p mb" data-sprgx','<p class="sprDl">'+esc(t("sprDl",cmDayL(cmLast(SPR.d.s+1))))+'</p><button class="btn p mb" data-sprgx')}catch(e){}return h})(sprCard);
+NW0.push({d:"2026-12-06",e:"🧮",t:"Course des as Expert : le calcul en lignes",b:"• En **Nombre cible Expert**, le calcul s'écrit maintenant **ligne par ligne**, comme en niveau normal, mais **les résultats restent cachés** : chaque ligne devient une lettre (a, b, c, d, e).\n• Exemple : a = 75 × 4, puis b = a + 8, et tu choisis **b** comme réponse.\n• Une ligne se corrige sans tout retaper.\n• ⚠️ Toujours aucune indication avant Valider, et une seule tentative.\n• En Expert, les 10 lettres s'affichent maintenant sur 1 ou 2 lignes, selon ton choix dans ⚙️ Réglages."});
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ "#xpS.xn{font-size:19px;line-height:1.4;min-height:0;letter-spacing:0;margin:4px 0}"+
+ ".xnl{display:flex;align-items:center;gap:7px;padding:3px 0;font-weight:800;flex-wrap:wrap}"+
+ ".xnB{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 4px;border-radius:8px;background:var(--ac);color:#0e1a30;font-weight:900;font-size:17px;box-sizing:border-box}"+
+ ".xnB.e{background:none;border:2px dashed var(--mut);color:var(--mut)}"+
+ ".xnS{display:inline-block;min-width:30px;text-align:center;color:var(--mut);border-bottom:2px dashed var(--mut)}"+
+ ".xnl.cur{color:var(--tx)}.xnD{margin-left:auto;background:#14233f;border:0;border-radius:8px;color:var(--mut);font-size:16px;font-weight:900;width:32px;height:30px;cursor:pointer}"+
+ ".xnLt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:2px 0 6px}.xnLt:empty{display:none}"+
+ ".xnLt .plate{height:44px;padding:0;font-size:22px;box-shadow:0 4px 0 #c99a1e}.xnLt .plate.used{transform:translateY(4px);box-shadow:none}"+
+ ".plate.arm{outline:3px solid #4cd68a;outline-offset:1px}"+
+ "#xpA{width:100%;margin:4px 0 8px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800}#xpA.arm{box-shadow:0 0 0 3px #4cd68a}"+
+ ".xnEx{background:#0e1a30;border:2px solid var(--ac);border-radius:12px;padding:8px 14px;margin:8px 0;font-weight:800;font-size:17px;line-height:1.9}"+
+ ".xnR{background:#0e1a30;border-radius:12px;padding:8px 14px;margin:0 0 12px}.xnR p{margin:4px 0}.xnR .ko{color:var(--ko);font-weight:900}.xnRa{margin-top:6px!important}"+
+ ".sprDl{font-weight:800;color:var(--ac)}"+
+ "</style>");
+
 </script></body></html>
