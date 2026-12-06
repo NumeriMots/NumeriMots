@@ -9727,4 +9727,70 @@ document.head.insertAdjacentHTML("beforeend","<style>"+
  ".tbGoal{display:block;margin-top:8px;background:var(--card);border-radius:10px;padding:9px 11px;color:var(--tx);font-weight:700}"+
  "</style>");
 
+// ===== 06/12 : La Course des as (expert) et Super Sprint final — lettres sur 1 ou 2 lignes (⚙️ Réglages), ordre 7-8-9-10 ×2, une erreur = mot suivant mais on peut y revenir =====
+// disposition des 10 lettres : la même que dans Chasse aux mots (réglage 1 ligne / 2 lignes)
+gAns=(o=>function(){const r=o.apply(this,arguments);try{if(mode==="w"&&((daily&&daily.ss)||(cmx&&cmx.xp))){const E=$("tiles"),one=lyGet()==="1";E.style.setProperty("--n",one?10:5);E.classList.toggle("one",one)}}catch(e){}return r})(gAns);
+// Super Sprint final : ordre des mots 7, 8, 9, 10 lettres, puis une deuxième boucle identique
+const SPRO=[7,8,9,10,7,8,9,10];
+// thèmes du Super Sprint final normal : par thème, les mots de 7 | 8 | 9 | 10 lettres
+// Pour ajouter un thème : ajouter une ligne à la fin de la liste (ne pas changer l'ordre, les tirages en dépendent).
+const SST={"fr":[
+["Les métiers","boucher facteur docteur peintre pompier|plombier coiffeur vendeuse ministre|infirmier menuisier boulanger jardinier cuisinier ingenieur|pharmacien professeur chirurgien astronaute"],
+["Les animaux","chameau dauphin hamster gorille|elephant panthere papillon antilope|crocodile kangourou chimpanze|rhinoceros hirondelle salamandre"],
+["La cuisine et ses ustensiles","couteau spatule rouleau theiere|passoire saladier ecumoire cuillere|casserole cafetiere|bouilloire fourchette cuisiniere"],
+["Les sports","escrime plongee curling|natation football handball cyclisme patinage|badminton alpinisme triathlon|equitation athletisme volleyball"],
+["Les fruits et légumes","abricot poireau haricot epinard potiron brugnon|myrtille pasteque pistache|mandarine framboise courgette aubergine artichaut|clementine ciboulette citrouille"],
+["La maison","cuisine chambre grenier couloir fenetre plafond|escalier terrasse cheminee plancher|buanderie vestibule radiateur ascenseur|paillasson dependance interphone"],
+["L'école","trousse tableau cantine equerre|cartable classeur bulletin|maitresse directeur brouillon grammaire|recreation geographie professeur"],
+["La mer et la plage","mouette falaise horizon parasol goeland|baignade cormoran crustace plongeur|serviette promenade sauveteur|coquillage hippocampe"],
+["Les instruments de musique","guitare tambour cymbale ukulele|batterie hautbois trombone|trompette saxophone accordeon xylophone mandoline harmonica cornemuse|clarinette vibraphone"],
+["Les pays","espagne norvege pologne mexique hongrie|belgique portugal colombie danemark autriche|allemagne argentine australie venezuela thailande|angleterre madagascar luxembourg mozambique"],
+["Les villes de France","avignon limoges orleans valence|bordeaux toulouse grenoble besancon|marseille perpignan dunkerque cherbourg|strasbourg versailles thionville"],
+["Les vêtements","chemise manteau cravate echarpe chapeau|pantalon peignoir cardigan mocassin|salopette debardeur chaussure casquette pantoufle|chaussette espadrille chemisette"],
+["Le corps humain","estomac cerveau sourcil nombril poignet oreille|poitrine cheville paupiere omoplate intestin machoire|squelette clavicule cartilage appendice oesophage mandibule|diaphragme quadriceps fontanelle"],
+["Les fleurs","pivoine glycine lavande camelia begonia petunia|myosotis orchidee violette magnolia geranium capucine|jonquille hortensia tournesol primevere edelweiss clematite|marguerite coquelicot immortelle"],
+["Les moyens de transport","voiture scooter tramway autobus voilier planeur|paquebot caravane tracteur remorque|ambulance chalutier catamaran hydravion limousine|bicyclette locomotive dirigeable trolleybus corbillard"],
+["L'espace","planete galaxie meteore jupiter saturne eclipse|equinoxe solstice zodiaque|asteroide telescope satellite nebuleuse meteorite andromede|astronaute cosmonaute apesanteur atmosphere"]
+],"en":[
+["Jobs","teacher plumber painter dentist surgeon butcher soldier|engineer musician mechanic designer gardener director|carpenter scientist architect astronaut librarian detective secretary professor|pharmacist accountant journalist translator astronomer"],
+["Animals","giraffe dolphin hamster gorilla panther leopard ostrich penguin cheetah raccoon|elephant kangaroo antelope squirrel hedgehog flamingo reindeer platypus|crocodile armadillo alligator porcupine wolverine tarantula chameleon|rhinoceros chimpanzee salamander woodpecker"],
+["In the kitchen","toaster blender spatula skillet cleaver freezer|saucepan colander teaspoon stockpot|corkscrew microwave casserole|dishwasher tablespoon chopsticks percolator"],
+["Sports","cycling archery fencing cricket sailing curling surfing skating|football handball baseball swimming climbing marathon canoeing kayaking|badminton athletics triathlon wrestling snowboard skydiving|volleyball gymnastics basketball heptathlon"],
+["Fruit and vegetables","apricot avocado cabbage lettuce spinach parsnip pumpkin coconut|zucchini eggplant broccoli cucumber mushroom beetroot mulberry|raspberry blueberry pineapple tangerine courgette artichoke aubergine cranberry asparagus nectarine|strawberry watermelon grapefruit clementine blackberry gooseberry"],
+["Around the house","kitchen bedroom hallway ceiling chimney balcony|bathroom basement wardrobe skylight radiator doorbell|staircase fireplace letterbox bannister|floorboard windowsill chandelier downstairs"],
+["School","satchel library history science uniform diploma|homework register notebook textbook playtime assembly spelling|classroom timetable geography chemistry sharpener detention principal|playground headmaster literature protractor dictionary blackboard calculator laboratory"],
+["At the seaside","seagull seaweed harbour pebbles|starfish seashell sunshade seafront rockpool|jellyfish lifeguard sunscreen deckchair shipwreck|sandcastle lighthouse breakwater crustacean"],
+["Musical instruments","trumpet bassoon ukulele timpani|clarinet trombone mandolin bagpipes|accordion harmonica xylophone saxophone|tambourine didgeridoo vibraphone flugelhorn"],
+["Countries","ireland germany austria hungary morocco iceland finland belgium denmark croatia jamaica|portugal thailand malaysia pakistan colombia ethiopia mongolia cambodia botswana bulgaria zimbabwe|argentina australia indonesia venezuela lithuania singapore guatemala nicaragua|madagascar luxembourg mozambique kazakhstan montenegro mauritania bangladesh"],
+["Clothes","sweater pyjamas sandals slipper bandana|cardigan trousers raincoat leggings trainers overcoat|waistcoat dungarees tracksuit stockings nightgown|turtleneck sweatshirt wellington suspenders"],
+["The human body","stomach eyebrow eyelash forearm nostril knuckle|shoulder skeleton forehead backbone pancreas|cartilage intestine diaphragm cheekbone|oesophagus collarbone fingernail breastbone"],
+["Flowers","petunia begonia jasmine freesia anemone|lavender daffodil bluebell primrose marigold snowdrop|carnation sunflower gladiolus buttercup dandelion edelweiss|cornflower delphinium poinsettia periwinkle"],
+["Transport","tractor scooter minibus caravan airship steamer|aircraft sailboat rickshaw monorail airliner|motorbike submarine ambulance limousine speedboat catamaran|hovercraft helicopter locomotive motorcycle skateboard"],
+["Space","eclipse jupiter mercury neptune gravity equinox sunspot|asteroid universe solstice starship|astronaut satellite telescope meteorite supernova|atmosphere spacecraft weightless astronomer"],
+["The weather","thunder drizzle tornado rainbow monsoon cyclone|blizzard sunshine rainfall snowfall heatwave downpour|lightning hurricane whirlwind snowflake hailstone sandstorm|waterspout cloudburst turbulence visibility"]
+]};
+// expert : 8 mots au hasard, 7-8-9-10 lettres deux fois
+ssxGen=function(day,g){const r=rngOf("dcdl-ss|"+day+"|"+g),lg=g==="wf"?"fr":"en",S=lg==="fr"?F:W,used={};
+ return{rounds:SPRO.map(n=>{const L=S[n];let w;do w=L[Math.floor(r()*L.length)];while(used[w]);used[w]=1;return ssRound(w,r,lg)})}};
+// normal : un thème, 2 mots de chaque longueur, 7-8-9-10 lettres deux fois
+ssThGen=function(day,g){const r=rngOf("dcdl-sst|"+day+"|"+g),lg=g==="wf"?"fr":"en",L=SST[lg],[th,s]=L[Math.floor(r()*L.length)];
+ const by=s.split("|").map(p=>sh(p.split(" "),r)),use=[0,0,0,0];
+ return{th,rounds:SPRO.map(n=>{const i=n-7,w=by[i][use[i]++%by[i].length];return ssRound(w,r,lg)})}};
+// une proposition fausse fait passer au mot suivant, sans éliminer le mot : on pourra y revenir
+{const o=$("ok").onclick;$("ok").onclick=function(e){
+ if(mode==="w"&&!over&&daily&&daily.ss&&rounds&&queue.length&&rounds[queue[cur]]){const r=rounds[queue[cur]],a=$("ans").value.trim().toLowerCase();
+  if(a&&a.length===r.w.length&&(key(a)!==key(r.w)||(a!==r.w&&!dict.set.has(a)))){r.sk=1;
+   if(queue.length>1){cur=(cur+1)%queue.length;draw();msg(t("sprNext"),"ko")}else{$("ans").value="";gPk=[];rt();msg(t("sprAgain"),"ko")}return}}
+ return o.call(this,e)}}
+Object.assign(T.fr,{sprNext:"✗ Raté ! Mot suivant (tu pourras y revenir)",sprAgain:"✗ Raté ! Essaie encore",
+ sprH:"Ton épreuve spéciale : un thème, puis 8 mots du thème (7, 8, 9 et 10 lettres, deux fois), toujours 10 lettres tirées (donc des lettres leurres), sans touche Mélanger, en 2 minutes. Une erreur te fait passer au mot suivant, mais tu pourras y revenir. Une seule tentative, à jouer avant la fin de la saison. Trouve les 8 mots pour devenir ✨ Virtuose !",
+ sprConf:"<p>Une seule tentative : un thème, 8 mots (7, 8, 9 et 10 lettres, deux fois), 10 lettres tirées dont des leurres, pas de touche Mélanger, 2 minutes. Une erreur te fait passer au mot suivant : tu pourras y revenir.</p><p>Le thème se découvre au départ. Prêt ?</p>",
+ sprHX:"Ton épreuve spéciale : 8 mots (7, 8, 9 et 10 lettres, deux fois), toujours 10 lettres tirées (donc des lettres leurres), sans touche Mélanger, en 2 minutes. Une erreur te fait passer au mot suivant, mais tu pourras y revenir. Une seule tentative, à jouer avant la fin de la saison. Trouve les 8 mots pour devenir ⭐ Légende !",
+ sprConfX:"<p>Une seule tentative : 8 mots (7, 8, 9 et 10 lettres, deux fois), 10 lettres tirées dont des leurres, pas de touche Mélanger, 2 minutes. Une erreur te fait passer au mot suivant : tu pourras y revenir.</p><p>Prêt ?</p>"});
+Object.assign(T.en,{sprNext:"✗ Missed! Next word (you can come back to it)",sprAgain:"✗ Missed! Try again",
+ sprH:"Your special challenge: a theme, then 8 words from the theme (7, 8, 9 and 10 letters, twice), always 10 letters drawn (so some are decoys), no Shuffle button, in 2 minutes. A wrong guess moves you on to the next word, but you can come back to it. One attempt only, to play before the season ends. Find all 8 words to become a ✨ Virtuoso!",
+ sprConf:"<p>One attempt only: a theme, 8 words (7, 8, 9 and 10 letters, twice), 10 letters drawn including decoys, no Shuffle button, 2 minutes. A wrong guess moves you on to the next word: you can come back to it.</p><p>The theme is revealed at the start. Ready?</p>",
+ sprHX:"Your special challenge: 8 words (7, 8, 9 and 10 letters, twice), always 10 letters drawn (so some are decoys), no Shuffle button, in 2 minutes. A wrong guess moves you on to the next word, but you can come back to it. One attempt only, to play before the season ends. Find all 8 words to become a ⭐ Legend!",
+ sprConfX:"<p>One attempt only: 8 words (7, 8, 9 and 10 letters, twice), 10 letters drawn including decoys, no Shuffle button, 2 minutes. A wrong guess moves you on to the next word: you can come back to it.</p><p>Ready?</p>"});
+
 </script></body></html>
