@@ -963,7 +963,9 @@ async function loadDict(l){if(D[l])return D[l];let ok=true,set=new Set(l==="fr"?
   try{const r=await fetch("assets/dict-fr.txt");if(!r.ok)throw 0;const a=(await r.text()).split("\n");const z=new Set();for(const w of a){const n=norm(w.trim());if(/^[a-z]{2,10}$/.test(n))z.add(n)}if(z.size<1000)throw 0;set=z;big.catch(()=>{})}
   catch(e){const a=await big;if(a){set=new Set();for(const w of a){const n=norm(w);if(/^[a-z]{2,10}$/.test(n))set.add(n)}}else ok=false}
   const d={set,list:[...set],ok};if(ok)D[l]=d;return d}
- try{const r=await fetch(DU[l]);if(!r.ok)throw 0;const a=await r.json();set=new Set();for(const w of a){const n=norm(w);if(/^[a-z]{2,10}$/.test(n))set.add(n)}if(l==="fr")splB(a)}catch(e){ok=false;try{const r=await fetch("assets/dict-"+l+".txt");if(!r.ok)throw 0;const a=(await r.text()).split("\n");const z=new Set();for(const w of a){const n=norm(w.trim());if(/^[a-z]{2,10}$/.test(n))z.add(n)}if(z.size>1000){set=z;ok=true}}catch(e2){}}
+ // anglais (12/2026) : la liste du jeu (assets/dict-en.txt, vérifiée) passe en premier ; la grande liste en ligne ne sert plus que de secours
+ try{const r=await fetch("assets/dict-"+l+".txt");if(!r.ok)throw 0;const a=(await r.text()).split("\n");const z=new Set();for(const w of a){const n=norm(w.trim());if(/^[a-z]{2,10}$/.test(n))z.add(n)}if(z.size<1000)throw 0;set=z}
+ catch(e){try{const r=await fetch(DU[l]);if(!r.ok)throw 0;const a=await r.json();const z=new Set();for(const w of a){const n=norm(w);if(/^[a-z]{2,10}$/.test(n))z.add(n)}set=z}catch(e2){ok=false}}
  const d={set,list:[...set],ok};if(ok)D[l]=d;return d}
 async function goDict(l){dl=l;if(dfIs(mode)&&!party)return startDf(mode);$("dst").textContent=t("loading");all("[data-d]").forEach(b=>b.disabled=true);dict=await loadDict(l);all("[data-d]").forEach(b=>b.disabled=false);party?runStep():mode==="w"?startW():startL()}
 // jeu de lettres commun
@@ -7102,7 +7104,7 @@ Object.assign(T.en,{mV:"Translation challenge",nV:"Translation challenge",dfVHfr
 // IMPORTANT pour les prochaines versions : si un fichier de assets/ est ajouté ou modifié,
 // mettre à jour sa ligne ici (empreinte = 8 premiers caractères du sha1 du fichier).
 // sw.js, lui, n'a pas besoin d'être modifié.
-const OFFL=[["assets/son-bonne-reponse.mp3","56bfb1a8",16345],["assets/son-cible.mp3","091f2f31",32018],["assets/son-tirage.mp3","4c852725",2552],["assets/dict-en.txt","0dc5d07b",1705245],["assets/dict-fr.txt","1362b637",741735]];
+const OFFL=[["assets/son-bonne-reponse.mp3","56bfb1a8",16345],["assets/son-cible.mp3","091f2f31",32018],["assets/son-tirage.mp3","4c852725",2552],["assets/dict-en.txt","af5b2c02",1705221],["assets/dict-fr.txt","ae1bea7c",759786]];
 const OFFX=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
 Object.assign(T.fr,{offNet:"📴 Connexion internet requise",netOff:"📴 Hors connexion : les modes solo restent jouables.",netQ1:"⏳ 1 partie en attente d'envoi",netQn:"⏳ {n} parties en attente d'envoi",netQh:"(envoi automatique au retour d'internet)",netSent:"✅ Parties hors connexion envoyées",
  ofProg:"⬇️ Préparation du mode hors connexion… {n} %",ofOk:"✅ Jouable hors connexion",ofKo:"⚠️ Mode hors connexion incomplet (nouvel essai à la prochaine ouverture)",copy:"© 2026 NumériMots – Tous droits réservés",reload:"🔄 Recharger le jeu",reloadGo:"Recharger",
