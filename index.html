@@ -637,7 +637,7 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 .lvP{background:#0e1a30;border-radius:14px;padding:12px 16px;margin:6px 0 12px;color:var(--mut);font-weight:700;font-size:14px;line-height:1.5}
 .lvP b{color:var(--ac)}
 #cGame:not(.cxp) #xpx{display:none}
-#cGame.cxp #clog,#cGame.cxp #ops,#cGame.cxp .cbar{display:none!important}
+/* (06/12 : en Expert, disposition habituelle de Nombre cible) */
 .xpE{background:#0e1a30;border:2px solid var(--ac);border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left}
 .xpE small{display:block;color:var(--mut);font-weight:700;font-size:13px}
 #xpS{font-size:26px;font-weight:900;min-height:38px;line-height:38px;word-break:break-word;letter-spacing:.5px}
@@ -9899,6 +9899,59 @@ document.head.insertAdjacentHTML("beforeend","<style>"+
  ".xnEx{background:#0e1a30;border:2px solid var(--ac);border-radius:12px;padding:8px 14px;margin:8px 0;font-weight:800;font-size:17px;line-height:1.9}"+
  ".xnR{background:#0e1a30;border-radius:12px;padding:8px 14px;margin:0 0 12px}.xnR p{margin:4px 0}.xnR .ko{color:var(--ko);font-weight:900}.xnRa{margin-top:6px!important}"+
  ".sprDl{font-weight:800;color:var(--ac)}"+
+ "</style>");
+
+// ===== 06/12 (3) : Nombre cible Expert — disposition habituelle (lignes de calcul, plaques, opérations, Annuler / Tout annuler) =====
+// Les résultats intermédiaires sont remplacés par des lettres (a, b, c, d, e), qu'on touche comme une plaque.
+// Case Réponse : on la touche, puis la lettre (ou une plaque), puis Valider. Aucune indication avant Valider.
+// Soustraction et division : comme au niveau normal, le plus grand nombre passe devant (calculé sans rien afficher).
+xpR=function(){if(!xpOn())return;const U=xnUsed(),c=XN.cur,off=cl||over;items.forEach((x,i)=>x.u=U.p.has(i)?1:0);
+ sa=c.a&&c.a.p!=null?c.a.p:null;sz=c.b&&c.b.p!=null?c.b.p:null;so=c.o||null;rdC();
+ if(XN.arm)all("#pl .plate").forEach(e=>{if(!e.disabled&&!e.classList.contains("sel"))e.classList.add("arm")});
+ $("clog").innerHTML=XN.ln.map((L,i)=>{const u=U.l.has(L.id),s=xnInCur({l:L.id}),a=XN.arm&&!u&&!s;
+  return'<div class="cl"><span class="ex">'+esc(xnTx(L.a))+" "+L.o+" "+esc(xnTx(L.b))+' =</span><button class="plate xnP'+(u?" used":"")+(s?" sel":"")+(a?" arm":"")+'" data-xl="'+L.id+'"'+(u||off?" disabled":"")+">"+XNL[i]+"</button></div>"}).join("");
+ const A=$("xpA");A.innerHTML=t("xnAns")+' <b class="xnB'+(XN.ans?"":" e")+'">'+(XN.ans?esc(xnTx(XN.ans)):"?")+"</b>"+(XN.arm?'<small class="xnAh">'+esc(t("xnArm"))+"</small>":"");A.classList.toggle("arm",XN.arm);A.disabled=off};
+// lettres : on les touche dans les lignes, comme les résultats au niveau normal
+$("clog").onclick=e=>{if(!xpOn())return pickC(e);const b=e.target.closest("[data-xl]");if(!b||b.disabled)return;xnTap({l:+b.dataset.xl})};
+$("ops").onclick=(o=>function(e){if(!xpOn())return o.call(this,e);const b=e.target.closest("[data-o]");if(!b||cl||over)return;msg("","","cmsg");XN.arm=false;
+ const c=XN.cur;c.o=c.o===b.dataset.o?null:b.dataset.o;xnCommit();xpR()})($("ops").onclick);
+$("undo").onclick=(o=>function(e){if(!xpOn())return o.call(this,e);if(cl||over)return;msg("","","cmsg");XN.arm=false;
+ const c=XN.cur;if(c.a||c.o||c.b)XN.cur={a:null,o:null,b:null};else if(XN.ln.length)xnDel(XN.ln[XN.ln.length-1].id);else XN.ans=null;xpR()})($("undo").onclick);
+$("rst").onclick=(o=>function(e){if(!xpOn())return o.call(this,e);if(cl||over)return;msg("","","cmsg");xnReset();xpR()})($("rst").onclick);
+$("cdone").onclick=(o=>function(e){if(!xpOn()||rv)return o.call(this,e);$("xpOk").onclick()})($("cdone").onclick);
+// calcul : le plus grand nombre devant pour − et ÷ (comme au niveau normal), sans rien montrer avant Valider
+xnEval=function(){const V={},need=new Set(),val=k=>k==null?null:k.p!=null?items[k.p].v:V[k.l];
+ const mark=k=>{if(k&&k.l!=null&&!need.has(k.l)){need.add(k.l);const L=XN.ln.find(x=>x.id===k.l);if(L){mark(L.a);mark(L.b)}}};mark(XN.ans);let bad=0;
+ for(const L of XN.ln){let x=val(L.a),y=val(L.b),r=null;if(x!=null&&y!=null){if((L.o==="−"||L.o==="÷")&&x<y){const z=x;x=y;y=z}
+   r=L.o==="+"?x+y:L.o==="−"?x-y:L.o==="×"?x*y:y?x/y:NaN;if(!(r>0)||!Number.isInteger(r))r=null}V[L.id]=r;if(r==null&&need.has(L.id))bad=1}
+ return{v:XN.ans&&!bad?val(XN.ans):null,V}};
+$("xpOk").onclick=()=>{if(!xpOn()||cl||over)return;XN.arm=false;if(!XN.ans){msg(t("xnNoAns"),"ko","cmsg");return xpR()}
+ const r=xnEval(),vv=k=>k.p!=null?items[k.p].v:r.V[k.l];
+ cmx.xpN={ln:XN.ln.map((L,i)=>{let a=xnTx(L.a),b=xnTx(L.b);const x=vv(L.a),y=vv(L.b);if((L.o==="−"||L.o==="÷")&&x!=null&&y!=null&&x<y){const z=a;a=b;b=z}return{x:XNL[i],a,o:L.o,b,r:r.V[L.id]}}),ans:xnTx(XN.ans)};
+ bv=r.v==null?null:r.v;if(bv===tgt)bt=Math.min(dEl(),45000);cEnd()};
+// libellé du bouton : Valider en Expert, Terminer sinon
+startC=(o=>function(){const r=o.apply(this,arguments);try{$("cdone").textContent=t(cmx&&cmx.xp?"xpOk":"done")}catch(e){}return r})(startC);
+Object.assign(T.fr,{
+ xnB:"<p>En Nombre cible Expert, tu calcules <b>comme au niveau normal</b>, mais <b>les résultats restent cachés</b> : chaque résultat devient une lettre (a, b, c, d, e), que tu touches ensuite comme une plaque.</p>"+
+  '<div class="xnEx"><div>75 × 4 = <b class="xnB">a</b></div><div>a + 8 = <b class="xnB">b</b></div><div>Réponse : <b class="xnB">b</b></div></div>'+
+  "<p>• <b>Annuler</b> efface la dernière ligne, <b>Tout annuler</b> recommence tout.<br>• À la fin, touche la case <b>Réponse</b>, puis la lettre qui donne ton résultat, puis <b>Valider</b>.</p>"+
+  "<p>⚠️ Aucune indication pendant le calcul, même si une ligne est impossible : tout est vérifié quand tu touches <b>Valider</b>. Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p>",
+ cmAcX:"<p>Six plaques et un nombre à trouver, <b>de tête</b> : tu calcules comme au niveau normal, mais chaque résultat devient une lettre (a, b, c, d, e) et <b>sa valeur reste cachée</b>.</p><p>À la fin, touche la case <b>Réponse</b>, puis la lettre qui donne ton résultat, puis Valider. Aucune indication avant Valider.</p><p>⚠️ Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p><p>⏱ 45 secondes maximum.</p>"});
+Object.assign(T.en,{
+ xnB:"<p>In Expert Target Number, you calculate <b>as in the normal level</b>, but <b>the results stay hidden</b>: each result becomes a letter (a, b, c, d, e), which you then tap like a tile.</p>"+
+  '<div class="xnEx"><div>75 × 4 = <b class="xnB">a</b></div><div>a + 8 = <b class="xnB">b</b></div><div>Answer: <b class="xnB">b</b></div></div>'+
+  "<p>• <b>Undo</b> deletes the last line, <b>Reset all</b> starts again.<br>• At the end, tap the <b>Answer</b> box, then the letter that gives your result, then <b>Submit</b>.</p>"+
+  "<p>⚠️ No hints while you calculate, even if a line is impossible: everything is checked when you tap <b>Submit</b>. One attempt only: if it isn't exact, you get the maximum time.</p>",
+ cmAcX:"<p>Six tiles and a target, <b>in your head</b>: calculate as in the normal level, but each result becomes a letter (a, b, c, d, e) and <b>its value stays hidden</b>.</p><p>At the end, tap the <b>Answer</b> box, then the letter that gives your result, then Submit. No hints before Submit.</p><p>⚠️ One attempt only: if it isn't exact, you get the maximum time.</p><p>⏱ 45 seconds maximum.</p>"});
+// la fenêtre d'explication revient une fois pour tout le monde (nouvelle disposition)
+cmAnnShow=(o=>function(i){const r=o.apply(this,arguments);try{if(CM.lv==="x"&&CMST[i]==="c"&&!localStorage.getItem("nmXnSeen2")){localStorage.setItem("nmXnSeen2","1");localStorage.setItem(XNK,"1");
+ if($("modal").classList.contains("hide"))modal(t("xnT"),t("xnB"),[{l:t("xnOk"),c:"p",f:closeModal}])}}catch(e){}return r})(cmAnnShow);
+{const n=NW0[NW0.length-1];if(n&&n.d==="2026-12-06")n.b="• En **Nombre cible Expert**, tu calcules maintenant **comme au niveau normal**, mais **les résultats restent cachés** : chaque résultat devient une lettre (a, b, c, d, e), que tu touches comme une plaque.\n• Exemple : 75 × 4 = a, puis a + 8 = b, et tu choisis **b** dans la case Réponse.\n• ⚠️ Toujours aucune indication avant Valider, et une seule tentative.\n• En Expert, les 10 lettres s'affichent maintenant sur 1 ou 2 lignes, selon ton choix dans ⚙️ Réglages."}
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ "#cGame.cxp #xpx>*:not(#xpA):not(#xpW){display:none!important}"+
+ "#cGame.cxp #xpA{margin:10px 0 0;flex-wrap:wrap;row-gap:2px}.xnAh{flex-basis:100%;font-size:13px;color:#4cd68a;font-weight:800}"+
+ "#cGame.cxp #xpW{margin:8px 0 0}"+
+ "#clog .cl .plate.arm{box-shadow:0 0 0 3px #4cd68a}"+
  "</style>");
 
 </script></body></html>
