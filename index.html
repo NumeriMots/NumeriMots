@@ -9906,4 +9906,53 @@ document.head.insertAdjacentHTML("beforeend","<style>"+
 
 NW0.push({d:"2026-12-06",e:"🎯",t:"Nouveau : la Course des défis",b:"• **La Course des as** accueille une 3e course : la **Course des défis**, en français et en anglais, avec son classement et son palmarès.\n• **14 défis à la suite** : les 7 défis, traduction comprise, deux fois. Ils arrivent par paquets, dans un ordre au hasard, le même pour tout le monde.\n• ⚠️ **Une seule proposition par défi** : une erreur ou le temps écoulé, et tu prends 30 secondes.\n• Le plus rapide est sacré **champion de la Course des défis**. Ce titre compte pour le **champion des saisons** de l'année, comme ceux du Normal et de l'Expert.\n• La saison 3 se termine **dimanche 13 décembre à 23 h 59** : elle compte déjà !\n• 👋 Le mode **Défis survie** s'arrête : la Course des défis prend le relais."});
 
-</script></body></html>
+</script>
+<script>
+// --- (v41) La partie du jour regroupée par jeu : 4 cartes avec pastilles FR / EN, bandeau de l'accueil en 4 blocs ---
+Object.assign(T.fr,{dgT:"Les épreuves du jour",dgN:"{p}/{n} jouées",dgCh:"compte pour le championnat",dgPlay:"Jouer",dgDone:"Joué",dgHint:"Touche une épreuve jouée pour voir son classement.",
+ bgAll:"{n} épreuves à jouer · dont {c} pour le championnat",bgAll0:"{n} épreuves à jouer aujourd'hui",bgC:"{p}/{n} jouées · encore {c} pour le championnat",bgC0:"{p}/{n} jouées · championnat bouclé pour aujourd'hui",bgP:"{p}/{n} jouées"});
+Object.assign(T.en,{dgT:"Today's rounds",dgN:"{p}/{n} played",dgCh:"counts for the championship",dgPlay:"Play",dgDone:"Done",dgHint:"Tap a round you've played to see its leaderboard.",
+ bgAll:"{n} rounds to play · {c} for the championship",bgAll0:"{n} rounds to play today",bgC:"{p}/{n} played · {c} more for the championship",bgC0:"{p}/{n} played · championship done for today",bgP:"{p}/{n} played"});
+(function(){const st=document.createElement("style");st.textContent=
+ "#dList .dgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 4px}#dList .dgh h3{margin:0;font-size:20px}"+
+ "#dList .dgn{background:var(--card);color:var(--ok);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:900;white-space:nowrap}"+
+ "#dList .dgl{display:flex;align-items:center;gap:6px;margin:0 2px 14px;color:var(--mut);font-size:12px;font-weight:700}"+
+ "#dList .dgt{width:18px;height:18px;border-radius:9px;border:1.5px solid var(--ac);color:var(--ac);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}"+
+ "#dList .dgc{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;box-shadow:0 4px 0 #0e1a30;padding:14px 12px 14px 16px;margin-bottom:14px}"+
+ "#dList .dgc .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}#dList .dgc .nm b{font-size:18px;font-weight:800}#dList .dgc .nm small{font-size:12px;color:var(--mut);font-weight:600}"+
+ "#dList .dgc .ps{display:flex;gap:8px;flex:0 0 auto}"+
+ "#dList .dgp{position:relative;min-width:64px;height:46px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:900;border:2px solid var(--ac)}"+
+ "#dList .dgp.done{background:var(--bg);color:var(--ok);border-color:var(--ok);box-shadow:none}"+
+ "#dList .dgp .dgt{position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:10px;background:var(--bg)}"+
+ "#dList .dgx{margin:-4px 2px 18px;text-align:center;color:var(--mut);font-size:12px;font-weight:600}"+
+ ".ban .bp.bpg4{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:10px;align-items:start}"+
+ ".ban .bp .bg{display:flex;flex-direction:column;gap:3px;min-width:0}.ban .bp .bgs{display:flex;gap:4px}"+
+ ".ban .bp .sg{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.ban .bp .sg b{height:11px;display:flex;color:var(--ac)}"+
+ ".ban .bp .sg i{width:100%}.ban .bp .sg.c i{box-shadow:0 0 0 1.5px var(--ac)}"+
+ ".ban .bp .bg small{font-size:10.5px;font-weight:700;color:var(--mut);text-align:center;line-height:1.2}";document.head.appendChild(st)})();
+const DGG=[["lf","le"],["c"],["df","de"],["wf","we"]];
+const dgTro=n=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+const dgChk='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+function dgChamp(g){try{const m=wkMon(pToday());return m>=WK0&&wk3(m)&&WCG.includes(g)}catch(e){return false}}
+function dgGroups(day){const on=dgOn(day);return DGG.map(x=>x.filter(g=>on.includes(g))).filter(x=>x.length)}
+renderD=(o=>function(){const r=o.apply(this,arguments);try{const D=$("dList"),day=pToday();if(!D)return r;
+ const rows=[...D.querySelectorAll(".mrow")].filter(x=>x.querySelector("[data-dg]"));if(!rows.length)return r;
+ const on=dgOn(day),p=on.filter(g=>myD(day,g)).length,hasC=on.some(dgChamp);
+ let h='<div class="dgh"><h3>'+t("dgT")+'</h3><span class="dgn">'+tw("dgN",{p,n:on.length})+"</span></div>";
+ if(hasC)h+='<p class="dgl"><span class="dgt">'+dgTro(10)+"</span>"+t("dgCh")+"</p>";else h=h.replace('class="dgh"','class="dgh" style="margin-bottom:14px"');
+ dgGroups(day).forEach(gs=>{const m=DGM[gs[0]];let sub=t(DUR[m]);
+  if(m==="j")sub=gs.map(g=>(gs.length>1?(DGL[g]==="fr"?"FR":"EN")+" : ":"")+esc(dyName(dyType(day,g)))).join(" · ");
+  h+='<div class="dgc"><span class="nm"><b>'+esc(gNoEm(t("m"+m.toUpperCase())))+"</b><small>"+sub+'</small></span><span class="ps">'+
+   gs.map(g=>{const d=!!myD(day,g),lb=DGL[g]?(DGL[g]==="fr"?"FR":"EN"):t(d?"dgDone":"dgPlay");
+    return '<button class="btn dgp '+(d?"done":"p")+'" data-dg="'+g+'" aria-label="'+esc(nameOf(g))+'">'+(dgChamp(g)?'<span class="dgt">'+dgTro(11)+"</span>":"")+(d?dgChk:"")+lb+"</button>"}).join("")+"</span></div>"});
+ if(p)h+='<p class="dgx">'+t("dgHint")+"</p>";
+ const box=document.createElement("div");box.id="dgBox";box.innerHTML=h;
+ const old=D.querySelector(".wkeh");if(old)old.remove();
+ rows[0].before(box);rows.forEach(x=>x.remove())}catch(e){}return r})(renderD);
+renderBan=(o=>function(){const r=o.apply(this,arguments);try{const day=pToday(),on=dgOn(day),P=$("banP");if(!P)return r;
+ const p=on.filter(g=>myD(day,g)).length,cs=on.filter(dgChamp),c=cs.filter(g=>!myD(day,g)).length,n=on.length;
+ $("banS").textContent=p===n?t("banDone"):!p?(cs.length?tw("bgAll",{n,c}):tw("bgAll0",{n})):cs.length?(c?tw("bgC",{p,n,c}):tw("bgC0",{p,n})):tw("bgP",{p,n});
+ P.className="bp bpg4";P.innerHTML=dgGroups(day).map(gs=>'<span class="bg"><span class="bgs">'+gs.map(g=>'<span class="sg'+(dgChamp(g)?" c":"")+'"><b>'+(dgChamp(g)?dgTro(11):"")+"</b><i"+(myD(day,g)?' class="d"':"")+"></i></span>").join("")+"</span><small>"+esc(gNoEm(t("m"+DGM[gs[0]].toUpperCase())))+"</small></span>").join("")}catch(e){}return r})(renderBan);
+try{renderBan()}catch(e){}
+</script>
+</body></html>
