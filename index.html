@@ -601,6 +601,17 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 #rvF .crs .tm span{color:var(--mut)}#rvF .crs .tm i{font-style:normal;font-variant-numeric:tabular-nums}#rvF .crs.win .tm i{color:var(--ac)}
 #rvF .crs .ttl{grid-column:1/-1;font-size:13px;font-weight:900;color:var(--ac);margin-top:2px}
 #rvF .crs+.cbox{animation-delay:1.25s}
+#rvF .cl{width:100%;text-align:left;font-size:13px;font-weight:900;color:var(--mut);margin:4px 2px 6px;animation:rvUp .4s ease-out .95s both}
+#rvF .cg{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 10px;animation:rvUp .4s ease-out 1s both}
+#rvF .cg+.cl,#rvF .cg+.cl+.cg{animation-delay:1.15s}
+#rvF .cc{box-sizing:border-box;background:var(--card);border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+#rvF .cc.win{box-shadow:0 0 0 2px var(--ac)}#rvF .cc b{font-size:14px;font-weight:900;display:flex;gap:6px;align-items:center}#rvF .cc .fl{font-size:18px}
+#rvF .cc .rk{font-size:24px;font-weight:900;color:var(--ac);line-height:1.1}#rvF .cc .rk sup{font-size:12px}#rvF .cc small{font-size:12px;font-weight:700;color:var(--mut)}
+#rvF .cc .tm{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800}#rvF .cc .tm:first-of-type{border-top:1.5px solid #2a4675;margin-top:6px;padding-top:6px}
+#rvF .cc .tm span{color:var(--mut)}#rvF .cc .tm i{font-style:normal;font-variant-numeric:tabular-nums}#rvF .cc.win .tm i{color:var(--ac)}
+#rvF .cc .ttl{font-size:12px;font-weight:900;color:var(--ac);margin-top:2px}
+#rvF .cc.off{background:none;box-shadow:inset 0 0 0 1.5px #2a4675;opacity:.75}#rvF .cc.off .rk{color:var(--mut)}
+#rvF .cg+.cbox{animation-delay:1.25s}
 #rvF .rvBt{width:100%;margin:auto 0 0;padding-top:14px;gap:10px;display:flex;animation:rvUp .4s ease-out 1.5s both}
 #rvF .rvBt .btn{flex:1;height:56px;padding:0 8px;font-size:16px;font-weight:900}
 #rvFl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:85}#rvFl.on{animation:rvFlash .45s ease-out both}
@@ -7539,33 +7550,33 @@ Object.assign(T.fr,{nfH:"🔔 Notifications",nfGuest:"Les notifications sont ré
  nfIOS:"Sur iPhone, les notifications ne marchent que si le jeu est sur l'écran d'accueil : touche ⬆️ Partager, puis « Sur l'écran d'accueil », et ouvre le jeu depuis cette icône.",
  nfNoSup:"Ce navigateur ne permet pas les notifications. Sur Android, utilise Chrome ou Samsung Internet.",nfIOSold:"Ton iPhone doit être en iOS 16.4 ou plus récent pour recevoir les notifications (Réglages › Général › Mise à jour logicielle).",
  nfBlk:"Les notifications sont bloquées pour ce jeu. Pour les autoriser : touche le cadenas 🔒 (ou ⓘ) à gauche de l'adresse du site, puis Autorisations › Notifications, et reviens ici.",
- nfOnB:"🔔 Activer les notifications",nfOnH:"Sois prévenu quand un ami t'ajoute, quand on te lance un défi, quand c'est ton tour au tour par tour, et à 21 h s'il te reste des épreuves du championnat à jouer. Le réglage vaut pour ce téléphone seulement.",
+ nfOnB:"🔔 Activer les notifications",nfOnH:"Sois prévenu quand un ami t'ajoute, quand on te lance un défi, quand c'est ton tour au tour par tour, chaque matin à 7 h quand les parties du jour arrivent, et à 21 h s'il te reste des épreuves du championnat à jouer. Le réglage vaut pour ce téléphone seulement.",
  nfOnS:"✅ Activées sur ce téléphone",nfAmis:"👥 Amis",nfAmisS:"demandes d'ami reçues ou acceptées",nfDefis:"⚔️ Défis",nfDefisS:"duels reçus et invitations à un match",
- nfTours:"🎲 Ton tour",nfToursS:"un nouveau tour t'attend au tour par tour ou au match des champions",nfRap:"⏰ Rappels",nfRapS:"avant la fin d'un tour ou d'une manche pas encore joués",nfJour:"📅 Partie du jour",nfJourS:"à 21 h, s'il te reste des épreuves du championnat (Chasse aux mots FR, Nombre cible, Défi FR)",
+ nfTours:"🎲 Ton tour",nfToursS:"un nouveau tour t'attend au tour par tour ou en tournoi",nfRap:"⏰ Rappels",nfRapS:"un tour pas encore joué, ou ta manche du match des champions (7 h et 21 h)",nfJour:"📅 Partie du jour",nfJourS:"à 7 h quand les nouvelles parties du jour arrivent (et le lundi pour les résultats des compétitions), à 21 h s'il te reste des épreuves du championnat",
  nfNight:"🌙 Rien entre 23 h et 7 h : les notifications de la nuit arrivent le matin.",nfTest:"Envoyer une notification de test",
  nfTestOk:"C'est parti ! La notification arrive dans la minute (tu peux fermer le jeu pour la voir).",nfOff:"Désactiver sur ce téléphone",nfOffQ:"Ne plus recevoir de notifications sur ce téléphone ?",
  nfOnT:"🔔 Notifications activées !",nfOffT:"Notifications désactivées sur ce téléphone.",nfDen:"Notifications refusées. Tu pourras les autoriser plus tard dans les réglages du navigateur.",
  nfErr:"Impossible d'activer les notifications pour l'instant. Réessaie dans un moment.",nfAskT:"🔔 Être prévenu ?",
- nfAskH:"<p>Reçois une notification quand c'est ton tour de jouer, quand un ami te lance un défi ou t'envoie une demande d'ami, et un rappel à 21 h si tu n'as pas fini les épreuves du championnat.</p><p>Tu pourras tout régler à tout moment dans ⚙️ Réglages.</p>",
+ nfAskH:"<p>Reçois une notification quand c'est ton tour de jouer, quand un ami te lance un défi ou t'envoie une demande d'ami, chaque matin à 7 h quand les parties du jour arrivent, et un rappel à 21 h si tu n'as pas fini les épreuves du championnat.</p><p>Tu pourras tout régler à tout moment dans ⚙️ Réglages.</p>",
  nfLater:"Plus tard",nfYes:"Activer",nfInGame:"Notification reçue : tu la retrouveras dans le menu après ta partie."});
 Object.assign(T.en,{nfH:"🔔 Notifications",nfGuest:"Notifications are for players logged in with an account.",
  nfIOS:"On iPhone, notifications only work when the game is on the home screen: tap ⬆️ Share, then “Add to Home Screen”, and open the game from that icon.",
  nfNoSup:"This browser doesn't support notifications. On Android, use Chrome or Samsung Internet.",nfIOSold:"Your iPhone needs iOS 16.4 or later to receive notifications (Settings › General › Software Update).",
  nfBlk:"Notifications are blocked for this game. To allow them: tap the padlock 🔒 (or ⓘ) left of the site address, then Permissions › Notifications, and come back here.",
- nfOnB:"🔔 Turn on notifications",nfOnH:"Get notified when a friend adds you, when someone challenges you, when it's your turn in a turn-based match, and at 9 pm if you still have championship events to play. This setting is for this phone only.",
+ nfOnB:"🔔 Turn on notifications",nfOnH:"Get notified when a friend adds you, when someone challenges you, when it's your turn in a turn-based match, every morning at 7 am when the daily games arrive, and at 9 pm if you still have championship events to play. This setting is for this phone only.",
  nfOnS:"✅ On for this phone",nfAmis:"👥 Friends",nfAmisS:"friend requests received or accepted",nfDefis:"⚔️ Challenges",nfDefisS:"duels received and match invitations",
- nfTours:"🎲 Your turn",nfToursS:"a new round is waiting in a turn-based match or the Champions' match",nfRap:"⏰ Reminders",nfRapS:"before a round you haven't played yet ends",nfJour:"📅 Daily game",nfJourS:"at 9 pm, if you still have championship events to play (Word Hunt FR, Target Number, Challenge FR)",
+ nfTours:"🎲 Your turn",nfToursS:"a new round is waiting in a turn-based match or a tournament",nfRap:"⏰ Reminders",nfRapS:"a round you haven't played yet, or your Champions' match round (7 am and 9 pm)",nfJour:"📅 Daily game",nfJourS:"at 7 am when the new daily games arrive (and on Mondays for competition results), at 9 pm if you still have championship events to play",
  nfNight:"🌙 Nothing between 11 pm and 7 am: night-time notifications arrive in the morning.",nfTest:"Send a test notification",
  nfTestOk:"Done! The notification arrives within a minute (you can close the game to see it).",nfOff:"Turn off on this phone",nfOffQ:"Stop receiving notifications on this phone?",
  nfOnT:"🔔 Notifications on!",nfOffT:"Notifications turned off on this phone.",nfDen:"Notifications declined. You can allow them later in your browser settings.",
  nfErr:"Notifications can't be turned on right now. Try again in a moment.",nfAskT:"🔔 Get notified?",
- nfAskH:"<p>Get a notification when it's your turn to play, when a friend challenges you or sends you a friend request, and a 9 pm reminder if you haven't finished the championship events.</p><p>You can change this at any time in ⚙️ Settings.</p>",
+ nfAskH:"<p>Get a notification when it's your turn to play, when a friend challenges you or sends you a friend request, every morning at 7 am when the daily games arrive, and a 9 pm reminder if you haven't finished the championship events.</p><p>You can change this at any time in ⚙️ Settings.</p>",
  nfLater:"Later",nfYes:"Turn on",nfInGame:"Notification received: you'll find it in the menu after your game."});
 const NFP=[["amis","nfAmis"],["defis","nfDefis"],["tours","nfTours"],["rappels","nfRap"],["jour","nfJour"]];
 let NF={uid:null,chk:false,ok:false,sub:null,pf:null,busy:false},nfSynced=null;
 var nfIn0=null;
 (()=>{try{const u=new URLSearchParams(location.search);if(!u.has("nf"))return;const k=u.get("nf")||"",m=u.get("m")||"";
- if(/^(tb|fr|da|tn|chm|ss|dj)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
+ if(/^(tb|fr|da|tn|chm|ss|dj|cm)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
 const nfSup=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&window.isSecureContext;
 const nfIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 // v22.1 : la clé dépend de l'adresse du jeu (même site pour NumeriMots et NumeriMots-test : ils se l'écrasaient)
@@ -7629,7 +7640,7 @@ async function nfGo(o,n){if(!o)return;if(!sb||!SESS||!ME){if((n|0)<12)setTimeout
 const nfBusyG=()=>!over||!!tbx||!!cmx||!!MP||!!daily||!!chl||$("intro")&&!$("intro").classList.contains("hide");
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="nfin"){if(ME&&sb&&SESS){tbLoad();daLoad();refreshAcc()}const x=d.d||{};if(x.t&&!(!over||tbx||cmx||MP))toast(x.t+(x.b?" · "+x.b:""))}
- else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
+ else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj|cm)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
   if(!o)return;if(!ME||$("intro")&&!$("intro").classList.contains("hide")){nfIn0=o;return}if(nfBusyG())return toast(t("nfInGame"));closeModal();nfGo(o)}});
 
 // ===== v21.2 : copier les e-mails des joueurs (écran Admin) =====
@@ -8110,6 +8121,7 @@ Object.assign(T.fr,{rD:`<p>📅 Chaque jour à minuit (heure française), <b>7 n
  rvRfr:"course en français",rvRen:"course en anglais",rvRFr:"Course en français",rvREn:"Course en anglais",
  rvWin1:"Tu remportes la <b>{n}</b>",rvWin2:"Tu remportes <b>les deux courses</b>",rvTit1:"Le titre de la saison {n} est à toi",rvTit2:"Les deux titres de la saison {n} sont à toi",rvIn:"de la {n}",rvOfP:"sur {n} joueurs",
  rvTot:"Temps total",rvGap:"Écart avec le vainqueur",rvChamp:"👑 Champion de la saison {n}",rvSurT:"Une surprise t'attend…",rvSur:"Découvre-la dans le menu de La Course des as."});
+Object.assign(T.fr,{rvLvN:"Niveau normal",rvLvX:"Niveau expert",rvLgFr:"français",rvLgEn:"anglais",rvWinN1:"Tu remportes <b>{n} course sur {m}</b>",rvWinNs:"Tu remportes <b>{n} courses sur {m}</b>",rvTitL:"Le titre {n} de la saison {m} est à toi",rvTitNs:"{n} titres de la saison {m} sont à toi",rvBest:"Ta meilleure place : <b>{n}</b>",rvNoRun:"Pas courue",rvNoFin:"Pas terminée",rvTimS:"Temps",rvGapS:"Écart",rvTnfr:"normal en français",rvTnen:"normal en anglais",rvTxfr:"expert en français",rvTxen:"expert en anglais",rvChampS:"👑 Champion"});
 Object.assign(T.en,{rD:`<p>📅 Every day at midnight (French time), <b>7 new rounds</b>: Word Hunt in French and in English (30 seconds), Target Number (45 seconds), a French challenge and an English challenge (30 seconds, one answer only), Final Sprint in French and in English (2 minutes). The type of each challenge is drawn at random.</p><p>The draw is the same for every player and each round can be played only once. For Word Hunt, the draw always contains at least one 10-letter word.</p><p>🏅 Daily leaderboards: Word Hunt by the longest word found, Target Number by the result closest to the target, challenges by the right answer, Final Sprint by the number of words found. Ties are broken by time, to the hundredth of a second.</p><p>Once you have played, the draw and the solutions appear below the leaderboard. If you haven't played yet, only the leaderboard is shown. Yesterday's draw and solutions are visible to everyone in the Yesterday tab.</p><h3>🏆 The weekly championship</h3><p>From Monday 00:00 to Sunday 23:59, every round played on the day itself earns points: <b>1 point</b> per round, <b>2 points</b> for each Final Sprint. Podium bonus on each round: <b>+3</b> for 1st, <b>+2</b> for 2nd, <b>+1</b> for 3rd. On a tie, most 1st places wins, then 2nd, then 3rd.</p><p>The following week, on your first visit to the Daily game, you find out your ranking for the week.</p><h3>⚔️ The Champions' match</h3><p>The top two of the week face each other the following week over 7 rounds, with the same draw for both: Word Hunt FR and EN on Monday and Tuesday, Target Number on Wednesday, French challenge on Thursday, English challenge on Friday, Final Sprint FR on Saturday, Final Sprint EN on Sunday. The first to win 4 rounds is the champion of the week. A round not played in time is lost by forfeit.</p><p>👥 Leaderboards: the top 10 of all players with an account, and the ranking among friends. As a guest, you can play but your result is not ranked and doesn't count for the championship.</p>`,
  rvTap:"👆 Tap the screen",rvWkC:"🏆 Weekly championship",rvWk1:"The weekly championship is over,",rvGo:"time to find out your ranking!",
  rvCmC:"🏁 Aces' Race · Season {n}",rvCm1:"Season {n} of the Aces' Race is over,",rvWkL:"Weekly standings",
@@ -8120,6 +8132,7 @@ Object.assign(T.en,{rD:`<p>📅 Every day at midnight (French time), <b>7 new ro
  rvRfr:"French race",rvRen:"English race",rvRFr:"French race",rvREn:"English race",
  rvWin1:"You win the <b>{n}</b>",rvWin2:"You win <b>both races</b>",rvTit1:"The season {n} title is yours",rvTit2:"Both season {n} titles are yours",rvIn:"in the {n}",rvOfP:"out of {n} players",
  rvTot:"Total time",rvGap:"Gap to the winner",rvChamp:"👑 Season {n} champion",rvSurT:"A surprise awaits you…",rvSur:"Find it in the Aces' Race menu."});
+Object.assign(T.en,{rvLvN:"Normal level",rvLvX:"Expert level",rvLgFr:"French",rvLgEn:"English",rvWinN1:"You win <b>{n} race out of {m}</b>",rvWinNs:"You win <b>{n} races out of {m}</b>",rvTitL:"The {n} title of season {m} is yours",rvTitNs:"{n} season {m} titles are yours",rvBest:"Your best place: <b>{n}</b>",rvNoRun:"Not raced",rvNoFin:"Not finished",rvTimS:"Time",rvGapS:"Gap",rvTnfr:"French Normal",rvTnen:"English Normal",rvTxfr:"French Expert",rvTxen:"English Expert",rvChampS:"👑 Champion"});
 {const A="<p>👑 Le plus petit temps total de chaque course est sacré champion de la saison : un champion pour la course en français, un pour la course en anglais. Et une surprise attend le vainqueur de chaque course…</p>",
  B="<p>👑 The fastest total time in each race is crowned season champion: one champion for the French race, one for the English race. And a surprise awaits the winner of each race…</p>",
  f=(s,k,a)=>{const m=k==="fr"?"Les solutions sont dévoilées à la saison suivante.</p>":"Solutions are revealed during the following season.</p>";return s&&s.indexOf(a)<0&&s.indexOf(m)>=0?s.replace(m,m+a):s};
@@ -8354,8 +8367,7 @@ renderD=(o=>function(){const r=o.apply(this,arguments);try{if(!ME)return r;const
  const d=CHS[w]&&CHS[w].d,loc=chLoc();if(!d||d.done||!(d.me1||d.me2)||!d.m)return r;
  const k=d.me1?"f1":"f2",x=d.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);if(!x)return r;
  const b=$("dList")&&$("dList").querySelector('[data-rk="wk"] .sub');if(b){b.innerHTML="<b>"+t("chmYour")+"</b>";b.style.color="var(--ac)"}}catch(e){}return r})(renderD);
-$("dList").addEventListener("click",e=>{const b=e.target.closest('[data-rk="wk"]');if(!b)return;const w=addDay(wkMon(pToday()),-7),d=CHS[w]&&CHS[w].d;
- if(ME&&d&&!d.done&&(d.me1||d.me2)&&b.querySelector(".sub b")){e.stopImmediatePropagation();chmOpen(w,"daily")}},true);
+// (v40) la touche Classement de la semaine ouvre toujours le classement de la semaine en cours : la carte du match des champions y est en haut
 // palmarès : onglet parties du jour
 palLoad=(o=>async function(){if(palK!=="d")return o.apply(this,arguments);const tok=++palTok;palTabs();$("palL").innerHTML='<p class="dnote">'+t("rkLoad")+"</p>";
  if(!sb){$("palL").innerHTML='<p class="dnote">'+t("palErr")+"</p>";return}
@@ -8698,10 +8710,12 @@ async function rvWeekGet(){if(!ME||!sb||!NET)return null;const w=addDay(wkMon(pT
   else{const o=top2.find(x=>x!==me);if(o)opp={n:o.pseudo,p:o.pos}}}
  return{k,w,list,me,opp}}
 async function rvCmGet(){if(!ME||!sb||!NET)return null;const s=cmCur()-1;if(s<2)return null;const k="c|"+ME.id+"|"+s;if(rvSeen(k))return null;
- let a=null;try{a=await rvTO(Promise.all(["fr","en"].map(lg=>sb.rpc("cm_rank",{p_season:s,p_lang:lg,p_scope:"top"}))),5000)}catch(e){}
+ const Q=[["n","fr"],["n","en"]].concat(s>=CMX0?[["x","fr"],["x","en"]]:[]);
+ let a=null;try{a=await rvTO(Promise.all(Q.map(([v,lg])=>sb.rpc(v==="x"?"cmx_rank":"cm_rank",{p_season:s,p_lang:lg,p_scope:"top"}))),6000)}catch(e){}
  if(!a||a.some(r=>!r||r.error))return null;
- const R=["fr","en"].map((lg,i)=>{const all0=a[i].data||[],fin=all0.filter(x=>x.pos).sort((x,y)=>x.pos-y.pos),me=fin.find(x=>x.me);return me?{lg,fin,me,win:fin[0],n:(all0[0]&&all0[0].nfin)|0||fin.length}:null}).filter(Boolean);
- if(!R.length){rvMark(k);return null}return{k,s,R}}
+ const R=Q.map(([v,lg],i)=>{const all0=a[i].data||[],fin=all0.filter(x=>x.pos).sort((x,y)=>x.pos-y.pos),me=fin.find(x=>x.me)||null;
+  return{v,lg,fin,me,run:!me&&all0.some(x=>x.me),win:fin[0],n:(all0[0]&&all0[0].nfin)|0||fin.length}});
+ if(!R.some(r=>r.me)){rvMark(k);return null}return{k,s,R}}
 // --- écran de suspense, puis classement qui défile, puis résultat ---
 function rvRows(list,val){const me=list.find(x=>x.me);let L0=list.length<=8?list.slice():list.slice(0,7);if(L0.indexOf(me)<0)L0.push(me);return L0.map((x,i)=>({x,gap:i&&x.pos>L0[i-1].pos+1}))}
 function rvRun(o){rvClr();const P=$("revP");
@@ -8731,18 +8745,22 @@ function rvWeek(x,next){const{w,list,me,opp}=x,p=me.pos,n=list.length,top=list.f
  rvRun({k:x.k,chip:t("rvWkC"),icon:"🏆",l1:t("rvWk1"),lt:t("rvWkL"),rows:rvRows(list),val:z=>rvPts(z.pts),fin,conf:p<=2,
   rank:()=>{rkG="wk";const i=wkList().indexOf(w);wkO=i<0?0:i;wkRank()},next})}
 // --- fin de saison de la Course des as ---
-function rvCm(x){const{s,R}=x,wins=R.filter(r=>r.me.pos===1),best=R.slice().sort((a,b)=>a.me.pos-b.me.pos)[0],p=best.me.pos,win=wins.length>0;
- const nm=lg=>t(lg==="fr"?"rvRfr":"rvRen"),NM=lg=>t(lg==="fr"?"rvRFr":"rvREn"),fl=lg=>lg==="fr"?"🇫🇷":"🇬🇧";
- const blk=r=>{const w=r.me.pos===1;return'<div class="crs'+(w?" win":"")+'"><span class="fl">'+fl(r.lg)+"</span><b>"+NM(r.lg)+'</b><span class="rk">'+rvOrd(r.me.pos)+"</span><small>"+t("rvOfP",r.n)+'</small><div class="tm"><span>'+t("rvTot")+"</span><i>"+fmtCM(r.me.total_ms)+"</i></div>"+
-  (w?'<div class="ttl">'+t("rvChamp",s)+"</div>":'<div class="tm"><span>'+t("rvGap")+"</span><i>+"+fmtCM(Math.max(0,r.me.total_ms-r.win.total_ms))+"</i></div>")+"</div>"};
+function rvCm(x){const{s,R}=x,P=R.filter(r=>r.me),wins=P.filter(r=>r.me.pos===1),win=wins.length>0;
+ const best=(win?wins:P).slice().sort((a,b)=>a.me.pos-b.me.pos||(a.v==="x"?-1:1)-(b.v==="x"?-1:1))[0],p=best.me.pos;
+ const LG=lg=>t(lg==="fr"?"rvLgFr":"rvLgEn"),fl=lg=>lg==="fr"?"🇫🇷":"🇬🇧",LV=v=>t(v==="x"?"rvLvX":"rvLvN"),nm=r=>LV(r.v)+" · "+LG(r.lg);
+ const card=r=>{if(!r.me)return'<div class="cc off"><b><span class="fl">'+fl(r.lg)+"</span>"+LG(r.lg)+'</b><span class="rk">—</span><small>'+t(r.run?"rvNoFin":"rvNoRun")+"</small></div>";
+  const w=r.me.pos===1;return'<div class="cc'+(w?" win":"")+'"><b><span class="fl">'+fl(r.lg)+"</span>"+LG(r.lg)+'</b><span class="rk">'+(w?"👑 ":"")+rvOrd(r.me.pos)+"</span><small>"+t("rvOfP",r.n)+"</small>"+
+   '<div class="tm"><span>'+t("rvTimS")+"</span><i>"+fmtCM(r.me.total_ms)+"</i></div>"+
+   (w?'<div class="ttl">'+t("rvChampS")+"</div>":'<div class="tm"><span>'+t("rvGapS")+"</span><i>+"+fmtCM(Math.max(0,r.me.total_ms-r.win.total_ms))+"</i></div>")+"</div>"};
+ const lvl=v=>{const L0=R.filter(r=>r.v===v);return L0.length?'<div class="cl">'+LV(v)+'</div><div class="cg">'+L0.map(card).join("")+"</div>":""};
  const head='<span class="chip2">'+t("rvCmC",s)+'</span><p class="cwk">'+esc(t("rvEnd",fmtDayS(cmLast(s))))+"</p>";
  const med=win?'<div class="mw cr"><div class="med m1"><span class="crw">👑</span><b>1</b><sup>'+rvSuf(1)+"</sup></div></div>":'<div class="mw"><div class="med '+(p<4?"m"+p:"mn")+'"><b>'+p+"</b><sup>"+rvSuf(p)+"</sup></div></div>";
- const txt=win?'<h2 class="ct">'+t("rvCong")+'</h2><p class="cpl">'+(wins.length>1?t("rvWin2"):t("rvWin1",nm(wins[0].lg)))+'</p><p class="cpt">'+t(wins.length>1?"rvTit2":"rvTit1",s)+"</p>"
-  :'<h2 class="ct">'+t("rvWell")+'</h2><p class="cpl">'+t("rvPl",rvOrdT(p))+'</p><p class="cpt">'+t("rvIn",nm(best.lg))+"</p>";
+ const txt=win?'<h2 class="ct">'+t("rvCong")+'</h2><p class="cpl">'+t(wins.length>1?"rvWinNs":"rvWinN1",wins.length,R.length)+'</p><p class="cpt">'+(wins.length>1?t("rvTitNs",wins.length,s):t("rvTitL",t("rvT"+wins[0].v+wins[0].lg),s))+"</p>"
+  :'<h2 class="ct">'+t("rvWell")+'</h2><p class="cpl">'+t("rvBest",rvOrd(p))+'</p><p class="cpt">'+esc(nm(best))+"</p>";
  const sur=win?'<div class="cbox gold"><span class="ci">🎁</span><div><b>'+t("rvSurT")+"</b><p>"+t("rvSur")+"</p></div></div>":"";
- const fin='<div class="rays" style="top:220px"></div>'+head+med+txt+R.map(blk).join("")+sur+'<div class="rvBt"><button class="btn" id="rvRk">'+t("rvRk")+'</button><button class="btn p" id="rvGo">'+t("rvCont")+"</button></div>";
- rvRun({k:x.k,chip:t("rvCmC",s),icon:"🏁",l1:t("rvCm1",s),lt:fl(best.lg)+" "+NM(best.lg),rows:rvRows(best.fin),val:z=>fmtCM(z.total_ms),fin,conf:win,
-  rank:()=>cmRank(s,best.lg),next:openCm})}
+ const fin='<div class="rays" style="top:220px"></div>'+head+med+txt+lvl("n")+lvl("x")+sur+'<div class="rvBt"><button class="btn" id="rvRk">'+t("rvRk")+'</button><button class="btn p" id="rvGo">'+t("rvCont")+"</button></div>";
+ rvRun({k:x.k,chip:t("rvCmC",s),icon:"🏁",l1:t("rvCm1",s),lt:fl(best.lg)+" "+esc(nm(best)),rows:rvRows(best.fin),val:z=>fmtCM(z.total_ms),fin,conf:win,
+  rank:()=>{cmSetLv(best.v);cmRank(s,best.lg)},next:openCmLv})}
 // --- branchement sur les touches La partie du jour et La Course des as ---
 {const wrap=(id,get,go)=>{const b=$(id);if(!b)return;const o=b.onclick;b.onclick=async function(e){if(rvBusy)return;rvBusy=true;let x=null;try{x=await get()}catch(err){}rvBusy=false;
   if(x){try{return go(x,()=>o&&o.call(b,e))}catch(err){}}return o&&o.call(b,e)}};
@@ -9646,4 +9664,13 @@ function durLgUI(){const v=durLg();$("durLgQ").textContent=t("durLgQ");all("#dur
 all("#durLg [data-dlg]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("fwtrlg",b.dataset.dlg)}catch(e){}durLgUI()});
 async function durGoL(){const B=all("#durB [data-du]");B.forEach(b=>b.disabled=true);$("durSt").textContent=t("loading");
  try{await goDict(durLg())}finally{B.forEach(b=>b.disabled=false);$("durSt").textContent=""}}
+// ===== v40 : écrans de résultats depuis l'accueil et depuis les notifications =====
+// La touche La partie du jour de l'accueil avait été rebranchée (v33) sans l'écran de fin de semaine : on le remet.
+$("daily").onclick=async function(){if(rvBusy)return;rvBusy=true;let x=null;try{x=await rvWeekGet()}catch(e){}rvBusy=false;soloBk="home";
+ if(x){try{return rvWeek(x,openDaily)}catch(e){}}openDaily()};
+// Notifications : « dj » (parties du jour, championnat) et « cm » (Course des as) passent par l'écran de résultats s'il n'a pas encore été vu.
+nfGo=(o=>async function(x,n){if(x&&(x.k==="dj"||x.k==="cm")){if(!sb||!SESS||!ME){if((n|0)<12)setTimeout(()=>nfGo(x,(n|0)+1),700);return}
+  if(x.k==="dj"){soloBk="home";let w=null;try{w=await rvWeekGet()}catch(e){}if(w){try{return rvWeek(w,openDaily)}catch(e){}}return openDaily()}
+  let c=null;try{c=await rvCmGet()}catch(e){}if(c){try{return rvCm(c)}catch(e){}}return openCmLv()}
+ return o.apply(this,arguments)})(nfGo);
 </script></body></html>
