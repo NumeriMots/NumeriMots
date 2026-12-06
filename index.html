@@ -988,7 +988,7 @@ $("skip").onclick=()=>{if(queue.length>1){cur=(cur+1)%queue.length;draw()}};
 $("ok").onclick=()=>{const r=rounds[queue[cur]],a=$("ans").value.trim().toLowerCase();if(mode!=="w"){if(over)return;if(a)tryL(a);return endL()}if(!a)return;
  if(mode==="w"){if(a.length!==r.w.length){msg(t("useAll",r.w.length),"ko");return}
   if(key(a)!==key(r.w)){msg(t("noMatch"),"ko");return}
-  if(a!==r.w&&!dict.set.has(a)){if(mpr&&mpr.g==="a")return gpBadW(a);msg(t("notDict"),"ko");return}
+  if(a!==r.w&&!dict.set.has(a)){if(mpr&&mpr.g==="a")return gpBadW(a);if(cmx)cmx.bad=a;msg(t("notDict"),"ko");return}
   r.done=1;if(mpr)mpr.wd=a;if(cmx)cmx.wd=a;score+=wPts(r.w.length);RTL=Math.min(performance.now()-RT0,120000);{const k=daily||mpr||chl||tbx||cmx;if(k){k.lt=dEl();if(k===chl&&!chl.opp&&chl.ev.length<60)chl.ev.push(Math.round(k.lt/100))}}ding();queue.splice(cur,1);if(cur>=queue.length)cur=0;draw();msg(t("good",wPts(r.w.length)),"ok");return}
 };
 function tryL(a){tried=a;const c={};rounds[0].l.forEach(x=>c[x]=(c[x]||0)+1);for(const x of a){if(!c[x])return false;c[x]--}
@@ -1079,7 +1079,7 @@ function results(why,html){if(over)return;if(mpr)return mpEnd(why,html);if(tbx)r
  $("ptot").classList.toggle("hide",!party);$("next").classList.toggle("hide",!(party&&!last));if(party&&!last)$("next").textContent=t("next").replace(" ▶"," : "+t("n"+party.steps[party.i+1].toUpperCase())+" ▶");$("again").classList.toggle("hide",!!(party&&!last));
  plRecN(party&&last?plParty():null,pe);
  wRulB(!!(party&&!last&&party.steps[party.i+1]==="w"));
- $("drk").classList.toggle("hide",!daily);if(daily){$("again").classList.add("hide");dFinish();const o=myD(daily.day,daily.g),m=DGM[daily.g];if(o){$("ptot").textContent=t("pD")+" : "+rkVal(m,{result:o.r,detail:o.x},true)+(rkNo(m,{result:o.r})?"":" · "+fmtT(o.t));$("ptot").classList.remove("hide")}}chAfter()}
+ $("drk").classList.toggle("hide",!daily);if(daily){$("again").classList.add("hide");dFinish();const o=myD(daily.day,daily.g),m=DGM[daily.g];if(o){$("ptot").textContent=t("pD")+" : "+rkVal(m,{result:o.r,detail:o.x},true,true)+(rkNo(m,{result:o.r})?"":" · "+fmtT(o.t));$("ptot").classList.remove("hide")}}chAfter()}
 // la partie du jour
 // ↓↓↓ Classement en ligne : colle ici l'URL du projet Supabase et sa clé publique (publishable / anon), voir le guide
 const SB={url:"https://destghbdqigegolliggd.supabase.co",key:"sb_publishable_arAUj7PGF7TMzS1IcHYnVw_1MroacPZ"};
@@ -1121,12 +1121,12 @@ const dT0=()=>{RT0=performance.now();RTL=0;const k=daily||mpr||chl||tbx||cmx;if(
 const dEl=()=>{const k=daily||mpr||chl||tbx||cmx;return k&&k.t0?performance.now()-k.t0:0};
 function dResult(){const m=DGM[daily.g];
  if(m==="j"){const f=dfx&&dfx.dly===daily?dfx:{},a=String(f.a||"").slice(0,20);return f.ok?{r:1,x:a,t:Math.max(0,Math.min(30000,Math.round(f.t||30000)))}:{r:0,x:a,t:30000}}
- if(m==="l")return best?{r:best.length,x:best,t:Math.round(daily.lt||30000)}:{...WORST.l};
+ if(m==="l")return best?{r:best.length,x:best,t:Math.round(daily.lt||30000)}:{...WORST.l,x:refX()};
  if(m==="c")return bv===null?{...WORST.c}:{r:Math.abs(tgt-bv),x:cDet(),t:Math.round(bt)};
  const n=rounds.filter(x=>x.done).length;return n?{r:n,x:wDet(n),t:Math.round(daily.lt)}:{...WORST.w}}
 function dFinish(){if(!daily||daily.done)return;daily.done=1;setMy(daily.day,daily.g,{...dResult(),done:1,sent:0});sendMy(daily.day,daily.g)}
 // classement en ligne (Supabase)
-async function sbSend(day,g,o){if(!sb||!ME)return false;const q=x=>sb.rpc("submit_score",{p_day:day,p_game:g,p_result:o.r,p_detail:x,p_time_cs:Math.max(0,Math.min(12100,Math.round(o.t/10)))});const x=String(o.x||"").slice(0,20);let{error}=await q(x);if(error&&x.includes("|"))({error}=await q(cV(x)));if(error)throw error;return true}
+async function sbSend(day,g,o){if(!sb||!ME)return false;const q=x=>sb.rpc("submit_score",{p_day:day,p_game:g,p_result:o.r,p_detail:x,p_time_cs:Math.max(0,Math.min(12100,Math.round(o.t/10)))});const x=String(o.x||"").slice(0,20);let{error}=await q(x);if(error&&x.includes("|"))({error}=await q(cV(x)));if(error&&DGM[g]==="l"&&!o.r&&x)({error}=await q(""));if(error)throw error;return true}
 async function sendMy(day,g){const o=myD(day,g);if(!o||!o.done||o.sent)return true;let ok=false;try{ok=await sbSend(day,g,o)}catch(e){}if(ok){const n=myD(day,g);if(n){n.sent=1;setMy(day,g,n)}}return ok}
 function syncD(){const d0=pToday();[d0,addDay(d0,-1)].forEach(day=>DG.forEach(g=>{const e=myD(day,g);if(!e)return;if(!e.done&&!(daily&&daily.g===g&&daily.day===day)){e.done=1;setMy(day,g,e)}if(e.done&&!e.sent&&ME)sendMy(day,g)}))}
 // menu du jour
@@ -1150,7 +1150,7 @@ function startDL(){clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(tim
 $("drk").onclick=()=>{const g=daily&&daily.g;quitGame();if(g)rank(g,0)};
 // classement
 const rkNo=(m,x)=>m==="c"?x.result>=9999:!x.result;
-function rkVal(m,x,open){if(m==="j"||dfIs(m))return x.result?(open===false?"✓":"✓ "+dfUp(x.detail)):x.detail?(open===false?"✗":"✗ "+dfUp(x.detail)):t("noAns");if(m==="l")return x.result?(open?esc(String(x.detail).toUpperCase())+" ("+x.result+")":t("lets",x.result)):t("noWord");
+function rkVal(m,x,open,txt){if(m==="j"||dfIs(m))return x.result?(open===false?"✓":"✓ "+dfUp(x.detail)):x.detail?(open===false?"✗":"✗ "+dfUp(x.detail)):t("noAns");if(m==="l")return x.result?(open?esc(String(x.detail).toUpperCase())+" ("+x.result+")":t("lets",x.result)):x.detail&&open?refH(x.detail,txt):t("noWord");
  if(m==="c")return x.result>=9999?t("noAns"):(open?esc(cV(x.detail))+" · ":"")+(x.result===0?t("exactS"):t("near",x.result));
  return t("words",x.result)}
 const RKN=30;
@@ -2438,14 +2438,14 @@ async function mpStartLocal(){const R=MP.R,rid=R.rid,g=R.d.g;MP.rid=rid;MP.playe
 function mpAbortLocal(){if(!mpr)return;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;mpr=null;if(MP)clearInterval(MP.rs)}
 // fin de la manche pour ce joueur : envoi du résultat à l'hôte
 function mpEnd(why,html){over=true;clearInterval(timer);pending=null;stopM();closeModal();const g=mpr.g;let a;
- if(isGP())a=gpAns(g);else if(g==="l")a={p:score,r:best?best.length:0,x:best||"",t:best?Math.round(mpr.lt||(dur.l||3600)*1000):(dur.l||3600)*1000};
+ if(isGP())a=gpAns(g);else if(g==="l")a={p:score,r:best?best.length:0,x:best||refX(),t:best?Math.round(mpr.lt||(dur.l||3600)*1000):(dur.l||3600)*1000};
  else if(g==="c")a=bv===null?{p:0,r:9999,x:"",t:(dur.c||3600)*1000}:{p:score,r:Math.abs(tgt-bv),x:cDet(),t:Math.round(bt)};
  else{const n=rounds.filter(x=>x.done).length;a={p:score,r:n,x:wDet(n),t:n?Math.round(mpr.lt):120000}}
  mpr.done=1;MP.mine=a;MP.html[mpr.rid]={why,html};const rid=mpr.rid;
  if(MP.host){MP.ans[MID]=a;mpPgSend();mpWaitShow();mpCheckDone();return}
  const go=()=>{const R=MP&&MP.R;if(!R||R.rid!==rid||R.ph!=="play"||(MP.pg&&MP.pg.rid===rid&&MP.pg.d.includes(MID))){if(MP)clearInterval(MP.rs);return}mpSend("ans",{id:MID,rid,a})};
  clearInterval(MP.rs);go();MP.rs=setInterval(go,2500);mpWaitShow()}
-const mpVal=(g,a)=>MP.R.mo==="g"?(a.r?"✅ "+fmtT(a.t):"❌"):MP.R.mo==="q"?rkVal(g,{result:a.r,detail:a.x},true):a.p+" "+t("pts");
+const mpVal=(g,a)=>MP.R.mo==="g"?(a.r?"✅ "+fmtT(a.t):"❌"):MP.R.mo==="q"?rkVal(g,{result:a.r,detail:a.x},true,true):a.p+" "+t("pts");
 function mpWaitShow(){const R=MP.R;if(!R||R.ph!=="play")return;const g=R.d.g,h=MP.host;show("mpWaitP");$("mwLeave").textContent=t(h?"mpStop":"mpLeave");
  if(mpr&&mpr.ld){$("mwT").textContent=t("m"+g.toUpperCase());$("mwS").textContent="";$("mwM").textContent=t("loading");return}
  if(MP.rid===R.rid&&R.ids.includes(MID)){$("mwT").textContent=(MP.html[R.rid]||{}).why||t("ended");$("mwS").textContent=MP.mine?mpVal(g,MP.mine):"";mpWaitRefresh()}
@@ -2464,7 +2464,7 @@ function mpResShow(){const R=MP.R,Z=R.last;if(!Z)return R.ph==="pick"?mpPickShow
  $("mrT").textContent=q?t("mpQ")+" · "+t("m"+g.toUpperCase()):(end?t("partyEnd")+" · ":"")+t("round",Z.i+1,mpN())+" · "+t("m"+g.toUpperCase());
  let w="";if(end){const top=q?Z.rows.filter(x=>x.pos===1&&!mpInv(g,x)):mpStand(1).filter(x=>x.pos===1&&x.tot>0),nm=andJ(top.map(x=>x.n));if(top.length)w=top.length>1?t("mpTie",nm):t(q?"mpWinQ":"mpWin",nm)}
  $("mrW").innerHTML=w?'<div class="win">'+esc(w)+"</div>":"";
- const own=MP.html[Z.rid],row=x=>'<div class="res'+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+esc(x.n)+(on(x.id)?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+(x.m?t("mpMiss"):rkVal(g,{result:x.r,detail:x.x},true))+"</b>"+(q?(mpInv(g,x)?"":" · "+fmtT(x.t)):" · +"+x.p+" "+t("pts"))+"</span></div>";
+ const own=MP.html[Z.rid],row=x=>'<div class="res'+(g==="w"?" wp":"")+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+esc(x.n)+(on(x.id)?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+(x.m?t("mpMiss"):rkVal(g,{result:x.r,detail:x.x},true))+"</b>"+(q?(mpInv(g,x)?"":" · "+fmtT(x.t)):" · +"+x.p+" "+t("pts"))+"</span>"+(g==="w"&&!x.m?wpH({r:x.r,x:x.x}):"")+"</div>";
  let b=(own?'<h3 class="ct">'+esc(own.why)+"</h3>"+own.html:'<h3 class="ct">'+t("solT")+"</h3>"+mpSol())+"<h3>"+t("mpRoundRes")+"</h3>"+Z.rows.map((x,i)=>dtTag(R.mo==="g"?gpRow(x,g):row(x),dtHas(g,x.x,x.m),"mrw",i)).join("")+(Z.rows.some(x=>dtHas(g,x.x,x.m))?'<p class="dnote dtH">'+t("dtHint")+"</p>":"");
  if(!q){const s=mpStand(end);b+="<h3>"+t(end?"mpFinal":"mpProv")+"</h3>"+s.map(x=>'<div class="res'+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+(R.mo==="g"?gpMv(Z,x.id):"")+esc(x.n)+(x.on?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+x.tot+" "+t("pts")+"</b></span></div>").join("")}
  if(end&&MP.played[R.gid])b+='<p class="dnote" id="mrSave" style="margin-top:10px">'+(ME?MP.saved[R.gid]==="ok"?"✓ "+t("mpSaved"):"":t("mpNoSave"))+"</p>";
@@ -2557,7 +2557,7 @@ function startChL(){clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(ti
  (async()=>{for(const c of L0){await wait(ld.length?600:700);if(tok!==ctok)return;sfx(A.clic);ld.push(c);rdS()}await wait(900);if(tok!==ctok)return;beginL()})()}
 function chRes(){const g=chl.g;
  if(dfIs(g)){const x=dfx,ok=!!(x&&x.ok);return{s:ok?7:0,r:ok?1:0,x:String(x&&x.sent&&x.a||"").slice(0,30),t:x&&x.sent&&x.t!=null?Math.round(Math.min(x.t,30000)):30000}}
- if(g==="l")return best?{s:score,r:best.length,x:best,t:Math.round(chl.lt||30000)}:{s:0,...WORST.l};
+ if(g==="l")return best?{s:score,r:best.length,x:best,t:Math.round(chl.lt||30000)}:{s:0,...WORST.l,x:refX()};
  if(g==="c")return bv===null?{s:0,...WORST.c}:{s:score,r:Math.abs(tgt-bv),x:String(bv),t:Math.round(bt)};
  const n=rounds.filter(x=>x.done).length;return n?{s:score,r:n,x:n+"/8",t:Math.round(chl.lt)}:{s:0,...WORST.w}}
 function chBuild(){const g=chl.g,r=chl.res,o={v:1,i:chl.i||(chl.i=(Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)).replace(/[^a-z0-9]/g,"")),g,n:mpNm(),s:r.s,r:r.r,x:r.x,t:r.t};
@@ -3423,7 +3423,7 @@ async function tbLoad(){if(!ME||!sb||!SESS){tbBadge();return null}const id=ME.id
 const TBPK="fwtbpend";
 function tbPend(x,r){if(x&&x.tn)return tnPend(x,r);if(!ME)return;try{localStorage.setItem(TBPK,JSON.stringify({u:ME.id,m:x.id,tour:x.tour,idx:x.idx,r}))}catch(e){}return tbFlush().catch(()=>toast(t("tbNet")))}
 async function tbFlush(){let p=null;try{p=JSON.parse(localStorage.getItem(TBPK)||"null")}catch(e){}if(!p||!ME||p.u!==ME.id||!sb||!SESS)return null;
- const r=await sb.rpc("tb_result",{p_match:p.m,p_tour:p.tour,p_idx:p.idx,p_r:p.r});if(r.error)throw r.error;
+ let r=await sb.rpc("tb_result",{p_match:p.m,p_tour:p.tour,p_idx:p.idx,p_r:p.r});if(r.error&&rSafe(p.r))r=await sb.rpc("tb_result",{p_match:p.m,p_tour:p.tour,p_idx:p.idx,p_r:rSafe(p.r)});if(r.error)throw r.error;
  try{const q=JSON.parse(localStorage.getItem(TBPK)||"null");if(q&&q.m===p.m&&q.tour===p.tour&&q.idx===p.idx)localStorage.removeItem(TBPK)}catch(e){}return r.data}
 setInterval(()=>{if(document.visibilityState!=="visible"||!ME||tbx)return;if(["home","mpMenu","tbMenu","tbP"].some(tbOpen))tbRefresh()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ME&&!tbx&&["home","mpMenu","tbMenu","tbP"].some(tbOpen))tbRefresh()});
@@ -3473,7 +3473,7 @@ function renderTbM(){const m=tbRow(tbCur);if(!m)return;const st=tbSt(m),N=st.len
  let h=m.status==="invite"?'<p class="tbm" style="margin-top:8px">'+tbKindS(m)+'</p>':'<div class="tbsc"><div class="me"><small>'+esc(t("chYou"))+"</small><b>"+m.my_score+'</b></div><i>–</i><div><small>'+esc(m.opp_name)+"</small><b>"+m.opp_score+'</b></div></div><p class="tbm">'+tbKindS(m)+(m.status==="run"?" · "+t("tbTourN",m.tour,N):"")+"</p>";let b="";
  if(m.status==="invite"){h+='<p class="mpw">'+esc(t(m.first?"tbStInvOut":"tbStInvIn",m.opp_name,tbLeftS(tbDue(m))))+"</p>";b=m.first?B("cancel",t("tbCancel"),"dng"):B("acc",t("tbAccept"),"p")+B("dec",t("tbDecline"),"dng")}
  else if(m.status==="run"){const tr=tbTurn(m);
-  if(tr){const i=(m.my_idx||0)+(m.my_busy?1:0);h+='<p class="mpw">'+esc(t("tbStMe",tbLeftS(tbDue(m)),m.tour))+"</p>";b=B("play",i>0&&i<st[m.tour-1].length?t("tbPlayR",m.tour,(i+1)+"/"+st[m.tour-1].length):t("tbPlay",m.tour),"p")}
+  if(tr){const i=(m.my_idx||0)+(m.my_busy?1:0);h+='<p class="mpw">'+esc(t("tbStMe",tbLeftS(tbDue(m)),m.tour))+tbGoalH(m,st,N)+"</p>";b=B("play",i>0&&i<st[m.tour-1].length?t("tbPlayR",m.tour,(i+1)+"/"+st[m.tour-1].length):t("tbPlay",m.tour),"p")}
   else h+='<p class="mpw">'+esc(t("tbStWait",m.opp_name,m.tour))+"<br>"+esc(t("tbStWaitL",tbLeftS(tbDue(m))))+"</p>";
   b+=B("aband",t("tbAbandon"),"dng")}
  else{h+='<div class="win">'+esc(tbEndS(m))+"</div>";if(m.status==="done"||m.status==="declined"||m.status==="expired")b=B("rev",t("tbRev"),"p")}
@@ -3500,7 +3500,7 @@ async function busy2(b,f){if(b.disabled)return;b.disabled=true;try{await f()}cat
 function tbPts(st,a,b){return st.split("").map((g,i)=>{const x=a&&a[i],y=b&&b[i];if(!TBDF.includes(g))return[x&&!x.z?x.p|0:0,y&&!y.z?y.p|0:0];
  const ox=!!(x&&x.ok),oy=!!(y&&y.ok),tx=x&&x.t!=null?x.t:1e9,ty=y&&y.t!=null?y.t:1e9;return[ox&&(!oy||tx<=ty)?7:0,oy&&(!ox||ty<=tx)?7:0]})}
 function tbVal(g,e,lg){if(!e)return t("tbNotYet");if(e.z)return t("tbQuit0");if(TBDF.includes(g))return e.ok?"✓ "+dfUp(e.x)+" · "+fmtT(e.t||0):e.x?"✗ "+dfUp(e.x):t("noAns");
- if(g==="l")return e.r?wdH(e.x,lg)+" ("+e.r+")":t("noWord");if(g==="c")return e.r>=9999?t("noAns"):esc(e.x)+" · "+(e.r===0?t("exactS"):t("near",e.r));return t("words",e.r)}
+ if(g==="l")return e.r?wdH(e.x,lg)+" ("+e.r+")":e.x?refH(e.x):t("noWord");if(g==="c")return e.r>=9999?t("noAns"):esc(e.x)+" · "+(e.r===0?t("exactS"):t("near",e.r));return t("words",e.r)}
 function tbDrawH(d,lg,g){if(!d)return"";if(TBDF.includes(g))return dfSolHTML(d);
  if(g==="c")return'<div class="plates">'+d.P.map(v=>'<div class="plate" style="cursor:default">'+v+'</div>').join("")+'</div><div class="tgt">'+String(d.tgt).split("").map(x=>"<b>"+x+"</b>").join("")+'</div><p style="text-align:center;color:var(--mut)">'+t("solution")+"</p>"+solHTML(solve(d.P,d.tgt));
  if(g==="w")return'<div class="wl">'+d.rounds.map(r=>wdH(r.w,lg,"c")).join("")+"</div>";
@@ -3509,7 +3509,7 @@ function openTbR(k){const m=tbRow(tbCur),x=tbDet&&tbDet.tours[k-1];if(!m||!x)ret
  $("tbRT").textContent=t("tbRT",k);let h='<p class="tbm">'+esc(t("tbVs",m.opp_name))+" · "+tbKindS(m)+"</p>";
  if(!x.rv)h+='<p class="mpw">'+esc(t("tbWaitRes",m.opp_name))+"</p>";
  const row=(n,e,p,me2,win,miss,g)=>'<div class="res'+(me2?" me":"")+'"><span class="rn"><b>'+(win?"🏆":"")+"</b>"+esc(n)+'</span><span class="rv"><b>'+(miss||(!e&&x.rv)?t("tbNoPlay"):tbVal(g,e,lg))+"</b>"+(x.rv||me2?" · +"+p+" "+t("pts"):"")+"</span></div>";
- st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);
+ st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);if(g==="w"&&dr[i]){const z=tbSpH(dr[i],lg,e1,e2,!!x.rv,m,t("tbEp",i+1,st.length)+" · "+t("mW"));if(z){h+=z+row(t("chYou"),e1,p1,true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+"</div>";return}}
   h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
    row(t("chYou"),e1,x.rv||!df?p1:"?",true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+
    (x.rv&&df&&e1&&e2&&e1.ok&&e2.ok?'<p class="dnote" style="margin:6px 0 0">'+t("tbFast")+" : "+esc(p1?t("chYou"):m.opp_name)+"</p>":"")+"</div>"});
@@ -3545,9 +3545,9 @@ function tbStartL(){clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(ti
  (async()=>{for(const c of L0){await wait(ld.length?600:700);if(tok!==ctok)return;sfx(A.clic);ld.push(c);rdS()}await wait(900);if(tok!==ctok)return;beginL()})()}
 // fin d'une épreuve : résultat envoyé, puis épreuve suivante ou retour au match
 function tbEnd(why,html){const x=tbx;over=true;clearInterval(timer);pending=null;stopM();closeModal();const g=x.g;let r;
- if(g==="l")r={p:score,r:best?best.length:0,x:best||"",t:best?Math.round(x.lt||30000):30000};
+ if(g==="l")r={p:score,r:best?best.length:0,x:best||refX(),t:best?Math.round(x.lt||30000):30000};
  else if(g==="c")r=bv===null?{p:0,r:9999,x:"",t:45000}:{p:score,r:Math.abs(tgt-bv),x:String(bv),t:Math.round(bt)};
- else if(g==="w"){const n=rounds.filter(z=>z.done).length;r={p:score,r:n,x:n+"/8",t:n?Math.round(x.lt):120000}}
+ else if(g==="w"){const n=rounds.filter(z=>z.done).length;r={p:score,r:n,x:wDet(n),t:n?Math.round(x.lt):120000}}
  else{const f=dfx,ok=score>0,a=f&&f.sent?dfAns():"";r={p:0,ok,r:ok?1:0,x:String(a||"").slice(0,24),t:ok&&f&&f.r0?Math.round(performance.now()-f.r0):0}}
  if(!x.sent){x.sent=1;tbPend(x,r)}
  show("end");$("why").textContent=why;const df=TBDF.includes(g);$("final").textContent=df?(r.ok?"✓ "+fmtT(r.t):"✗"):score+" "+t("pts");
@@ -3676,7 +3676,7 @@ async function tnLoad(){if(!ME||!sb||!SESS){tnBadge();return null}const id=ME.id
 const TNPK="fwtnpend";
 function tnPend(x,r){if(!ME)return;try{localStorage.setItem(TNPK,JSON.stringify({u:ME.id,m:x.id,tour:x.tour,idx:x.idx,r}))}catch(e){}return tnFlush().catch(()=>toast(t("tbNet")))}
 async function tnFlush(){let p=null;try{p=JSON.parse(localStorage.getItem(TNPK)||"null")}catch(e){}if(!p||!ME||p.u!==ME.id||!sb||!SESS)return null;
- const r=await sb.rpc("tn_result",{p_tn:p.m,p_tour:p.tour,p_idx:p.idx,p_r:p.r});if(r.error)throw r.error;
+ let r=await sb.rpc("tn_result",{p_tn:p.m,p_tour:p.tour,p_idx:p.idx,p_r:p.r});if(r.error&&rSafe(p.r))r=await sb.rpc("tn_result",{p_tn:p.m,p_tour:p.tour,p_idx:p.idx,p_r:rSafe(p.r)});if(r.error)throw r.error;
  try{const q=JSON.parse(localStorage.getItem(TNPK)||"null");if(q&&q.m===p.m&&q.tour===p.tour&&q.idx===p.idx)localStorage.removeItem(TNPK)}catch(e){}return r.data}
 function tnBadge(){const a=tnMine(),n=a?a.filter(x=>tnTurn(x)||tnInvIn(x)).length:0,e=$("tnB1");if(e){e.textContent=n;e.classList.toggle("hide",!n)}
  const b=$("tbB0");if(b){const tb=tbMine(),k=(tb?tb.filter(x=>tbTurn(x)||tbInvIn(x)).length:0)+daN()+n;b.textContent=k;b.classList.toggle("hide",!k)}}
@@ -3811,7 +3811,7 @@ function openTnR(k){const m=tnRow(tnCur),x=tnDet&&tnDet.tours[k-1];if(!m||!x)ret
  st.split("").forEach((g,i)=>{if(!x.rv&&i>=myn)return;
   const rows=P.filter(p=>x.rv||p.me).map(p=>({p,e:p.res[i],v:tnEpP(g,p.res[i]),tt:tnEpT(g,p.res[i])})).sort((a,b)=>b.v-a.v||a.tt-b.tt);
   h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
-   rows.map(z=>'<div class="res'+(z.p.me?" me":"")+'"><span class="rn"><span>'+esc(z.p.n)+'</span></span><span class="rv"><b>'+(z.p.miss&&!z.e?t("tbNoPlay"):tbVal(g,z.e,lg))+"</b> · +"+z.v+" "+t("pts")+"</span></div>").join("")+"</div>"});
+   rows.map(z=>'<div class="res'+(g==="w"?" wp":"")+(z.p.me?" me":"")+'"><span class="rn"><span>'+esc(z.p.n)+'</span></span><span class="rv"><b>'+(z.p.miss&&!z.e?t("tbNoPlay"):tbVal(g,z.e,lg))+"</b> · +"+z.v+" "+t("pts")+"</span>"+(g==="w"&&!(z.p.miss&&!z.e)?wpH(z.e):"")+"</div>").join("")+"</div>"});
  if(x.rv&&P.length){const R=P.slice().sort((a,b)=>b.pts-a.pts||a.ts-b.ts);
   h+="<h3>"+t("tnTotT")+"</h3>"+R.map((p,i)=>'<div class="res'+(p.me?" me":"")+'"><span class="rn"><b>'+(i+1)+"</b><span>"+esc(p.n)+"</span>"+(p.left?" <small>· "+t("tnLeftT")+"</small>":"")+'</span><span class="rv"><b>+'+p.pts+" "+t("pts")+"</b>"+(p.miss?" · "+t("tbNoPlay"):"")+"</span></div>").join("")}
  $("tnRB").innerHTML=h+wdHint();show("tnRP");if(!D[lg]&&st.includes("l"))preDict(lg).then(()=>{if(tbOpen("tnRP")&&$("tnRT").textContent===t("tbRT",k))openTnR(k)}).catch(()=>{})}
@@ -3866,7 +3866,7 @@ function daPendGet(){try{const a=JSON.parse(localStorage.getItem(DAPK)||"[]");re
 function daPendPut(a){try{localStorage.setItem(DAPK,JSON.stringify(a.slice(-30)))}catch(e){}}
 function daPend(fid,a){if(!ME)return;daPendPut(daPendGet().filter(x=>x.id!==fid).concat([{u:ME.id,id:fid,a}]));return daFlush().catch(()=>toast(t("daNet")))}
 async function daFlush(){if(!ME||!sb||!SESS)return;for(const p of daPendGet().filter(x=>x.u===ME.id)){
- const r=await sb.rpc("duel_answer",{p_id:p.id,p_ans:p.a});if(r.error)throw r.error;daPendPut(daPendGet().filter(x=>x.id!==p.id));
+ let r=await sb.rpc("duel_answer",{p_id:p.id,p_ans:p.a});if(r.error&&rSafe(p.a))r=await sb.rpc("duel_answer",{p_id:p.id,p_ans:rSafe(p.a)});if(r.error)throw r.error;daPendPut(daPendGet().filter(x=>x.id!==p.id));
  const e=chGet().find(z=>z.fid===p.id);if(e){if(r.data==="ok"||r.data==="done")e.sent=1;else e.srv=r.data;chSave(e)}
  const s=$("daSt");if(s&&e&&pgOn("end"))s.textContent=daSentS(e)}}
 // lecture des duels sur Supabase et mise à jour de « Mes duels »
@@ -7362,7 +7362,7 @@ try{cmSetLv(localStorage.getItem("fwcmlv"))}catch(e){}
 function cmPendGet(){try{return JSON.parse(localStorage.getItem(CMPK)||"[]")}catch(e){return[]}}
 function cmPendPut(a){try{localStorage.setItem(CMPK,JSON.stringify(a))}catch(e){}}
 async function cmFlush(){if(!ME||!sb||!SESS)return!cmPendGet().some(p=>ME&&p.u===ME.id);let a=cmPendGet();
- for(const p of a.slice()){if(p.u!==ME.id)continue;const r=await sb.rpc(p.x?"cmx_result":"cm_result",{p_season:p.s,p_lang:p.lg,p_idx:p.i,p_ok:p.ok,p_ms:p.ms,p_ans:p.ans});if(r.error)throw r.error;
+ for(const p of a.slice()){if(p.u!==ME.id)continue;let r=await sb.rpc(p.x?"cmx_result":"cm_result",{p_season:p.s,p_lang:p.lg,p_idx:p.i,p_ok:p.ok,p_ms:p.ms,p_ans:p.ans});if(r.error&&!p.ok&&p.ans)r=await sb.rpc(p.x?"cmx_result":"cm_result",{p_season:p.s,p_lang:p.lg,p_idx:p.i,p_ok:p.ok,p_ms:p.ms,p_ans:""});if(r.error)throw r.error;
   a=cmPendGet().filter(z=>!(z.u===p.u&&z.s===p.s&&z.lg===p.lg&&z.i===p.i&&!z.x===!p.x));cmPendPut(a)}
  return true}
 function cmPend(x){if(!ME)return;const X=x.xp?1:0,a=cmPendGet().filter(z=>!(z.u===ME.id&&z.s===x.s&&z.lg===x.lg&&z.i===x.idx&&!z.x===!X));a.push({u:ME.id,s:x.s,lg:x.lg,i:x.idx,ok:x.res.ok,ms:x.res.ms,ans:x.res.ans,x:X});cmPendPut(a);
@@ -7425,7 +7425,7 @@ async function cmBegin(i){if(!ME||!sb||!SESS)return modal(t("oops"),"<p>"+t("eAu
 // ----- fin d'une épreuve : résultat enregistré, puis épreuve suivante quand le joueur le veut -----
 function cmEnd(why,html){const x=cmx;over=true;clearInterval(timer);pending=null;stopM();closeModal();const mx=cmMax(x.idx);let ok=false,ms=mx,ans="";
  if(x.g==="c"){ok=bv!==null&&bv===tgt;ms=bt;ans=bv===null?"":String(bv);if(ok)ding()}
- else if(x.g==="a"){const r=rounds&&rounds[0];ok=!!(r&&r.done);ms=x.lt||mx;ans=ok?(x.wd||r.w):""}
+ else if(x.g==="a"){const r=rounds&&rounds[0];ok=!!(r&&r.done);ms=x.lt||mx;ans=ok?(x.wd||r.w):String(x.bad||"").slice(0,12)}
  else{const f=dfx||{};ok=!!f.ok;ms=f.t||mx;ans=ok?String(f.a||""):""}
  ms=ok?Math.max(0,Math.min(mx,Math.round(ms))):mx;
  if(!x.sent){x.res={ok,ms,ans};x.sent=1;cmPend(x)}
@@ -7459,7 +7459,7 @@ async function cmRank(s,lg){cmR.s=Math.max(CM.lv==="x"?CMX0:1,Math.min(cmCur(),s
  $("cmRkL").innerHTML=h;
  if(past&&st){const dr={},my={};(st.draws||[]).forEach(z=>dr[z.idx]=z.d);(st.plays||[]).forEach(z=>my[z.idx]=z);let o="<h3>"+t("cmSolT")+"</h3>";
   for(let i=0;i<cmN();i++){const d=dr[i];if(!d)continue;const p=my[i];
-   o+='<div class="tbe"><h3>'+t("cmEp",i+1,cmN())+" · "+esc(cmLbl(i,d.g))+"</h3>"+cmSolH(d,LG)+'<div class="res me"><span class="rn">'+t("cmMe")+'</span><span class="rv"><b>'+(!p?t("cmNoPl"):p.done&&p.ok?'<span class="ok">✓ '+fmtCM(p.ms)+"</span>"+(p.ans&&d.g!=="c"?" · "+(dfIs(d.g)?dfUp(p.ans):esc(String(p.ans).toUpperCase())):""):'<span class="ko">✗</span> '+fmtCM(cmMax(i)))+"</b></span></div></div>"}
+   o+='<div class="tbe"><h3>'+t("cmEp",i+1,cmN())+" · "+esc(cmLbl(i,d.g))+"</h3>"+cmSolH(d,LG)+'<div class="res me"><span class="rn">'+t("cmMe")+'</span><span class="rv"><b>'+(!p?t("cmNoPl"):p.done&&p.ok?'<span class="ok">✓ '+fmtCM(p.ms)+"</span>"+(p.ans&&d.g!=="c"?" · "+(dfIs(d.g)?dfUp(p.ans):esc(String(p.ans).toUpperCase())):""):'<span class="ko">✗</span> '+fmtCM(cmMax(i))+(p.ans&&d.g==="a"?" · "+refH(p.ans):""))+"</b></span></div></div>"}
   $("cmRkS").innerHTML=o+wdHint()}}
 function cmSolH(d,lg){if(d.g==="c")return'<div class="plates">'+d.P.map(v=>'<div class="plate" style="cursor:default">'+v+"</div>").join("")+'</div><div class="tgt">'+String(d.tgt).split("").map(x=>"<b>"+x+"</b>").join("")+'</div><p style="text-align:center;color:var(--mut)">'+t("solution")+"</p>"+solHTML(solve(d.P,d.tgt));
  if(d.g==="a")return dfTilesH(d.l||[])+'<p style="text-align:center">'+t("cmWord")+" <b>"+wdH(d.w,lg)+"</b></p>";
@@ -8308,13 +8308,13 @@ function chLocSet(w,i,v){const o=chLoc();o[w+"|"+i]=v;try{localStorage.setItem(C
 async function chmGet(w,force){const c=CHS[w];if(!force&&c&&Date.now()-c.at<120000)return c.d;if(!sb)return c?c.d:null;
  try{const r=await sb.rpc("champ_state",{p_week:w});if(r.error)throw r.error;CHS[w]={at:Date.now(),d:r.data};return r.data}catch(e){return c?c.d:null}}
 async function chmSend(w,i){const e=chLoc()[w+"|"+i];if(!e||!e.done||e.sent||!sb||!ME)return;
- try{const cq=x=>sb.rpc("champ_submit",{p_week:w,p_idx:i,p_result:e.r,p_detail:x,p_time_cs:Math.max(0,Math.min(12100,Math.round(e.t/10)))}),cx=String(e.x||"").slice(0,20);let r=await cq(cx);if(r.error&&cx.includes("|")&&!/CLOSED|MATCH_DONE|NOT_FINALIST/.test(r.error.message||""))r=await cq(cV(cx));
+ try{const cq=x=>sb.rpc("champ_submit",{p_week:w,p_idx:i,p_result:e.r,p_detail:x,p_time_cs:Math.max(0,Math.min(12100,Math.round(e.t/10)))}),cx=String(e.x||"").slice(0,20);let r=await cq(cx);if(r.error&&cx.includes("|")&&!/CLOSED|MATCH_DONE|NOT_FINALIST/.test(r.error.message||""))r=await cq(cV(cx));if(r.error&&!e.r&&/^[a-z]+$/.test(cx)&&!/CLOSED|MATCH_DONE|NOT_FINALIST/.test(r.error.message||""))r=await cq("");
   if(r.error&&!/CLOSED|MATCH_DONE|NOT_FINALIST/.test(r.error.message||""))throw r.error;const o=chLoc()[w+"|"+i];if(o){o.sent=1;chLocSet(w,i,o)}delete CHS[w]}catch(e){}}
 async function chmSendAll(){const o=chLoc();for(const k of Object.keys(o)){const[w,i]=k.split("|"),e=o[k];if(!e.done&&!(daily&&daily.champ&&daily.champ.w===w&&daily.champ.i===+i)){e.done=1;chLocSet(w,+i,e)}if(!e.sent)await chmSend(w,+i)}}
 const chmEnd=(w,i)=>addDay(addDay(w,7),CHO[i][1]);
 function chmLeftTo(d){const p=pParts(new Date()),s=cmDays(pToday(),d)*86400-(+p.hour*3600+ +p.minute*60+ +p.second),x=Math.max(60,s),dd=Math.floor(x/86400),h=Math.floor(x%86400/3600);return dd?t("cmDH",dd,h):t("cmHM",h,Math.floor(x%3600/60))}
 function chmWin(w,i){const a=addDay(addDay(w,7),CHO[i][0]),b=addDay(addDay(w,7),CHO[i][1]-1);return a===b?fmtDayS(a,true):fmtDayS(a,true)+" – "+fmtDayS(b,true)}
-const chmVal=(g,r)=>{const m=DGM[g];return rkVal(m,{result:r.result,detail:r.detail},true)+(rkNo(m,r)?"":" · "+fmtT(r.time_cs*10))};
+const chmVal=(g,r)=>{const m=DGM[g];return rkVal(m,{result:r.result,detail:r.detail},true,true)+(rkNo(m,r)?"":" · "+fmtT(r.time_cs*10))};
 function chmCard(w,d){let s;
  if(d.none)s=t("chmNone");else if(d.solo)s="🏆 "+t("chmSoloS",esc(d.p1));
  else{const sc=esc(d.p1)+" <b>"+d.s1+" – "+d.s2+"</b> "+esc(d.p2);s=d.done?"🏆 "+esc(d.champ===1?d.p1:d.p2)+" · "+sc:sc+" · "+t("chmLive")}
@@ -9673,4 +9673,58 @@ nfGo=(o=>async function(x,n){if(x&&(x.k==="dj"||x.k==="cm")){if(!sb||!SESS||!ME)
   if(x.k==="dj"){soloBk="home";let w=null;try{w=await rvWeekGet()}catch(e){}if(w){try{return rvWeek(w,openDaily)}catch(e){}}return openDaily()}
   let c=null;try{c=await rvCmGet()}catch(e){}if(c){try{return rvCm(c)}catch(e){}}return openCmLv()}
  return o.apply(this,arguments)})(nfGo);
+// --- lot du 06/12/2026 : mot refusé partout, détail du Sprint final, objectif avant le Sprint final ---
+Object.assign(T.fr,{refW:"mot refusé",spWord:"Mot à trouver",tgP1:"# point",tgPN:"# points",
+ tgB:"Tu as {a} de retard. Il te faut {b} de plus que {n} au Sprint final pour gagner ({c} pour égaliser).",
+ tgBT:"Tu as {a} de retard : seul un Sprint final parfait, avec 0 point pour {n}, t'offrirait l'égalité.",
+ tgBX:"Tu as {a} de retard : même un Sprint final parfait ne suffira pas. Plus que l'honneur à sauver !",
+ tgE:"Égalité parfaite : le Sprint final décidera tout ! Marque plus de points que {n} pour gagner.",
+ tgA1:"Tu as 1 point d'avance : fais au moins aussi bien que {n} au Sprint final pour gagner.",
+ tgA:"Tu as {a} d'avance : tu gagnes même si {n} te bat de {b} au Sprint final ({c} d'écart = égalité).",
+ tgAT:"Tu as {a} d'avance : tu ne peux plus perdre ! Seul un Sprint final parfait de {n}, avec 0 point pour toi, donnerait une égalité.",
+ tgAX:"Tu as {a} d'avance : la victoire est assurée !"});
+Object.assign(T.en,{refW:"rejected word",spWord:"Word to find",tgP1:"# point",tgPN:"# points",
+ tgB:"You are {a} behind. You need {b} more than {n} in the Final Sprint to win ({c} to tie).",
+ tgBT:"You are {a} behind: only a perfect Final Sprint, with 0 points for {n}, would give you a tie.",
+ tgBX:"You are {a} behind: even a perfect Final Sprint won't be enough. Play for pride!",
+ tgE:"Dead heat: the Final Sprint decides it all! Score more than {n} to win.",
+ tgA1:"You are 1 point ahead: do at least as well as {n} in the Final Sprint to win.",
+ tgA:"You are {a} ahead: you win even if {n} beats you by {b} in the Final Sprint ({c} apart = a tie).",
+ tgAT:"You are {a} ahead: you can no longer lose! Only a perfect Final Sprint from {n}, with 0 points for you, would make it a tie.",
+ tgAX:"You are {a} ahead: victory is guaranteed!"});
+// mot refusé : la proposition du joueur (lettres seulement) et son affichage
+function refX(){return String(tried||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,12)}
+function refH(w,txt){const W=String(w).toUpperCase();return txt?W+" ("+t("refW")+")":'<span class="refW">'+esc(W)+'</span> <small class="refT">'+t("refW")+"</small>"}
+// si le serveur refusait le nouveau détail, on renvoie l'ancien format (le résultat n'est jamais bloqué)
+function rSafe(r){if(!r||typeof r!=="object"||("ok" in r))return null;const x=String(r.x||"");if(!r.r&&/^[a-z]+$/.test(x))return{...r,x:""};const m=/^(\d+\/8)\|[0-9a-f]+$/.exec(x);return m?{...r,x:m[1]}:null}
+// Sprint final : quels mots ont été trouvés (bit i = mot i), null si inconnu (anciens matchs)
+function wMask(e){if(!e||e.z)return null;if(!e.r)return 0;const k=wDec(e.x);return k==null?null:k}
+function wpH(e){const k=wMask(e);if(k==null)return"";let h='<span class="wpd">';for(let i=0;i<8;i++)h+=(k>>i)&1?'<i class="y">✓</i>':"<i>"+(i+1)+"</i>";return h+"</span>"}
+function tbSpH(d,lg,e1,e2,two,m,title){if(!d||!d.rounds)return"";const a=wMask(e1),b=two?wMask(e2):null;if(a==null&&b==null)return"";
+ const sh=tbSt(m).length===4,pt=w=>sh?Math.ceil(w.length/2):w.length,c=(k,i,w)=>k==null?'<span class="spU">?</span>':(k>>i)&1?'<span class="spOk"><i>✓</i>+'+pt(w)+"</span>":'<span class="spKo">✗</span>';
+ let h='<div class="tbe"><h3>'+title+'</h3><div class="spT'+(two?"":" one")+'"><div class="spH"><span>'+t("spWord")+"</span><span>"+esc(t("chYou"))+"</span>"+(two?"<span>"+esc(m.opp_name)+"</span>":"")+"</div>";
+ d.rounds.forEach((r,i)=>{h+='<div class="spR"><span>'+wdH(r.w,lg,"c")+"</span>"+c(a,i,r.w)+(two?c(b,i,r.w):"")+"</div>"});
+ return h+"</div>"}
+// tour par tour : objectif avant le Sprint final (dernier tour), tant que le joueur ne l'a pas joué
+function tbGoalH(m,st,N){try{if(m.status!=="run"||m.tour!==N||st[N-1]!=="w"||m.my_done)return"";
+ const d=(m.my_score|0)-(m.opp_score|0),M=N===4?28:52,a=Math.abs(d),P=n=>t(n===1?"tgP1":"tgPN").replace("#",n);
+ const k=d<0?(a<M?"tgB":a===M?"tgBT":"tgBX"):d===0?"tgE":a===1?"tgA1":a<M?"tgA":a===M?"tgAT":"tgAX";
+ return'<span class="tbGoal">'+esc(t(k,m.opp_name).replace("{a}",P(a)).replace("{b}",P(d<0?a+1:a-1)).replace("{c}",P(a)))+"</span>"}catch(e){return""}}
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ ".refW{color:#ff9494;text-decoration:line-through;text-decoration-thickness:2px;font-weight:800}"+
+ ".refT{display:inline-block;font-size:11px;font-weight:800;color:#ff9494;border:1.5px solid #ff9494;border-radius:999px;padding:0 7px;line-height:1.5;vertical-align:middle}"+
+ ".res .rv:has(.refW){white-space:normal;text-align:right}.res .refW::after{content:\"\\A\";white-space:pre}"+
+ ".res.wp{flex-wrap:wrap}.wpd{flex-basis:100%;display:flex;gap:5px;margin-top:7px}"+
+ ".wpd i{width:22px;height:22px;border-radius:50%;border:2px solid #3a5687;box-sizing:border-box;color:#7f93ba;font-size:11px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}"+
+ ".wpd i.y{background:#4cd68a;border-color:#4cd68a;color:#0f1a31;font-size:12px}"+
+ ".spT{margin:6px 0 10px}.spH,.spR{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}"+
+ ".spT.one .spH,.spT.one .spR{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}"+
+ ".spH{font-size:13px;color:var(--mut);font-weight:700;padding:0 2px 6px;border-bottom:1px solid #26406f;margin-bottom:4px}"+
+ ".spH span+span{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spR{padding:4px 2px}.spR>span:first-child{justify-self:start}"+
+ ".spOk,.spKo,.spU{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:900}.spOk{color:var(--ok)}"+
+ ".spOk i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#0f1a31;display:inline-flex;align-items:center;justify-content:center;font-size:13px}"+
+ ".spKo,.spU{color:#7f93ba;font-size:17px}"+
+ ".tbGoal{display:block;margin-top:8px;background:var(--card);border-radius:10px;padding:9px 11px;color:var(--tx);font-weight:700}"+
+ "</style>");
+
 </script></body></html>
