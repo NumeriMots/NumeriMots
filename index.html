@@ -9988,4 +9988,130 @@ results=(o=>function(){const old=$("felB");if(old)old.remove();const k=(()=>{try
   b.innerHTML="<b>"+t("felT")+"</b><span>"+t("fel"+k)+"</span>";$("eSub").after(b);
   if(!dl0.fel){dl0.fel=1;setTimeout(a3Conf,300)}}}catch(e){}return r})(results);
 </script>
+<script>
+// ===== (v43, 12/12/2026) Lot 2 : 📣 mégaphone (nouveautés) + 🔔 cloche (ce qui t'attend), nouveautés réservées à certains joueurs =====
+Object.assign(T.fr,{bellT:"Notifications",bellTodo:"À faire",bellRec:"Récemment",bellNone:"Rien ne t'attend pour l'instant 🎉",bellNote:"Cadre jaune = pas encore vu · « Récemment » garde 7 jours",
+ bellGuest:"Crée un compte pour retrouver ici tes matchs, tes duels et tes demandes d'ami.",bellLd:"Mise à jour…",
+ bellTb:"À toi de jouer contre {n}",bellTbS:"Match au tour par tour · tour {n} sur {m}",bellTbI:"{n} t'invite à un match",bellTbIS:"Match au tour par tour · accepte-le sous 3 jours",
+ bellTn:"À toi de jouer dans le tournoi de {n}",bellTnI:"{n} t'invite à un tournoi",bellTnS:"Tournoi · tour {n} sur {m}",bellTnIS:"Tournoi · touche pour répondre",
+ bellDa:"Duel de {n} à relever",bellDaS:"{g} · duel entre amis",bellFr1:"1 demande d'ami",bellFrN:"{n} demandes d'ami",bellFrS:"Touche pour accepter ou refuser",
+ bellDj1:"1 épreuve du jour à jouer",bellDjN:"{n} épreuves du jour à jouer",bellDjC1:"dont 1 pour le championnat",bellDjCN:"dont {n} pour le championnat",bellDjC0:"Championnat de la semaine : tout est joué",
+ bellChm:"Match des champions : ta manche {n} t'attend",bellChmS:"contre {n}",bellTbE:"Match terminé contre {n}",bellTnE:"Tournoi de {n} terminé",bellEndS:"Découvre le résultat",
+ bellWk:"Championnat n°{n} terminé",bellWkS:"Découvre ton classement",bellD0:"aujourd'hui",bellD1:"hier",bellDN:"il y a {n} jours",
+ nwTo:"Destinataires",nwToAll:"Tout le monde",nwToPick:"Choisir",nwToSearch:"Chercher un pseudo",nwToN0:"Aucun joueur choisi",nwToN1:"1 joueur choisi · lui seul verra cette nouveauté",nwToNN:"{n} joueurs choisis · seuls eux verront cette nouveauté",
+ nwToMiss:"Choisis au moins un joueur (ou « Tout le monde »).",nwToSql:"Impossible : as-tu lancé le script lot2-1-destinataires.sql dans Supabase ?",nwToTag:"🔒 Pour {n}",nwToLd:"Chargement des joueurs…"});
+Object.assign(T.en,{bellT:"Notifications",bellTodo:"To do",bellRec:"Recently",bellNone:"Nothing waiting for you right now 🎉",bellNote:"Yellow frame = not seen yet · \"Recently\" keeps 7 days",
+ bellGuest:"Create an account to find your matches, duels and friend requests here.",bellLd:"Updating…",
+ bellTb:"Your turn against {n}",bellTbS:"Turn-based match · round {n} of {m}",bellTbI:"{n} invites you to a match",bellTbIS:"Turn-based match · accept it within 3 days",
+ bellTn:"Your turn in {n}'s tournament",bellTnI:"{n} invites you to a tournament",bellTnS:"Tournament · round {n} of {m}",bellTnIS:"Tournament · tap to answer",
+ bellDa:"Duel from {n} to take on",bellDaS:"{g} · friends' duel",bellFr1:"1 friend request",bellFrN:"{n} friend requests",bellFrS:"Tap to accept or decline",
+ bellDj1:"1 daily game to play",bellDjN:"{n} daily games to play",bellDjC1:"including 1 for the championship",bellDjCN:"including {n} for the championship",bellDjC0:"Weekly championship: all played",
+ bellChm:"Champions' match: your round {n} is waiting",bellChmS:"against {n}",bellTbE:"Match over against {n}",bellTnE:"{n}'s tournament is over",bellEndS:"Come and see the result",
+ bellWk:"Championship #{n} is over",bellWkS:"Come and see your ranking",bellD0:"today",bellD1:"yesterday",bellDN:"{n} days ago",
+ nwTo:"Recipients",nwToAll:"Everyone",nwToPick:"Choose",nwToSearch:"Search a nickname",nwToN0:"No player chosen",nwToN1:"1 player chosen · only them will see this news",nwToNN:"{n} players chosen · only them will see this news",
+ nwToMiss:"Choose at least one player (or \"Everyone\").",nwToSql:"Not possible: did you run lot2-1-destinataires.sql in Supabase?",nwToTag:"🔒 For {n}",nwToLd:"Loading players…"});
+(function(){const st=document.createElement("style");st.textContent=
+ "#bellB{position:relative}#bellB .bcn{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ko);color:#fff;font-size:12px;font-weight:800;line-height:16px;border:2px solid var(--bg);box-sizing:border-box;text-align:center}"+
+ ".blS{color:var(--mut);font-size:13px;font-weight:800;letter-spacing:.4px;margin:16px 2px 8px;text-transform:uppercase}"+
+ ".blI{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:12px 14px;margin:0 0 9px;color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}"+
+ ".blI .e{font-size:22px;width:30px;text-align:center;flex:0 0 auto}.blI .m{flex:1;min-width:0}.blI .m b{display:block;font-size:15px;font-weight:800;line-height:1.25}.blI .m small{display:block;color:var(--mut);font-size:13px;margin-top:2px}"+
+ ".blI .go{color:var(--ac);font-size:22px;font-weight:800}.blI.nw{outline:2px solid var(--ac);outline-offset:-2px}.blI.old{opacity:.82;box-shadow:none}"+
+ ".nwTo .rad{display:flex;gap:8px;margin:6px 0}.nwTo .rad .btn{flex:1}.nwTo .rad .btn.on{background:var(--ac);color:#14233f}.nwToL{max-height:260px;overflow:auto;margin-top:8px}"+
+ ".nwToR{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--card);padding:9px 6px;color:var(--fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}"+
+ ".nwToR .cb{width:22px;height:22px;border-radius:7px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:14px;color:#14233f;flex:0 0 auto}.nwToR.on .cb{background:var(--ok,#4cd68a);border-color:var(--ok,#4cd68a)}"+
+ ".nwToSum{background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ac);margin-top:8px;text-align:center}.nwTg{display:inline-block;font-size:12px;color:var(--ac);margin-left:6px}";
+ document.head.appendChild(st)})();
+
+// --- en-tête : mégaphone pour les nouveautés, nouvelle touche cloche ---
+(function(){const nb=$("nwB");if(!nb)return;const sv=nb.querySelector("svg");
+ if(sv)sv.innerHTML='<path d="M18 8a3 3 0 0 1 0 6"/><path d="M10 8v11a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-5"/><path d="M12 8l4.5-3.75a.9.9 0 0 1 1.5.7v12.1a.9.9 0 0 1-1.5.7L12 14H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h8"/>';
+ if($("bellB"))return;const b=document.createElement("button");b.className="ibtn";b.id="bellB";b.setAttribute("aria-label","Notifications");
+ b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bcn hide"></span>';
+ nb.after(b);b.onclick=openBell;
+ const sec=document.createElement("section");sec.id="bellP";sec.className="pg hide";
+ sec.innerHTML='<h2 id="bellH2"></h2><div id="bellL"></div><p class="dnote" id="bellN" style="margin-top:10px;text-align:center"></p><button class="btn mb" id="bellBk" style="margin-top:8px"></button>';
+ $("nwP").after(sec);$("bellBk").onclick=toHome;try{HBP.add("bellP")}catch(e){}})();
+
+// --- ce qui est déjà vu (par compte, sur ce téléphone) ---
+const BLK="nmBell";
+function blSt(){let o=null;try{o=JSON.parse(localStorage.getItem(BLK)||"null")}catch(e){}const u=ME?ME.id:"guest";if(!o||o.u!==u||!Array.isArray(o.k))o={u,k:[]};return o}
+function blSeen(k){return blSt().k.includes(k)}
+function blMark(keys){const o=blSt();keys.forEach(k=>{if(!o.k.includes(k))o.k.push(k)});o.k=o.k.slice(-300);try{localStorage.setItem(BLK,JSON.stringify(o))}catch(e){}}
+function blAgo(iso){const d=pToday(),x=String(iso||"").slice(0,10);if(!x)return"";const n=Math.max(0,Math.round(cmDays(x,d)));return n===0?t("bellD0"):n===1?t("bellD1"):t("bellDN",n)}
+const blEnd=iso=>{const ms=Date.parse(iso||"");return ms&&Date.now()-ms<7*86400000};
+
+// --- la liste : calculée par le jeu à partir de ce qu'il sait déjà ---
+function bellItems(){const A=[],day=pToday(),add=o=>A.push(o);
+ try{if(dLeft()>0){const k=dLeft(),C=["lf","c","df"].filter(g=>dgOn(day).includes(g)&&!myD(day,g)).length;
+  add({sec:"t",k:"dj|"+day,e:"📅",t:k>1?t("bellDjN",k):t("bellDj1"),s:C?(C>1?t("bellDjCN",C):t("bellDjC1")):t("bellDjC0"),go:()=>openDaily()})}}catch(e){}
+ if(!ME)return A;
+ try{(tbMine()||[]).forEach(x=>{const nt=tbSt(x).length;
+  if(tbInvIn(x))add({sec:"t",k:"tbi|"+x.id,e:"🎲",t:t("bellTbI",x.opp_name||"?"),s:t("bellTbIS"),go:()=>openTbM(x.id)});
+  else if(tbTurn(x))add({sec:"t",k:"tbt|"+x.id+"|"+x.tour,e:"🎲",t:t("bellTb",x.opp_name||"?"),s:t("bellTbS",x.tour,nt),go:()=>openTbM(x.id)});
+  else if(x.status==="done"&&blEnd(x.ended_at))add({sec:"r",k:"tbe|"+x.id,e:"🏁",t:t("bellTbE",x.opp_name||"?"),s:t("bellEndS")+" · "+blAgo(x.ended_at),at:x.ended_at,go:()=>openTbM(x.id)})})}catch(e){}
+ try{(tnMine()||[]).forEach(x=>{const nt=tnSt(x).length,who=x.owner_name||"?";
+  if(tnInvIn(x))add({sec:"t",k:"tni|"+x.id,e:"🏆",t:t("bellTnI",who),s:t("bellTnIS"),go:()=>openTnM(x.id)});
+  else if(tnTurn(x))add({sec:"t",k:"tnt|"+x.id+"|"+x.tour,e:"🏆",t:t("bellTn",who),s:t("bellTnS",x.tour,nt),go:()=>openTnM(x.id)});
+  else if(x.status==="done"&&x.my_state==="in"&&blEnd(x.ended_at))add({sec:"r",k:"tne|"+x.id,e:"🏁",t:t("bellTnE",who),s:t("bellEndS")+" · "+blAgo(x.ended_at),at:x.ended_at,go:()=>openTnM(x.id)})})}catch(e){}
+ try{chGet().filter(e=>e.fid&&e.fu===ME.id&&e.role==="in"&&e.st==="new").forEach(e=>{const g=e.o&&e.o.g;
+  add({sec:"t",k:"da|"+e.i,e:"⚔️",t:t("bellDa",(e.o&&e.o.n)||"?"),s:t("bellDaS",g?gNoEm(t("m"+g.toUpperCase())):"Duel"),go:()=>chOpenId(e.i)})})}catch(e){}
+ try{const n=ME.pending|0;if(n)add({sec:"t",k:"fr|"+n,e:"👥",t:n>1?t("bellFrN",n):t("bellFr1"),s:t("bellFrS"),go:()=>openFr()})}catch(e){}
+ try{const w=addDay(wkMon(day),-7);if(w>=WK0){const d=CHS[w]&&CHS[w].d;
+  if(d&&!d.done&&(d.me1||d.me2)&&d.m){const k=d.me1?"f1":"f2",loc=chLoc(),x=d.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);
+   if(x)add({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t("bellChm",(x.i|0)+1),s:t("bellChmS",(d.me1?d.p2:d.p1)||"?"),go:()=>chmOpen(w,"daily")})}
+  const lw=["lf","c","df"].some(g=>{for(let i=0;i<7;i++)if(myD(addDay(w,i),g))return true;return false});
+  if(lw&&!rvSeen("w|"+ME.id+"|"+w))add({sec:"r",k:"wk|"+w,e:"🏆",t:t("bellWk",wkNum(w)),s:t("bellWkS")+" · "+blAgo(addDay(w,7)),at:addDay(w,7)+"T07:00:00",go:()=>openDaily()})}}catch(e){}
+ return A}
+function bellBadge(){const b=$("bellB");if(!b)return;const c=b.querySelector(".bcn");let n=0;try{n=bellItems().filter(x=>!blSeen(x.k)).length}catch(e){}
+ if(c){c.textContent=n>9?"9+":n;c.classList.toggle("hide",!n)}b.setAttribute("aria-label",t("bellT")+(n?" ("+n+")":""))}
+let blSnap=null;
+function bellRender(){if(!$("bellL"))return;const A=bellItems(),snap=blSnap||new Set(A.filter(x=>!blSeen(x.k)).map(x=>x.k));blSnap=snap;
+ const T1=A.filter(x=>x.sec==="t"),R=A.filter(x=>x.sec==="r").sort((p,q)=>String(q.at||"")<String(p.at||"")?-1:1);
+ const H=x=>'<button class="blI'+(snap.has(x.k)?" nw":x.sec==="r"?" old":"")+'" data-blk="'+esc(x.k)+'"><span class="e">'+x.e+'</span><span class="m"><b>'+esc(x.t)+"</b><small>"+esc(x.s||"")+'</small></span><span class="go">›</span></button>';
+ let h="";if(T1.length)h+='<p class="blS">'+t("bellTodo")+"</p>"+T1.map(H).join("");if(R.length)h+='<p class="blS">'+t("bellRec")+"</p>"+R.map(H).join("");
+ if(!h)h='<p class="dnote" style="text-align:center;margin-top:24px">'+t("bellNone")+"</p>";if(!ME)h+='<p class="dnote" style="margin-top:14px">'+t("bellGuest")+"</p>";
+ $("bellL").innerHTML=h;$("bellN").textContent=A.length?t("bellNote"):"";
+ all("#bellL [data-blk]").forEach(b=>b.onclick=()=>{const x=bellItems().find(z=>z.k===b.dataset.blk);blMark([b.dataset.blk]);if(x&&x.go)x.go()});
+ blMark(A.map(x=>x.k));bellBadge()}
+async function openBell(){$("bellH2").textContent="🔔 "+t("bellT");$("bellBk").textContent=t("back");blSnap=null;bellRender();show("bellP");
+ if(!ME||!sb||!SESS)return;const tok=++openBell.tok;
+ const w=addDay(wkMon(pToday()),-7),J=[];try{J.push(tbLoad())}catch(e){}try{if(typeof tnLoad==="function")J.push(tnLoad())}catch(e){}try{J.push(daLoad())}catch(e){}try{J.push(refreshAcc())}catch(e){}try{if(w>=WK0)J.push(chmGet(w,true))}catch(e){}
+ await Promise.allSettled(J);if(tok!==openBell.tok||$("bellP").classList.contains("hide"))return;
+ const prev=blSnap;blSnap=new Set([...prev,...bellItems().filter(x=>!blSeen(x.k)).map(x=>x.k)]);bellRender()}
+openBell.tok=0;
+// le badge suit chaque mise à jour des données
+tbBadge=(o=>function(){const r=o.apply(this,arguments);try{bellBadge()}catch(e){}return r})(tbBadge);
+tnBadge=(o=>function(){const r=o.apply(this,arguments);try{bellBadge()}catch(e){}return r})(tnBadge);
+renderProfB=(o=>function(){const r=o.apply(this,arguments);try{bellBadge()}catch(e){}return r})(renderProfB);
+renderBan=(o=>function(){const r=o.apply(this,arguments);try{bellBadge()}catch(e){}return r})(renderBan);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){bellBadge();if(ME&&sb&&SESS){const w=addDay(wkMon(pToday()),-7);if(w>=WK0)chmGet(w,true).then(bellBadge).catch(()=>{})}}}catch(e){}return r})(onShow);
+// un match terminé ouvert depuis ailleurs compte comme vu
+openTbM=(o=>function(id){try{const m=tbRow(id);if(m&&m.status==="done")blMark(["tbe|"+id])}catch(e){}return o.apply(this,arguments)})(openTbM);
+openTnM=(o=>function(id){try{const m=tnRow(id);if(m&&m.status==="done")blMark(["tne|"+id])}catch(e){}return o.apply(this,arguments)})(openTnM);
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{if(!$("bellP").classList.contains("hide")){$("bellH2").textContent="🔔 "+t("bellT");$("bellBk").textContent=t("back");bellRender()}else bellBadge()}catch(e){}return r})(applyLang);
+try{bellBadge()}catch(e){}
+
+// --- Admin : nouveauté réservée à certains joueurs ---
+let nwTo={all:true,sel:new Set(),pl:null,q:""},NWTO={};
+function nwToDraw(){const el=$("nwToBox");if(!el)return;const P=nwTo.pl;
+ let h='<label>'+t("nwTo")+'</label><div class="rad"><button class="btn'+(nwTo.all?" on":"")+'" data-nwto="a">'+t("nwToAll")+'</button><button class="btn'+(nwTo.all?"":" on")+'" data-nwto="p">'+t("nwToPick")+"</button></div>";
+ if(!nwTo.all){h+='<input class="fi" id="nwToQ" placeholder="'+esc(t("nwToSearch"))+'" value="'+esc(nwTo.q)+'" autocomplete="off">';
+  if(!P)h+='<p class="dnote">'+t("nwToLd")+"</p>";else{const q=nwTo.q.trim().toLowerCase(),L2=P.filter(p=>!q||String(p.pseudo).toLowerCase().includes(q));
+   h+='<div class="nwToL">'+L2.map(p=>'<button class="nwToR'+(nwTo.sel.has(p.id)?" on":"")+'" data-nwtp="'+esc(p.id)+'"><span class="cb">'+(nwTo.sel.has(p.id)?"✓":"")+"</span>"+esc(p.pseudo)+"</button>").join("")+"</div>"}
+  const n=nwTo.sel.size;h+='<div class="nwToSum">'+(n?n>1?t("nwToNN",n):t("nwToN1"):t("nwToN0"))+"</div>"}
+ el.innerHTML=h;
+ all("#nwToBox [data-nwto]").forEach(b=>b.onclick=()=>{nwTo.all=b.dataset.nwto==="a";nwToDraw();if(!nwTo.all&&!nwTo.pl)nwToLoad()});
+ all("#nwToBox [data-nwtp]").forEach(b=>b.onclick=()=>{const id=b.dataset.nwtp;if(nwTo.sel.has(id))nwTo.sel.delete(id);else nwTo.sel.add(id);nwToDraw()});
+ const qi=$("nwToQ");if(qi)qi.oninput=()=>{nwTo.q=qi.value;const pos=qi.selectionStart;nwToDraw();const q2=$("nwToQ");if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}}}}
+async function nwToLoad(){try{const a=await admRpc("admin_players");nwTo.pl=(a||[]).filter(p=>p&&p.id).sort((x,y)=>String(x.pseudo).localeCompare(String(y.pseudo),"fr"))}catch(e){nwTo.pl=[]}nwToDraw();nwAdmList()}
+async function nwToGet(){try{const r=await sb.from("news_to").select("news_id,user_id");if(r.error)throw r.error;const o={};(r.data||[]).forEach(x=>{(o[x.news_id]=o[x.news_id]||[]).push(x.user_id)});NWTO=o}catch(e){NWTO={}}}
+admNw=(o=>async function(){nwTo={all:true,sel:new Set(),pl:nwTo.pl,q:""};const r0=o.apply(this,arguments);
+ try{const tb=$("nwFb");const box=document.createElement("div");box.id="nwToBox";box.className="nwTo";const hp=tb&&tb.nextElementSibling;(hp||tb).after(box);nwToDraw()}catch(e){}
+ const pb=$("nwPbB");if(pb){const old=pb.onclick;pb.onclick=async()=>{if(nwTo.all)return old();const f=nwForm();if(!f.title||!f.body){toast(t("nwMiss"));return}if(!nwTo.sel.size){toast(t("nwToMiss"));return}
+  pb.disabled=true;try{const r=await sb.rpc("news_publish",{p_day:f.day,p_emoji:f.emoji,p_title:f.title,p_body:f.body,p_to:[...nwTo.sel]});if(r.error)throw r.error;
+   const st=nwSt();st.r.push("s"+r.data);nwSv(st);await nwLoad();toast(t("nwPubOk"));admNw()}catch(e){toast(/news_publish|function|schema/i.test(String(e&&e.message))?t("nwToSql"):t("nwErr"));pb.disabled=false}}}
+ await r0;await nwToGet();if(!nwTo.pl)nwToLoad();else nwAdmList()})(admNw);
+nwAdmList=(o=>function(){const r=o.apply(this,arguments);try{all("#nwSL .nwS").forEach(row=>{const b=row.querySelector("[data-nwd]");if(!b)return;const ids=NWTO[b.dataset.nwd];if(!ids||!ids.length)return;
+ const nm=ids.map(id=>{const p=(nwTo.pl||[]).find(z=>z.id===id);return p?p.pseudo:"?"}).join(", ");const sm=row.querySelector("small");if(sm&&!sm.querySelector(".nwTg"))sm.insertAdjacentHTML("beforeend",'<span class="nwTg">'+esc(t("nwToTag",nm))+"</span>")})}catch(e){}return r})(nwAdmList);
+</script>
 </body></html>
