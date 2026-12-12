@@ -2424,8 +2424,10 @@ function mpPublish(){const R=MP.R;if(R.ph!=="play")return;clearTimeout(MP.dlt);i
  const key=x=>{const v=mpInv(g,x);return q?[v?1:0,g==="c"?x.r:-x.r,v?0:x.t]:[x.m?1:0,-x.p,x.t]};
  rows.sort((a,b)=>{const A=key(a),B=key(b);for(let k=0;k<3;k++)if(A[k]!==B[k])return A[k]-B[k];return 0});
  rows.forEach((x,i)=>{const pv=rows[i-1];x.pos=i&&(q?key(pv).join()===key(x).join():pv.p===x.p)?pv.pos:i+1});
+ const before={};if(!q)mpStand().forEach(z=>before[z.id]=z.pos);
  if(!q)rows.forEach(x=>{if(R.pl[x.id])R.pl[x.id].tot+=x.p});
- R.last={g,i:R.i,rid:R.rid,rows};R.ph=q||R.i>=mpN()-1?"end":"res";mpPush()}
+ const mv={};if(!q&&R.i>0)mpStand().forEach(z=>{if(before[z.id])mv[z.id]=before[z.id]-z.pos});
+ R.last={g,i:R.i,rid:R.rid,rows,mv};R.ph=q||R.i>=mpN()-1?"end":"res";mpPush()}
 // déroulement de la manche (chaque joueur sur son téléphone)
 function mpDraw(){const R=MP.R;mpAbortLocal();mode="l";dl=R.dl;ld=R.ld.slice();nv=R.nv;nc=R.nc;if(!ld.length)MP.ldn=0;
  $("vcRow").classList.remove("hide");setStage();rdS();if(!MP.host)$("vow").disabled=$("con").disabled=true;
@@ -2468,7 +2470,7 @@ function mpResShow(){const R=MP.R,Z=R.last;if(!Z)return R.ph==="pick"?mpPickShow
  $("mrW").innerHTML=w?'<div class="win">'+esc(w)+"</div>":"";
  const own=MP.html[Z.rid],row=x=>'<div class="res'+(g==="w"?" wp":"")+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+esc(x.n)+(on(x.id)?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+(x.m?t("mpMiss"):rkVal(g,{result:x.r,detail:x.x},true))+"</b>"+(q?(mpInv(g,x)?"":" · "+fmtT(x.t)):" · +"+x.p+" "+t("pts"))+"</span>"+(g==="w"&&!x.m?wpH({r:x.r,x:x.x}):"")+"</div>";
  let b=(own?'<h3 class="ct">'+esc(own.why)+"</h3>"+own.html:'<h3 class="ct">'+t("solT")+"</h3>"+mpSol())+"<h3>"+t("mpRoundRes")+"</h3>"+Z.rows.map((x,i)=>dtTag(R.mo==="g"?gpRow(x,g):row(x),dtHas(g,x.x,x.m),"mrw",i)).join("")+(Z.rows.some(x=>dtHas(g,x.x,x.m))?'<p class="dnote dtH">'+t("dtHint")+"</p>":"");
- if(!q){const s=mpStand(end);b+="<h3>"+t(end?"mpFinal":"mpProv")+"</h3>"+s.map(x=>'<div class="res'+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+(R.mo==="g"?gpMv(Z,x.id):"")+esc(x.n)+(x.on?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+x.tot+" "+t("pts")+"</b></span></div>").join("")}
+ if(!q){const s=mpStand(end);b+="<h3>"+t(end?"mpFinal":"mpProv")+"</h3>"+s.map(x=>'<div class="res'+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+(Z.mv?gpMv(Z,x.id):"")+esc(x.n)+(x.on?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+x.tot+" "+t("pts")+"</b></span></div>").join("")}
  if(end&&MP.played[R.gid])b+='<p class="dnote" id="mrSave" style="margin-top:10px">'+(ME?MP.saved[R.gid]==="ok"?"✓ "+t("mpSaved"):"":t("mpNoSave"))+"</p>";
  const nx=R.st[R.i+1];if(R.mo==="o"&&!end&&nx==="w")b+='<div class="sol wpan"><h3>'+t("wPanT")+"</h3>"+t("wIntroM")+"</div>";
  $("mrB").innerHTML=b;$("mrBtn").innerHTML=R.mo==="p"&&!end?(h?mpPickUI()+'<button class="btn mb" data-mr="endnow">'+t("cuEnd")+"</button>":'<p class="mpw">'+t("cuWait")+"</p>"):h?'<div class="row">'+(end?'<button class="btn p" data-mr="again">'+t("mpAgain")+'</button><button class="btn" data-mr="change">'+t("mpChange")+"</button>":'<button class="btn p" data-mr="next">'+t("mpNext",nx?t("m"+nx.toUpperCase()):"")+'</button><button class="btn" data-mr="quit">'+t("mpQuitG")+"</button>")+"</div>":'<p class="mpw">'+t("mpWaitH")+"</p>";
@@ -10113,5 +10115,211 @@ admNw=(o=>async function(){nwTo={all:true,sel:new Set(),pl:nwTo.pl,q:""};const r
  await r0;await nwToGet();if(!nwTo.pl)nwToLoad();else nwAdmList()})(admNw);
 nwAdmList=(o=>function(){const r=o.apply(this,arguments);try{all("#nwSL .nwS").forEach(row=>{const b=row.querySelector("[data-nwd]");if(!b)return;const ids=NWTO[b.dataset.nwd];if(!ids||!ids.length)return;
  const nm=ids.map(id=>{const p=(nwTo.pl||[]).find(z=>z.id===id);return p?p.pseudo:"?"}).join(", ");const sm=row.querySelector("small");if(sm&&!sm.querySelector(".nwTg"))sm.insertAdjacentHTML("beforeend",'<span class="nwTg">'+esc(t("nwToTag",nm))+"</span>")})}catch(e){}return r})(nwAdmList);
+</script>
+<script>
+// ===== (v44, 12/12/2026) Lot 3 · partie 1 : écrans de résultats =====
+// • Tour par tour : celui qui a joué un tour en premier voit une fois le résultat de ce tour en ouvrant le match ;
+//   fin de match : son dernier tour (sans l'adversaire) → suspense → révélation (victoire, défaite, nul, forfait, abandon).
+//   Celui qui a fini en premier : la révélation s'ouvre seule en entrant dans le tour par tour (et en ouvrant le match).
+// • Match des champions : un écran par manche (suspense → révélation), champion / finaliste,
+//   à l'ouverture de La partie du jour (accueil, Solo, notification) et de l'écran du match.
+// • Salons : ▲▼ au classement aussi en Partie classique et personnalisée ; fin de partie : 5 s de suspense puis podium.
+Object.assign(T.fr,{l3Go:"il est temps de découvrir le résultat !",
+ l3TbC:"🔁 Match au tour par tour",l3TbEnd:"Ton match contre {n} est terminé,",
+ l3Vic:"Victoire !",l3VicF:"Victoire par forfait",l3VicA:"Victoire par abandon",l3Well:"Bien joué !",l3LosF:"Défaite par forfait",l3Draw:"Égalité parfaite !",l3DrawF:"Match arrêté",
+ l3Beat:"Tu bats <b>{n}</b> de {m}",l3BeatBy:"<b>{n}</b> remporte le match de {m}",l3Pt1:"1 point",l3PtN:"{n} points",
+ l3DrawS:"<b>{n}</b> et toi terminez à égalité",l3FOpp:"{n} n'a pas joué 2 tours de suite",l3FMe:"Tu n'as pas joué 2 tours de suite",l3AOpp:"{n} a abandonné le match",l3FBoth:"Deux tours manqués de chaque côté",
+ l3Tours:"{n} tours",l3StopAt:"arrêté au tour {n}",l3ScF:"Score au moment de l'arrêt",l3TourH:"Tour",
+ l3MissT:"Si près du but",l3Miss:"Il t'a manqué {n}.",l3Riv:"Contre {n}",l3W1:"{n} victoire",l3WN:"{n} victoires",l3D1:"{n} nul",l3DN:"{n} nuls",l3L1:"{n} défaite",l3LN:"{n} défaites",
+ l3DrawB:"Pas de départage",l3DrawBS:"Le match compte comme un nul dans vos Rivalités.",l3FBox:"Une vraie victoire",l3FBoxS:"Elle compte dans tes statistiques, avec la mention « forfait ».",
+ l3Det:"Voir le détail du tour {n} ›",l3Belle:"🔁 La belle",
+ l3MyLast:"Voici ton résultat. Celui de {n} et le score du match restent cachés jusqu'à la révélation.",l3SeeRes:"Découvrir le résultat ▶",
+ l3ChC:"🏆 Match des champions · championnat n°{n}",l3ChEnd:"La manche {n} du match des champions est terminée,",
+ l3MW:"Manche {n} remportée !",l3MWF:"Manche {n} remportée par forfait",l3ML:"Manche {n} perdue",l3MLF:"Manche {n} perdue par forfait",l3MV:"Manche {n} annulée",
+ l3Eq:"Tu égalises : 1 – 1",l3EqO:"{n} égalise : 1 – 1",l3FoO:"{n} n'a pas joué à temps",l3FoMe:"Tu n'as pas joué cette manche à temps",
+ l3Tie:"Même résultat : départagés au temps.",l3Next:"Prochaine manche",l3Deci:"Tout se joue à la manche 3",l3When:"{n}, à jouer jusqu'au {m} à 23 h 59",l3SeeM:"📋 Le match",
+ l3Champ:"Champion !",l3ChampP:"🏆 Champion du championnat n°{n}",l3ChampS:"Tu remportes le match des champions <b>{m}</b> contre {n}",
+ l3Crown:"Ta couronne est en jeu",l3CrownS:"Elle s'affiche à côté de ton pseudo dans les classements jusqu'au prochain champion.",
+ l3Pal:"Ajouté à ton Palmarès",l3PalS:"Manches : {n}",l3Fin:"Finaliste !",l3FinP:"🥈 Finaliste du championnat n°{n}",l3FinS:"<b>{n}</b> remporte le match des champions {m}",
+ l3FinPal:"Un titre qui reste",l3FinPalS:"Ton titre de finaliste est ajouté à ton Palmarès.",l3NewW:"Nouvelle semaine, nouvelle chance !",l3ByF:" (manche décisive gagnée par forfait)",l3ByFL:" (manche décisive perdue par forfait)",
+ bellChR:"Match des champions : résultat de la manche {n}",bellChRS:"Découvre le résultat",
+ l3MpC:"👥 Salon {n}",l3MpEnd:"La partie est terminée,",l3MpGo:"place au classement final !",l3MpIn:"Révélation en même temps pour tout le salon",
+ l3MpT:"Classement final",l3MpMe:"Tu termines à la <b>{n} place</b> sur {m}",l3MpDet:"Voir le détail ▶"});
+Object.assign(T.en,{l3Go:"time to find out the result!",
+ l3TbC:"🔁 Turn-based match",l3TbEnd:"Your match against {n} is over,",
+ l3Vic:"Victory!",l3VicF:"Victory by forfeit",l3VicA:"Victory: opponent gave up",l3Well:"Well played!",l3LosF:"Lost by forfeit",l3Draw:"Dead heat!",l3DrawF:"Match stopped",
+ l3Beat:"You beat <b>{n}</b> by {m}",l3BeatBy:"<b>{n}</b> wins the match by {m}",l3Pt1:"1 point",l3PtN:"{n} points",
+ l3DrawS:"<b>{n}</b> and you finish level",l3FOpp:"{n} missed 2 turns in a row",l3FMe:"You missed 2 turns in a row",l3AOpp:"{n} gave up the match",l3FBoth:"Two missed turns on each side",
+ l3Tours:"{n} turns",l3StopAt:"stopped at turn {n}",l3ScF:"Score when the match stopped",l3TourH:"Turn",
+ l3MissT:"So close",l3Miss:"You were {n} short.",l3Riv:"Against {n}",l3W1:"{n} win",l3WN:"{n} wins",l3D1:"{n} draw",l3DN:"{n} draws",l3L1:"{n} loss",l3LN:"{n} losses",
+ l3DrawB:"No tie-break",l3DrawBS:"The match counts as a draw in your Rivalries.",l3FBox:"A real win",l3FBoxS:"It counts in your statistics, marked \"forfeit\".",
+ l3Det:"See turn {n} in detail ›",l3Belle:"🔁 Decider",
+ l3MyLast:"Here is your result. {n}'s result and the match score stay hidden until the reveal.",l3SeeRes:"Find out the result ▶",
+ l3ChC:"🏆 Champions' match · championship #{n}",l3ChEnd:"Round {n} of the Champions' match is over,",
+ l3MW:"Round {n} won!",l3MWF:"Round {n} won by forfeit",l3ML:"Round {n} lost",l3MLF:"Round {n} lost by forfeit",l3MV:"Round {n} cancelled",
+ l3Eq:"You level it: 1 – 1",l3EqO:"{n} levels it: 1 – 1",l3FoO:"{n} didn't play in time",l3FoMe:"You didn't play this round in time",
+ l3Tie:"Same result: decided on time.",l3Next:"Next round",l3Deci:"It all comes down to round 3",l3When:"{n}, to play by {m} at 11:59 pm",l3SeeM:"📋 The match",
+ l3Champ:"Champion!",l3ChampP:"🏆 Champion of championship #{n}",l3ChampS:"You win the Champions' match <b>{m}</b> against {n}",
+ l3Crown:"Your crown is on",l3CrownS:"It shows next to your nickname in the rankings until the next champion.",
+ l3Pal:"Added to your Hall of fame",l3PalS:"Rounds: {n}",l3Fin:"Finalist!",l3FinP:"🥈 Finalist of championship #{n}",l3FinS:"<b>{n}</b> wins the Champions' match {m}",
+ l3FinPal:"A title that stays",l3FinPalS:"Your finalist title is added to your Hall of fame.",l3NewW:"New week, new chance!",l3ByF:" (deciding round won by forfeit)",l3ByFL:" (deciding round lost by forfeit)",
+ bellChR:"Champions' match: round {n} result",bellChRS:"Come and see the result",
+ l3MpC:"👥 Room {n}",l3MpEnd:"The game is over,",l3MpGo:"here comes the final ranking!",l3MpIn:"Revealed at the same time for the whole room",
+ l3MpT:"Final ranking",l3MpMe:"You finish <b>{n}</b> out of {m}",l3MpDet:"See the details ▶"});
+(function(){const st=document.createElement("style");st.textContent=
+ "#revP .l3cd{margin:30px 0 0;width:86px;height:86px;border-radius:50%;box-shadow:inset 0 0 0 5px var(--ac);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;color:var(--ac);animation:rvPulse 1s ease-in-out infinite}"+
+ "#rvF .med .l3e{font-size:50px;line-height:1}"+
+ "#rvF .l3sc{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 6px;animation:rvUp .4s ease-out .9s both}"+
+ "#rvF .l3sc>div{background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;min-width:0}#rvF .l3sc>div.w{box-shadow:0 0 0 2px var(--ac)}"+
+ "#rvF .l3sc small{display:block;font-size:13px;font-weight:800;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvF .l3sc b{font-size:28px;font-weight:900}#rvF .l3sc .w b{color:var(--ac)}"+
+ "#rvF .l3n{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 10px;animation:rvFade .4s ease-out 1s both}"+
+ "#rvF .l3tl{width:100%;box-sizing:border-box;background:var(--card);border-radius:14px;padding:8px 12px;margin:6px 0 12px;text-align:left;animation:rvUp .4s ease-out 1s both}"+
+ "#rvF .l3tl p{display:flex;gap:8px;margin:0;font-size:13px;font-weight:800;line-height:23px}#rvF .l3tl p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"+
+ "#rvF .l3tl p i{font-style:normal;flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvF .l3tl p i.w{color:var(--ac)}#rvF .l3tl p.h{color:var(--mut)}"+
+ "#rvF .l3lk{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;font-weight:800;margin:0 0 4px;padding:6px;cursor:pointer;animation:rvFade .4s ease-out 1.2s both}"+
+ "#rvF .l3ms{display:flex;align-items:center;justify-content:center;gap:18px;margin:26px 0 6px;animation:rvZoom .45s cubic-bezier(.34,1.56,.64,1) .2s both}#rvF .l3ms>div{text-align:center;min-width:0}"+
+ "#rvF .l3ms small{display:block;font-size:14px;font-weight:800;color:var(--mut);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvF .l3ms b{font-size:56px;font-weight:900;line-height:1}#rvF .l3ms .me b{color:var(--ac)}#rvF .l3ms i{font-style:normal;font-size:40px;font-weight:900;color:var(--mut)}"+
+ "#rvF .l3ep{width:100%;box-sizing:border-box;background:var(--card);border-radius:14px;padding:10px 12px;margin:4px 0 12px;text-align:left;animation:rvUp .4s ease-out .9s both}#rvF .l3ep h4{margin:0 0 2px;font-size:15px;font-weight:900}"+
+ "#rvF .l3ep p{display:flex;gap:8px;margin:0;font-size:15px;font-weight:800;line-height:30px}#rvF .l3ep p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvF .l3ep p.w{color:var(--ac)}#rvF .l3ep p.o{color:#c9d6ee}#rvF .l3ep small{display:block;font-size:12px;font-weight:700;color:var(--mut)}"+
+ "#rvF .l3pl{display:inline-block;border-radius:12px;padding:7px 14px;font-size:15px;font-weight:900;color:#14233f;background:var(--ac);margin:2px 0 4px;animation:rvFade .4s ease-out 1s both}#rvF .l3pl.s{background:#c9d6ee}";
+ document.head.appendChild(st)})();
+
+// --- outils communs ---
+const L3K="nmL3";
+// à la première ouverture de cette version, les matchs terminés depuis plus de 12 h comptent comme déjà vus
+function l3Base(){if(!ME)return Date.now();try{const o=JSON.parse(localStorage.getItem(L3K)||"{}");if(!o[ME.id]){o[ME.id]=Date.now()-12*3600000;localStorage.setItem(L3K,JSON.stringify(o))}return o[ME.id]}catch(e){return Date.now()}}
+const l3Pts=n=>n===1?t("l3Pt1"):t("l3PtN",n);
+const l3Box=(ic,b,p,gold)=>'<div class="cbox'+(gold?" gold":"")+'"><span class="ci">'+ic+"</span><div><b>"+b+"</b>"+(p?"<p>"+p+"</p>":"")+"</div></div>";
+const l3Med=(c,inner,crown)=>'<div class="mw'+(crown?" cr":"")+'"><div class="med '+c+'">'+(crown?'<span class="crw">👑</span>':"")+inner+"</div></div>";
+// suspense (touche l'écran) puis révélation
+function l3Run(o){rvClr();const P=$("revP");
+ P.innerHTML='<div class="rvL" id="rvA"><span class="chip2">'+o.chip+'</span><div class="bigc"><div class="rays"></div><div class="disc"></div><span>'+o.icon+"</span></div><h2>"+o.l1+"<em>"+(o.l2||t("l3Go"))+'</em></h2><div class="tap">'+t("rvTap")+"</div></div>";
+ show("revP");window.scrollTo(0,0);let st=0;
+ const fin=()=>{if(st)return;st=1;if(o.k)rvMark(o.k);rvFlash();P.innerHTML='<div class="rvL" id="rvF">'+o.fin+"</div>";window.scrollTo(0,0);if(o.conf)rvTm.push(setTimeout(a3Conf,250));try{o.bind&&o.bind()}catch(e){}};
+ $("rvA").onclick=fin;return fin}
+
+// ===== tour par tour =====
+const l3TkK=(id,k)=>"tbr|"+ME.id+"|"+id+"|"+k,l3TfK=id=>"tbf|"+ME.id+"|"+id;
+let l3NoAuto=0,l3TbBusy=0;
+const l3TbFinDue=m=>!!(ME&&m&&m.status==="done"&&!(m.reason==="abandon"&&m.result==="loss")&&!rvSeen(l3TfK(m.id))&&(Date.parse(m.ended_at||"")||0)>=l3Base());
+async function l3Det(id){if(tbDet&&tbDet.id===id)return tbDet;try{const r=await rvTO(sb.rpc("tb_detail",{p_match:id}),4000);if(r&&!r.error)tbDet={id,tours:(r.data&&r.data.tours)||[]}}catch(e){}return tbDet&&tbDet.id===id?tbDet:null}
+function l3Riv(m){const a=(tbMine()||[]).filter(x=>x.status==="done"&&x.opp===m.opp),w=a.filter(x=>x.result==="win").length,d=a.filter(x=>x.result==="draw").length,l=a.filter(x=>x.result==="loss").length;
+ const one=n=>L==="fr"?n<2:n===1;return[t(one(w)?"l3W1":"l3WN",w),t(one(d)?"l3D1":"l3DN",d),t(one(l)?"l3L1":"l3LN",l)].join(" · ")}
+// la révélation de fin de match
+function l3TbFin(m,next){next=next||(()=>openTb());tbCur=m.id;
+ const st=tbSt(m),N=st.length,D=tbDet&&tbDet.id===m.id?tbDet.tours:null,me=m.my_score|0,op=m.opp_score|0,gap=Math.abs(me-op),nm=esc(m.opp_name||"?"),
+  F=m.reason==="forfeit",A=m.reason==="abandon",res=m.result,win=res==="win",loss=res==="loss";
+ let med,ttl,cpl,box="";
+ if(win){med=l3Med("m1",'<b class="l3e">'+(F||A?"🏳️":"🏆")+"</b>");ttl=t(F?"l3VicF":A?"l3VicA":"l3Vic");cpl=F?esc(t("l3FOpp",m.opp_name)):A?esc(t("l3AOpp",m.opp_name)):t("l3Beat",nm,l3Pts(gap))}
+ else if(loss){med=F?l3Med("m2",'<b class="l3e">🏳️</b>'):l3Med("m2","<b>2</b><sup>"+rvSuf(2)+"</sup>");ttl=t(F?"l3LosF":"l3Well");cpl=F?t("l3FMe"):t("l3BeatBy",nm,l3Pts(gap))}
+ else{med=l3Med("mn",'<b class="l3e">🤝</b>');ttl=t(F?"l3DrawF":"l3Draw");cpl=F?t("l3FBoth"):t("l3DrawS",nm)}
+ const sc='<div class="l3sc"><div class="'+(me>op?"w":"")+'"><small>'+esc(t("chYou"))+"</small><b>"+me+'</b></div><div class="'+(op>me?"w":"")+'"><small>'+nm+"</small><b>"+op+"</b></div></div>"+(F||A?'<p class="l3n">'+t("l3ScF")+"</p>":"");
+ let tl="",last=0;
+ if(D){let rows="";for(let k=1;k<=N;k++){const x=D[k-1];if(!x||!x.rv)continue;last=k;const a=x.me&&x.me.pts!=null?x.me.pts|0:0,b=x.opp&&x.opp.pts!=null?x.opp.pts|0:0;
+   rows+="<p><span>"+k+" · "+tbPlan(st[k-1])+'</span><i class="'+(a>b?"w":"")+'">+'+a+'</i><i class="'+(b>a?"w":"")+'">+'+b+"</i></p>"}
+  if(rows)tl='<div class="l3tl"><p class="h"><span>'+t("l3TourH")+"</span><i>"+esc(t("chYou"))+"</i><i>"+nm+"</i></p>"+rows+"</div>"}
+ if(F&&win)box+=l3Box("📊",t("l3FBox"),t("l3FBoxS"));
+ else if(loss&&!F&&gap>0)box+=l3Box("⚡",t("l3MissT"),esc(t("l3Miss",l3Pts(gap))));
+ else if(!win&&!loss&&!F)box+=l3Box("⚖️",t("l3DrawB"),t("l3DrawBS"));
+ box+=l3Box("🤝",t("l3Riv",nm),l3Riv(m));
+ const fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("l3TbC")+"</span>"+med+'<h2 class="ct">'+ttl+'</h2><p class="cpl">'+cpl+'</p><p class="cpt">'+tbKindS(m)+" · "+esc(F||A?t("l3StopAt",m.tour):t("l3Tours",N))+"</p>"+sc+tl+box+
+  (last?'<button class="l3lk" id="l3Det">'+esc(t("l3Det",last))+"</button>":"")+
+  '<div class="rvBt"><button class="btn" id="l3Rev">'+esc(t(!win&&!loss&&!F?"l3Belle":"tbRev"))+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
+ l3Run({k:l3TfK(m.id),chip:t("l3TbC"),icon:"⚔️",l1:esc(t("l3TbEnd",m.opp_name)),fin,conf:win&&!F&&!A,bind:()=>{
+  $("l3Go").onclick=()=>{rvClr();next()};
+  if($("l3Det"))$("l3Det").onclick=()=>{rvClr();tbCur=m.id;openTbR(last)};
+  $("l3Rev").onclick=()=>{const b=$("l3Rev");busy2(b,async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,m.opp_name);if(id){rvClr();await tbLoad();openTbM(id)}})}}})}
+// celui qui joue le dernier tour en second : d'abord son résultat seul, puis la révélation
+function l3TbMine(m,k){const x=tbDet.tours[k-1],sv=x.rv;x.rv=false;try{openTbR(k)}finally{x.rv=sv}
+ $("tbRT").textContent=t("tbRT",k)+" ";
+ const b=$("tbRB"),w=b.querySelector(".mpw");if(w)w.textContent=t("l3MyLast",m.opp_name);
+ b.insertAdjacentHTML("beforeend",'<button class="btn p mb" id="l3Res" style="margin-top:14px">'+esc(t("l3SeeRes"))+"</button>");
+ $("l3Res").onclick=()=>l3TbFin(m)}
+// retour au match après un tour joué (remplace la version d'origine)
+tbBack=async function(id,tour){tbCur=id;tbDet=null;show("tbP");$("tbPT").textContent="";$("tbPB").innerHTML='<p class="dnote">'+t("frLoad")+"</p>";$("tbPBtn").innerHTML="";
+ try{await tbFlush()}catch(e){}await tbLoad();const m=tbRow(id);if(!m)return openTb();
+ l3NoAuto=1;try{await openTbM(id)}finally{l3NoAuto=0}
+ const x=tour&&tbDet&&tbDet.id===id?tbDet.tours[tour-1]:null;if(!x||!x.rv||!(m.tour>tour||m.status==="done"))return;
+ rvMark(l3TkK(id,tour));
+ if(m.status==="done"&&l3TbFinDue(m))return l3TbMine(m,tour);
+ toast(t("tbTourEnd",tour));openTbR(tour)};
+// en ouvrant un match : révélation de fin de match pas encore vue, sinon le dernier tour pas encore vu
+async function l3TbAuto(id){const m=tbRow(id);if(!m||tbCur!==id||!tbOpen("tbP"))return;
+ if(m.status==="done"){if(l3TbFinDue(m)){await l3Det(id);if(tbCur===id&&tbOpen("tbP"))l3TbFin(m,()=>openTbM(id))}return}
+ if(m.status==="run"&&m.tour>1&&tbDet&&tbDet.id===id){const k=m.tour-1,x=tbDet.tours[k-1];if(x&&x.rv&&!rvSeen(l3TkK(id,k))){rvMark(l3TkK(id,k));openTbR(k)}}}
+openTbM=(o=>async function(id,quiet){const r=await o.apply(this,arguments);if(!quiet&&!l3NoAuto&&ME)try{await l3TbAuto(id)}catch(e){}return r})(openTbM);
+// en entrant dans le tour par tour : les matchs terminés pas encore vus, l'un après l'autre
+async function l3TbScan(){if(l3TbBusy||!ME||!sb||!SESS)return;l3TbBusy=1;
+ try{if(!TBL||TBL.id!==ME.id||!TBL.rows||Date.now()-TBL.at>15000)await tbLoad();if(!tbOpen("tbMenu"))return;
+  const m=(tbMine()||[]).filter(l3TbFinDue).sort((a,b)=>(Date.parse(a.ended_at)||0)-(Date.parse(b.ended_at)||0))[0];if(!m)return;
+  tbDet=null;await l3Det(m.id);if(tbOpen("tbMenu"))l3TbFin(m)}catch(e){}finally{l3TbBusy=0}}
+openTb=(o=>function(){const r=o.apply(this,arguments);if(ME)l3TbScan();return r})(openTb);
+
+// ===== match des champions =====
+const l3CK=(w,i)=>"chr|"+ME.id+"|"+w+"|"+i;
+let l3ChBusy=0;
+// la semaine du match en cours, et celle d'avant pendant 2 jours (dernière manche du dimanche)
+function l3ChWeeks(){const w=addDay(wkMon(pToday()),-7),p=addDay(w,-7),a=[];if(p>=WK0&&cmDays(addDay(w,7),pToday())<=2)a.push(p);if(w>=WK0)a.push(w);return a}
+// dernière manche terminée pas encore vue (les plus anciennes comptent comme vues)
+function l3ChFind(w,d,mark){if(!ME||!d||d.pending||d.none||d.solo||!(d.me1||d.me2)||!d.m)return null;
+ const cl=d.m.filter(x=>x.st==="closed");if(!cl.length)return null;
+ if(mark)cl.slice(0,-1).forEach(x=>{if(!rvSeen(l3CK(w,x.i)))rvMark(l3CK(w,x.i))});
+ const x=cl[cl.length-1];return rvSeen(l3CK(w,x.i))?null:x}
+async function l3ChScan(only){if(!ME||!sb||!SESS)return null;try{await chmSendAll()}catch(e){}
+ for(const w of only?[only]:l3ChWeeks()){let d=null;try{d=await rvTO(chmGet(w,!!only),4000)}catch(e){}const x=l3ChFind(w,d,1);if(x)return{w,d,x}}return null}
+function l3ChShow(o,next){const{w,d,x}=o,i=x.i,mP=d.me1?1:2,oP=3-mP,opR=mP===1?d.p2:d.p1,op=esc(opR||"?"),num=wkNum(w),g=x.g;
+ let a=0,b=0;const marks=[];d.m.forEach(z=>{if(z.st==="closed"&&z.i<=i){if(z.w===mP)a++;else if(z.w===oP)b++;marks.push(z.w===mP?"✓":z.w===oP?"✗":"–")}});
+ const deci=!!d.done&&!d.m.some(z=>z.i>i&&z.st==="closed"),won=x.w===mP,lost=x.w===oP,rMe=mP===1?x.r1:x.r2,rOp=mP===1?x.r2:x.r1,fOp=won&&!rOp,fMe=lost&&!rMe;
+ const gn=gNoEm(t("m"+DGM[g].toUpperCase()))+(DGL[g]?" "+FLAG[DGL[g]]:"");
+ const line=(n,r,w2,cl)=>'<p class="'+cl+'"><span>'+(w2?"🏆 ":"")+n+"</span>"+(r?esc(chmVal(g,r)):t("chmForf"))+"</p>";
+ const ep=x.w===0?"":'<div class="l3ep"><h4>'+(i+1)+". "+esc(gn)+"</h4>"+line(esc(t("chYou")),rMe,won,won?"w":"")+line(op,rOp,lost,lost?"w":"o")+
+  (rMe&&rOp&&rMe.result===rOp.result?"<small>"+t("l3Tie")+"</small>":"")+"</div>";
+ const sc='<div class="l3ms"><div class="me"><small>'+esc(t("chYou"))+"</small><b>"+a+"</b></div><i>–</i><div><small>"+op+"</small><b>"+b+"</b></div></div>";
+ const head='<span class="chip2">'+t("l3ChC",num)+"</span>";
+ let fin,conf=false;
+ if(deci&&d.champ===mP){conf=true;
+  fin='<div class="rays" style="top:220px"></div>'+head+'<p class="cwk">'+esc(wkRange(w))+"</p>"+l3Med("m1",'<b class="l3e">👑</b>')+'<h2 class="ct">'+t("l3Champ")+'</h2><p class="cpl">'+t("l3ChampS",op,a+" – "+b)+(fOp?esc(t("l3ByF")):"")+'</p><span class="l3pl">'+esc(t("l3ChampP",num))+"</span>"+ep+
+   l3Box("👑",t("l3Crown"),t("l3CrownS"),1)+l3Box("📜",t("l3Pal"),esc(t("l3PalS",marks.join(" · "))))}
+ else if(deci){
+  fin='<div class="rays" style="top:220px"></div>'+head+'<p class="cwk">'+esc(wkRange(w))+"</p>"+l3Med("m2",'<b class="l3e">🥈</b>')+'<h2 class="ct">'+t("l3Fin")+'</h2><p class="cpl">'+t("l3FinS",op,b+" – "+a)+(fMe?esc(t("l3ByFL")):"")+'</p><span class="l3pl s">'+esc(t("l3FinP",num))+"</span>"+ep+
+   l3Box("📜",t("l3FinPal"),t("l3FinPalS"))+l3Box("💪",t("l3NewW"),"")}
+ else{const ttl=won?t(fOp?"l3MWF":"l3MW",i+1):lost?t(fMe?"l3MLF":"l3ML",i+1):t("l3MV",i+1);
+  let sub=x.w===0?t("chmVoid"):fOp?esc(t("l3FoO",opR)):fMe?t("l3FoMe"):"";if(a===b&&a>0)sub=(sub?sub+"<br>":"")+(won?t("l3Eq"):esc(t("l3EqO",opR)));
+  let nx="";const z=d.m.find(y=>y.i===i+1);
+  if(z&&z.st!=="skip"){const gz=gNoEm(t("m"+DGM[z.g].toUpperCase()))+(DGL[z.g]?" "+FLAG[DGL[z.g]]:""),when=esc(t("l3When",(z.i+1)+". "+gz,fmtDayS(addDay(chmEnd(w,z.i),-1),true)));
+   nx=a===1&&b===1?l3Box("🎯",t("l3Deci"),when,1):l3Box("▶️",t("l3Next"),when)}
+  fin='<div class="rays" style="top:220px"></div>'+head+sc+'<h2 class="ct"'+(won?' style="color:var(--ac)"':"")+">"+ttl+"</h2>"+(sub?'<p class="cpl" style="font-size:15px">'+sub+"</p>":"")+'<p class="cpt"></p>'+ep+nx}
+ fin+='<div class="rvBt"><button class="btn" id="l3M">'+t("l3SeeM")+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
+ l3Run({k:l3CK(w,i),chip:t("l3ChC",num),icon:"🏆",l1:t("l3ChEnd",i+1),fin,conf,bind:()=>{
+  $("l3Go").onclick=()=>{rvClr();next()};$("l3M").onclick=()=>{rvClr();chmOpen(w,"daily")}}})}
+// La partie du jour (accueil, Solo, retour d'une épreuve, notification) : le résultat d'abord
+openDaily=(o=>function(){const r=o.apply(this,arguments);
+ if(ME&&sb&&SESS&&!l3ChBusy){l3ChBusy=1;l3ChScan().then(f=>{l3ChBusy=0;if(f&&!$("dailyP").classList.contains("hide"))l3ChShow(f,()=>o())}).catch(()=>{l3ChBusy=0})}return r})(openDaily);
+// l'écran du match : le résultat d'abord
+chmOpen=(o=>async function(w,from){if(ME&&sb&&SESS&&!l3ChBusy){l3ChBusy=1;let f=null;try{f=await l3ChScan(w)}catch(e){}l3ChBusy=0;if(f)return l3ChShow(f,()=>o(w,from))}return o.apply(this,arguments)})(chmOpen);
+// la cloche
+bellItems=(o=>function(){const A=o.apply(this,arguments);try{if(ME)l3ChWeeks().forEach(w=>{const d=CHS[w]&&CHS[w].d,x=l3ChFind(w,d,0);
+ if(x)A.push({sec:"r",k:"chr|"+w+"|"+x.i,e:"⚔️",t:t("bellChR",x.i+1),s:t("bellChRS"),at:new Date().toISOString(),go:()=>chmOpen(w,"daily")})})}catch(e){}return A})(bellItems);
+
+// ===== salons (multijoueur en direct) : fin de partie =====
+const L3MP={};
+function l3MpShow(R,k,o){rvClr();const P=$("revP"),rid=R.rid,ok=()=>MP&&MP.R&&MP.R.ph==="end"&&MP.R.rid===rid;
+ P.innerHTML='<div class="rvL" id="rvA"><span class="chip2">'+esc(t("l3MpC",R.c||""))+'</span><div class="bigc"><div class="rays"></div><div class="disc"></div><span>🏁</span></div><h2>'+t("l3MpEnd")+"<em>"+t("l3MpGo")+'</em></h2><div class="l3cd" id="l3cd">5</div><div class="tap">'+t("l3MpIn")+"</div></div>";
+ show("revP");window.scrollTo(0,0);let n=5;
+ const pod=()=>{if(!ok()){L3MP[k]="done";return}rvFlash();const s=mpStand(1),me=s.find(x=>x.id===MID),top=s.filter(x=>x.pos<=3).slice(0,3),p=me?me.pos:0;
+  let h='<div class="rays" style="top:220px"></div><span class="chip2">'+esc(t("l3MpC",R.c||""))+"</span>";
+  if(me)h+=l3Med(p<4?"m"+p:"mn","<b>"+p+"</b><sup>"+rvSuf(p)+"</sup>")+'<h2 class="ct">'+t(p===1?"rvCong":p<=3?"rvPod":"rvWell")+'</h2><p class="cpl">'+t("l3MpMe",rvOrdT(p),s.length)+"</p>";
+  else h+='<h2 class="ct" style="margin-top:30px">'+t("l3MpT")+"</h2>";
+  h+='<p class="cpt">'+t("l3MpT")+"</p>";
+  if(top.length)h+='<div class="pod">'+[top[1],top[0],top[2]].map((z,j)=>z?'<div class="p'+[2,1,3][j]+(z.id===MID?" me":"")+'"><span class="pn">'+esc(z.n)+'</span><div class="pb"><b>'+z.pos+"</b><small>"+z.tot+" "+t("pts")+"</small></div></div>":"<div></div>").join("")+"</div>";
+  s.filter(x=>top.indexOf(x)<0).slice(0,13).forEach(x=>{h+='<div class="rkr'+(x.id===MID?" me":"")+'"><b>'+x.pos+"</b><span>"+esc(x.n)+"</span><small><b>"+x.tot+" "+t("pts")+"</b></small></div>"});
+  h+='<div class="rvBt"><button class="btn p" id="l3Go">'+t("l3MpDet")+"</button></div>";
+  P.innerHTML='<div class="rvL" id="rvF">'+h+"</div>";window.scrollTo(0,0);if(p===1)rvTm.push(setTimeout(a3Conf,250));
+  $("l3Go").onclick=()=>{rvClr();L3MP[k]="done";if(MP&&MP.R)o()}};
+ const tick=()=>{if(!ok()){L3MP[k]="done";return}n--;if(n>0){const c=$("l3cd");if(c)c.textContent=n;rvTm.push(setTimeout(tick,1000))}else pod()};
+ rvTm.push(setTimeout(tick,1000))}
+// fin d'une Partie classique, personnalisée ou d'un Grand Prix (pas la Partie rapide) : suspense puis podium, puis le détail habituel
+mpResShow=(o=>function(){const R=MP&&MP.R;if(R&&R.ph==="end"&&R.mo!=="q"&&R.last){const k=(R.c||"")+"|"+R.rid,s=L3MP[k];
+ if(s==="done")return o.apply(this,arguments);if(s)return;L3MP[k]="run";return l3MpShow(R,k,o)}return o.apply(this,arguments)})(mpResShow);
 </script>
 </body></html>
