@@ -1003,11 +1003,11 @@ const xW=()=>(rounds.length>1?'<div class="exh"><b>'+t("a3Words")+"</b><small>"+
 function bestWords(l,list){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);let m=0,out=[];for(const w of list){if(w.length<m)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok){if(w.length>m){m=w.length;out=[w]}else if(out.length<5)out.push(w)}}return out}
 // résultats du Mot le plus long (v20) : meilleur(s) mot(s) puis 3 exemples par nombre de lettres, jusqu'à 5 lettres
 function exL(l,list,lg){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);const by={};
- for(const w of list){if(w.length<5)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
+ for(const w of list){if(w.length<3)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
  const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat())),pick=n=>(by[n]||[]).sort((a,b)=>(CM.has(b)-CM.has(a))||a.localeCompare(b));
  let m=0;for(const n in by)m=Math.max(m,+n);if(!m)return{b:[],h:""};const b=pick(m).slice(0,5);
  let h='<p style="text-align:center">'+t("bestOf")+" <b>"+b.map(w=>wdH(w,lg)).join(", ")+"</b> ("+m+")</p>";
- for(let n=m-1;n>=5;n--){const a=pick(n).slice(0,3);if(a.length)h+='<p style="text-align:center;margin:2px 0">'+t("lets",n)+" : "+a.map(w=>wdH(w,lg)).join(", ")+"</p>"}
+ for(let n=m-1;n>=3;n--){const a=pick(n).slice(0,3);if(a.length)h+='<p style="text-align:center;margin:2px 0">'+t("lets",n)+" : "+a.map(w=>wdH(w,lg)).join(", ")+"</p>"}
  return{b,h}}
 function xL(){const E=exL(rounds[0].l,dict.list,dl);
  return'<p style="text-align:center">'+(tried?t("yourW")+" <b>"+wdH(tried,dl)+'</b><br><span class="'+(best?"ok":"ko")+'">'+(best?t("wOk",best.length):t("wKo"))+"</span>":t("yourBest")+" <b>"+t("none")+"</b>")+"</p>"+(E.b.length?E.h:'<p style="text-align:center">'+t("bestOf")+" <b>"+t("none")+"</b></p>")+wdHint()}
@@ -7893,7 +7893,9 @@ function gMode(){
  if(party)return{ic:"orig",tx:t("pO")};
  if(trn||(dfNav&&dfFrom==="trainP"))return{ic:"train",tx:t("pT")};
  return{ic:"free",tx:t("pF")}}
-function gLang(g){if(!"lwatusv".includes(g||"x"))return null;
+function gLang(g){  // langue de l'épreuve : aussi pour Le mot code et L'énigme ; dans la Course des as, langue de la course pour toutes les épreuves (Nombre cible, calcul mental) ; dans la partie du jour, langue du défi même en calcul mental
+  {let L2=null;if(cmx&&(cmx.lg==="fr"||cmx.lg==="en")&&!"lwatusvhz".includes(g||"x"))L2=cmx.lg;else if(daily&&g==="k"&&!(MP&&MP.R)&&!tbx&&(DGL[daily.g]==="fr"||DGL[daily.g]==="en"))L2=DGL[daily.g];if(L2)return{b:L2.toUpperCase(),tx:t("gL"+L2)}}
+  if(!"lwatusvhz".includes(g||"x"))return null;
  let lg=MP&&MP.R?MP.R.dl:tbx?(tbx.dl||dl):cmx?cmx.lg:(chl&&chl.dl)||dl;if(dfIs(g)&&dfx&&dfx.d&&dfx.d.lg)lg=dfx.d.lg;
  if(lg!=="fr"&&lg!=="en")return null;
  return g==="v"?{b:lg==="fr"?"EN→FR":"FR→EN",tx:t("dvs"+lg)}:{b:lg.toUpperCase(),tx:t("gL"+lg)}}
@@ -7960,12 +7962,12 @@ applyLang=(f=>function(){f.apply(this,arguments);gLbl()})(applyLang);
 
 // ===== Style A+ (lot 3) : chrono rouge, disposition des lettres, résultats, classements du jour, salon, confettis =====
 Object.assign(T.fr,{a3LyT:"Disposition des lettres",a3LyQ:"Comment veux-tu voir les 10 lettres pendant le jeu ?",a3LyH:"Tu pourras changer d'avis à tout moment dans ⚙️ Réglages.",a3Ly1:"1 ligne",a3Ly2:"2 lignes",a3Ly1S:"comme avant",a3Ly2S:"lettres plus grandes",
- a3Round:"Manche {n} sur {m}",a3Tot:"Score total : {n} points",a3YourOk:"Ton mot · valide · {n} lettres",a3YourKo:"Ton mot · refusé, absent du dictionnaire",a3NoW:"Aucun mot proposé",a3Ex:"Exemples de mots",a3ExH:"touche un mot pour sa définition",a3NoEx:"Aucun mot de 5 lettres ou plus avec ce tirage.",
+ a3Round:"Manche {n} sur {m}",a3Tot:"Score total : {n} points",a3YourOk:"Ton mot · valide · {n} lettres",a3YourKo:"Ton mot · refusé, absent du dictionnaire",a3NoW:"Aucun mot proposé",a3Ex:"Exemples de mots",a3ExH:"touche un mot pour sa définition",a3NoEx:"Aucun mot de 3 lettres ou plus avec ce tirage.",
  a3Words:"Les mots à trouver",a3Tg:"Cible",a3Mine:"Ton résultat",a3Exact:"Compte exact !",a3Near:"à {n} du compte",a3NoC:"Aucun calcul proposé",a3Sol:"Une solution",
  a3RkT:"Classement du jour",a3Top:"Top 10",a3Fr:"Amis",a3Ser:"Ta série : {n}",a3SerR:"record : {n}",a3D1:"1 jour",a3DN:"{n} jours",
  a3PlH:"Joueurs",a3QrS:"ou fais scanner le QR code",a3Mode:"Mode",a3Edit:"Modifier",a3Go:"Lancer la partie",a3Host:"Hôte"});
 Object.assign(T.en,{a3LyT:"Letter layout",a3LyQ:"How do you want to see the 10 letters during the game?",a3LyH:"You can change your mind at any time in ⚙️ Settings.",a3Ly1:"1 row",a3Ly2:"2 rows",a3Ly1S:"like before",a3Ly2S:"bigger letters",
- a3Round:"Round {n} of {m}",a3Tot:"Total score: {n} points",a3YourOk:"Your word · valid · {n} letters",a3YourKo:"Your word · rejected, not in the dictionary",a3NoW:"No word given",a3Ex:"Example words",a3ExH:"tap a word for its definition",a3NoEx:"No word of 5 letters or more with this draw.",
+ a3Round:"Round {n} of {m}",a3Tot:"Total score: {n} points",a3YourOk:"Your word · valid · {n} letters",a3YourKo:"Your word · rejected, not in the dictionary",a3NoW:"No word given",a3Ex:"Example words",a3ExH:"tap a word for its definition",a3NoEx:"No word of 3 letters or more with this draw.",
  a3Words:"The words to find",a3Tg:"Target",a3Mine:"Your result",a3Exact:"Spot on!",a3Near:"{n} away",a3NoC:"No calculation given",a3Sol:"A solution",
  a3RkT:"Today's leaderboard",a3Top:"Top 10",a3Fr:"Friends",a3Ser:"Your streak: {n}",a3SerR:"best: {n}",a3D1:"1 day",a3DN:"{n} days",
  a3PlH:"Players",a3QrS:"or let them scan the QR code",a3Mode:"Mode",a3Edit:"Change",a3Go:"Start the game",a3Host:"Host"});
@@ -7992,12 +7994,12 @@ applyLang=(f=>function(){f.apply(this,arguments);lyUI()})(applyLang);
 // --- écrans de résultats ---
 const a3T=(w,c)=>'<div class="ewt'+(c?" "+c:"")+'">'+String(w).toUpperCase().split("").map(x=>"<i>"+esc(x)+"</i>").join("")+"</div>";
 function a3Ex(l,list,lg){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);const by={};
- for(const w of list){if(w.length<5)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
+ for(const w of list){if(w.length<3)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
  const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat()));for(const n in by)by[n].sort((a,b)=>(CM.has(b)-CM.has(a))||a.localeCompare(b));return by}
 function a3ExH(by,mine,lg){const ks=Object.keys(by).map(Number).sort((a,b)=>b-a);if(!ks.length)return'<p class="dnote">'+t("a3NoEx")+"</p>";
  return'<div class="exh"><b>'+t("a3Ex")+"</b><small>"+t("a3ExH")+"</small></div>"+ks.map((n,i)=>{const mx=i?3:4;let a=by[n].slice(0,mx);if(mine&&mine.length===n)a=[mine].concat(by[n].filter(w=>w!==mine)).slice(0,mx);
   return'<div class="exr"><span class="exn'+(i===0?" b":mine&&mine.length===n?" y":"")+'">'+n+'</span><span class="exw">'+a.map(w=>wdH(w,lg,w===mine?"me":"")).join("")+"</span></div>"}).join("")}
-// Chasse aux mots : ton mot en tuiles, puis des exemples pour chaque longueur à partir de 5 lettres
+// Chasse aux mots : ton mot en tuiles, puis des exemples pour chaque longueur à partir de 3 lettres (depuis le 12/12/2026)
 xL=function(){const lg=dl,ok=!!best;let h='<div class="ewc"'+(ok?' data-wd="'+esc(best)+'" data-wl="'+lg+'"':"")+">";
  h+=tried?a3T(tried,ok?"":"ko")+'<span class="ecap'+(ok?"":" ko")+'">'+(ok?t("a3YourOk",best.length):t("a3YourKo"))+"</span>":'<span class="ecap m">'+t("a3NoW")+"</span>";
  return h+"</div>"+a3ExH(a3Ex(rounds[0].l,dict.list,lg),ok?best:"",lg)};
@@ -8488,9 +8490,20 @@ function dyOne(d,p){const r=rngOf("dcdl|"+d+"|dy"),Y=dyL(d),F=Y.filter(x=>!p||x!
 function dyPair(day){day=String(day);if(DYC[day])return DYC[day];
  // match des champions : un tirage par semaine (« champ|semaine|manche »)
  if(!/^\d{4}-\d\d-\d\d$/.test(day)){const b=day.replace(/\|\d+$/,"");return DYC[day]=DYC[b]||(DYC[b]=dyOne(b,null))}
+ if(day>=DYW)return DYC[day]=dyWeek(day);
  if(day<=DY0)return DYC[day]=dyOne(day,null);
  let d=day;const st=[];while(d>DY0&&!DYC[d]){st.push(d);d=addDay(d,-1)}
  let p=DYC[d]||(DYC[d]=dyOne(d,null));for(let i=st.length-1;i>=0;i--)p=DYC[st[i]]=dyOne(st[i],p);return p}
+// ===== Boucle hebdomadaire des défis du jour (dès le lundi 14/12/2026) =====
+// Chaque semaine (lundi → dimanche), chaque langue reçoit les 7 défis une fois chacun, dans un ordre tiré au hasard.
+// Jamais le même défi en français et en anglais le même jour, ni le même défi que la veille dans la même langue (jonction des semaines comprise).
+var DYW="2026-12-14",DYWC={};
+function dyWeek(day){const k=Math.round((Date.parse(day+"T12:00:00Z")-Date.parse(DYW+"T12:00:00Z"))/864e5),w=Math.floor(k/7),mon=addDay(DYW,w*7);
+ if(!DYWC[mon]){const r=rngOf("dcdl|"+mon+"|dyw"),pv=dyPair(addDay(mon,-1));let F=DYT6,E=DYT6;
+ for(let n=0;n<500;n++){F=sh(DYT6,r);if(F[0]!==pv.fr)break}
+ for(let n=0;n<5000;n++){E=sh(DYT6,r);if(E[0]!==pv.en&&E.every((x,i)=>x!==F[i]))break}
+ DYWC[mon]={fr:F,en:E}}
+ const o=DYWC[mon],i=k-w*7;return{fr:o.fr[i],en:o.en[i]}}
 function dyType(day,g){return dyPair(day)[DGL[g]==="en"?"en":"fr"]}
 function dyName(ty){return t("dyN"+ty)}
 function dyGen(day,g){const ty=dyType(day,g),lg=DGL[g]==="en"?"en":"fr",r=rngOf("dcdl|"+day+"|"+g+"|"+ty);
@@ -9954,5 +9967,25 @@ renderBan=(o=>function(){const r=o.apply(this,arguments);try{const day=pToday(),
  $("banS").textContent=p===n?t("banDone"):!p?(cs.length?tw("bgAll",{n,c}):tw("bgAll0",{n})):cs.length?(c?tw("bgC",{p,n,c}):tw("bgC0",{p,n})):tw("bgP",{p,n});
  P.className="bp bpg4";P.innerHTML=dgGroups(day).map(gs=>'<span class="bg"><span class="bgs">'+gs.map(g=>'<span class="sg'+(dgChamp(g)?" c":"")+'"><b>'+(dgChamp(g)?dgTro(11):"")+"</b><i"+(myD(day,g)?' class="d"':"")+"></i></span>").join("")+"</span><small>"+esc(gNoEm(t("m"+DGM[gs[0]].toUpperCase())))+"</small></span>").join("")}catch(e){}return r})(renderBan);
 try{renderBan()}catch(e){}
+</script>
+<script>
+// --- (v42, 12/12/2026) Partie du jour : « Félicitations » + confettis pour un mot de 10 lettres (Chasse aux mots) ou un 8 sur 8 (Sprint final) ---
+Object.assign(T.fr,{felT:"🥳 Félicitations\u00a0!",felL:"Un mot de 10 lettres, impossible de faire mieux\u00a0!",felW:"8 mots sur 8\u00a0: la perfection\u00a0!"});
+Object.assign(T.en,{felT:"🥳 Congratulations!",felL:"A 10-letter word: you can't do better!",felW:"8 words out of 8: perfection!"});
+(function(){const st=document.createElement("style");st.textContent=
+ ".felB{background:var(--ac);color:#14233f;border-radius:16px;padding:14px 12px;text-align:center;box-shadow:0 4px 0 #b8901f;margin:6px 0 16px;animation:felIn .55s cubic-bezier(.3,1.5,.6,1) both}"+
+ ".felB b{display:block;font-size:26px;font-weight:900;letter-spacing:.3px;margin-bottom:2px}.felB span{font-size:15px;font-weight:700}"+
+ "@keyframes felIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}"+
+ "@media (prefers-reduced-motion:reduce){.felB{animation:none}}";document.head.appendChild(st)})();
+// une seule pluie de confettis à la fois (record + félicitations dans la même partie)
+a3Conf=(o=>{let at=0;return function(){const n=Date.now();if(n-at<2500)return;at=n;return o.apply(this,arguments)}})(a3Conf);
+function felKind(){if(!daily||daily.champ||daily.ss||String(daily.day).indexOf("|")>=0)return null;const m=DGM[daily.g];
+ if(m==="l")return best&&best.length===10?"L":null;
+ if(m==="w")return rounds&&rounds.length===8&&rounds.every(x=>x.done)?"W":null;return null}
+results=(o=>function(){const old=$("felB");if(old)old.remove();const k=(()=>{try{return felKind()}catch(e){return null}})(),dl0=daily;
+ const r=o.apply(this,arguments);
+ try{if(k&&dl0&&!$("end").classList.contains("hide")){const b=document.createElement("div");b.id="felB";b.className="felB";b.setAttribute("role","status");
+  b.innerHTML="<b>"+t("felT")+"</b><span>"+t("fel"+k)+"</span>";$("eSub").after(b);
+  if(!dl0.fel){dl0.fel=1;setTimeout(a3Conf,300)}}}catch(e){}return r})(results);
 </script>
 </body></html>
