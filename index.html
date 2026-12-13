@@ -10803,5 +10803,21 @@ document.head.insertAdjacentHTML("beforeend","<style>"+
  ".yrBan{width:100%;border:0;border-radius:18px;background:var(--card);box-shadow:0 0 0 2px var(--ac);color:var(--tx);padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 12px;cursor:pointer;font-family:inherit}"+
  ".yrBi{width:46px;height:46px;border-radius:14px;background:var(--ac);font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.yrBt2{flex:1;display:flex;flex-direction:column}.yrBt2 b{font-size:19px;font-weight:900}.yrBt2 small{font-size:14px;color:var(--mut);font-weight:700}.yrBan svg{color:var(--ac)}"+
  "</style>");
+
+// ----- fenêtre à l'ouverture (une seule fois par joueur et par année) + correctif couleur du texte des nouveautés -----
+Object.assign(T.fr,{yrPopT:"🎉 Ton année {n} est prête !",yrPopB:"Tes statistiques de l'année sont disponibles : championnat, Course des as, records du jour et multijoueur. Viens découvrir ton bilan {n} !",yrPopL:"Plus tard",yrPopG:"Découvrir",yrPopN:"Tu le retrouveras aussi dans Statistiques › 📆 Mes années."});
+Object.assign(T.en,{yrPopT:"🎉 Your {n} review is ready!",yrPopB:"Your stats of the year are in: championship, Aces' Race, daily records and multiplayer. Come and discover your {n} review!",yrPopL:"Later",yrPopG:"Discover",yrPopN:"You'll also find it in Statistics › 📆 My years."});
+const yrPopK=Y=>"nmYrPop|"+(ME?ME.id:"")+"|"+Y;
+let yrPopT=null;
+function yrPop(n){clearTimeout(yrPopT);const y=yrLast();if(!y||$("home").classList.contains("hide"))return;
+ if(!ME){if((n|0)<10)yrPopT=setTimeout(()=>yrPop((n|0)+1),1500);return}
+ let done=false;try{done=!!localStorage.getItem(yrPopK(y))||yrSeen(y)}catch(e){done=true}if(done)return;
+ if(!$("modal").classList.contains("hide")){if((n|0)<40)yrPopT=setTimeout(()=>yrPop((n|0)+1),1500);return}
+ try{localStorage.setItem(yrPopK(y),"1")}catch(e){}
+ modal(t("yrPopT",y),'<div class="nwE">🎉</div><p style="text-align:center;line-height:1.5">'+t("yrPopB",y).replace("{n}",y)+'</p><p class="dnote" style="margin:6px 0 0">'+t("yrPopN")+"</p>",
+  [{l:t("yrPopL"),f:closeModal},{l:t("yrPopG"),c:"p",f:()=>{closeModal();yrOpen(y,"home")}}])}
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){clearTimeout(yrPopT);yrPopT=setTimeout(()=>yrPop(0),5000)}}catch(e){}return r})(onShow);
+try{if(!$("home").classList.contains("hide"))yrPopT=setTimeout(()=>yrPop(0),5000)}catch(e){}
+document.head.insertAdjacentHTML("beforeend","<style>textarea.fi,.nwF .fi{color:var(--tx)}textarea.fi::placeholder,.nwF .fi::placeholder{color:var(--mut)}.nwToR{color:var(--tx)}</style>");
 </script>
 </body></html>
