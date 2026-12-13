@@ -3402,7 +3402,7 @@ const tbTurn=x=>x.status==="run"&&!x.my_done,tbInvIn=x=>x.status==="invite"&&!x.
 const tbOpen=id=>!$(id).classList.contains("hide");
 function tbLeftS(ms){if(ms<=0)return t("tbLate");if(ms<3600000)return t("tbMn",Math.max(1,Math.min(59,Math.ceil(ms/60000))));const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);return d?t("tbDh",d,h):t("tbHh",h)}
 const tbDue=m=>(Date.parse(m.status==="invite"?m.created_at:m.tour_at)||Date.now())+TBD-Date.now();
-const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+" · "+FLAG[m.dict];
+const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+(m.steps&&String(m.steps).slice(-1)!=="w"?" · "+t(m.kind==="n"?"tbFd2":"tbFd1"):"")+" · "+FLAG[m.dict];
 function tbPlan(st,names){const c=st.split("").filter(g=>g==="c").length,l=st.split("").filter(g=>g==="l").length,d=st.split("").filter(g=>TBDF.includes(g)),p=[];
  if(c)p.push("🔢 "+t("tbPlanC"));if(l)p.push("🔤 "+t(l>1?"tbPlanL2":"tbPlanL"));
  if(d.length)p.push("🎯 "+(names?d.map(g=>t("m"+g.toUpperCase())).join(" + "):d.length>1?t("tbPlanDn",d.length):t("tbPlanD1")));
@@ -3499,7 +3499,7 @@ $("tbPBtn").onclick=e=>{const b=e.target.closest("[data-tba]");if(!b)return;cons
  if(k==="dec")return ask("tbDeclineQ",async()=>{const r=await sb.rpc("tb_answer",{p_match:m.id,p_ok:false});if(r.error)throw r.error;await tbLoad();openTb()});
  if(k==="cancel")return ask("tbCancelQ",leave);
  if(k==="aband")return ask("tbAbandonQ",leave);
- if(k==="rev")return go(async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,nm);if(id){await tbLoad();openTbM(id)}})};
+ if(k==="rev")return go(async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,nm,undefined,tbFinOf(m));if(id){await tbLoad();openTbM(id)}})};
 async function busy2(b,f){if(b.disabled)return;b.disabled=true;try{await f()}catch(e){modal(t("oops"),"<p>"+esc(errT(e))+"</p>",[{l:t("ok"),c:"p",f:closeModal}])}finally{b.disabled=false}}
 // ----- résultats d'un tour -----
 function tbPts(st,a,b){return st.split("").map((g,i)=>{const x=a&&a[i],y=b&&b[i];if(!TBDF.includes(g))return[x&&!x.z?x.p|0:0,y&&!y.z?y.p|0:0];
@@ -10223,12 +10223,12 @@ function l3TbFin(m,next){next=next||(()=>openTb());tbCur=m.id;
  else if(!win&&!loss&&!F)box+=l3Box("⚖️",t("l3DrawB"),t("l3DrawBS"));
  box+=l3Box("🤝",t("l3Riv",nm),l3Riv(m));
  const fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("l3TbC")+"</span>"+med+'<h2 class="ct">'+ttl+'</h2><p class="cpl">'+cpl+'</p><p class="cpt">'+tbKindS(m)+" · "+esc(F||A?t("l3StopAt",m.tour):t("l3Tours",N))+"</p>"+sc+tl+box+
-  (last?'<button class="l3lk" id="l3Det">'+esc(t("l3Det",last))+"</button>":"")+
+  (ME&&m.opp?'<div class="rxB" data-rxb="'+esc("t~"+m.id+"~"+m.opp+"~"+(m.opp_name||"?"))+'"></div>':"")+(last?'<button class="l3lk" id="l3Det">'+esc(t("l3Det",last))+"</button>":"")+
   '<div class="rvBt"><button class="btn" id="l3Rev">'+esc(t(!win&&!loss&&!F?"l3Belle":"tbRev"))+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
  l3Run({k:l3TfK(m.id),chip:t("l3TbC"),icon:"⚔️",l1:esc(t("l3TbEnd",m.opp_name)),fin,conf:win&&!F&&!A,bind:()=>{
-  $("l3Go").onclick=()=>{rvClr();next()};
+  $("l3Go").onclick=()=>{rvClr();next()};try{rxFill();rxLoad("t",[m.id])}catch(e){}
   if($("l3Det"))$("l3Det").onclick=()=>{rvClr();tbCur=m.id;openTbR(last)};
-  $("l3Rev").onclick=()=>{const b=$("l3Rev");busy2(b,async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,m.opp_name);if(id){rvClr();await tbLoad();openTbM(id)}})}}})}
+  $("l3Rev").onclick=()=>{const b=$("l3Rev");busy2(b,async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,m.opp_name,undefined,tbFinOf(m));if(id){rvClr();await tbLoad();openTbM(id)}})}}})}
 // celui qui joue le dernier tour en second : d'abord son résultat seul, puis la révélation
 function l3TbMine(m,k){const x=tbDet.tours[k-1],sv=x.rv;x.rv=false;try{openTbR(k)}finally{x.rv=sv}
  $("tbRT").textContent=t("tbRT",k)+" ";
@@ -10321,5 +10321,130 @@ function l3MpShow(R,k,o){rvClr();const P=$("revP"),rid=R.rid,ok=()=>MP&&MP.R&&MP
 // fin d'une Partie classique, personnalisée ou d'un Grand Prix (pas la Partie rapide) : suspense puis podium, puis le détail habituel
 mpResShow=(o=>function(){const R=MP&&MP.R;if(R&&R.ph==="end"&&R.mo!=="q"&&R.last){const k=(R.c||"")+"|"+R.rid,s=L3MP[k];
  if(s==="done")return o.apply(this,arguments);if(s)return;L3MP[k]="run";return l3MpShow(R,k,o)}return o.apply(this,arguments)})(mpResShow);
+</script>
+<script>
+// ===== (v45, 12/12/2026) Lot 3 · partie 2 : variante « finale défis » du tour par tour + réactions emoji =====
+Object.assign(T.fr,{tbFinH:"3. Le dernier tour",tbLang:"4. La langue",tbFnW:"⚡ Sprint final",tbFnW6:"8 mots · 2 min",tbFnW4:"8 mots · demi-barème",
+ tbFnD2:"🎯 2 défis",tbFnD1:"🎯 1 défi",tbFnD2S:"jamais les mêmes",tbFnD1S:"autre que celui du tour 2",tbFd2:"🎯 finale 2 défis",tbFd1:"🎯 finale 1 défi",
+ tbFnSql:"Impossible pour l'instant : le script lot3-2a-variante-defis.sql n'a pas encore été lancé dans Supabase.",
+ rTBfin:"<p>🎯 <b>Finale défis</b> : en créant le match, tu peux remplacer le Sprint final du dernier tour par 2 défis (1 en partie courte), jamais les mêmes que plus tôt dans le match.</p>",
+ rxT:"Réactions",rxMe:"Ta réaction au résultat de {n}",rxBy1:"{n} a réagi {m}",rxByN:"{n} ont réagi {m}",rxTap:"Touche le résultat d'un joueur pour réagir 👏",rxErr:"Impossible d'envoyer ta réaction.",
+ rxOnD:"{n} · {m}",rxOnT:"Tour par tour contre {n}",rxOnC:"Match des champions · manche {n}",rxOnY:"Duel",rxOnN:"Tournoi · {n}"});
+Object.assign(T.en,{tbFinH:"3. The last turn",tbLang:"4. Language",tbFnW:"⚡ Final Sprint",tbFnW6:"8 words · 2 min",tbFnW4:"8 words · half points",
+ tbFnD2:"🎯 2 challenges",tbFnD1:"🎯 1 challenge",tbFnD2S:"never the same ones",tbFnD1S:"not the one from turn 2",tbFd2:"🎯 2-challenge finale",tbFd1:"🎯 1-challenge finale",
+ tbFnSql:"Not possible yet: the script lot3-2a-variante-defis.sql hasn't been run in Supabase.",
+ rTBfin:"<p>🎯 <b>Challenge finale</b>: when you create the match, you can replace the Final Sprint of the last turn with 2 challenges (1 in a short game), never the same as earlier in the match.</p>",
+ rxT:"Reactions",rxMe:"Your reaction to {n}'s result",rxBy1:"{n} reacted {m}",rxByN:"{n} reacted {m}",rxTap:"Tap a player's result to react 👏",rxErr:"Couldn't send your reaction.",
+ rxOnD:"{n} · {m}",rxOnT:"Turn-based match against {n}",rxOnC:"Champions' match · round {n}",rxOnY:"Duel",rxOnN:"Tournament · {n}"});
+try{T.fr.rTB+=T.fr.rTBfin;T.en.rTB+=T.en.rTBfin}catch(e){}
+(function(){const st=document.createElement("style");st.textContent=
+ ".rxC{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.rxC:empty{display:none}"+
+ ".rxC span{background:#0e1a30;border-radius:10px;padding:0 7px;font-size:13px;font-weight:900;color:#c9d6ee;line-height:22px;white-space:nowrap}.rxC span.on{box-shadow:inset 0 0 0 1.5px var(--ac);color:#fff}"+
+ ".rkr .rxC{margin:0 0 0 4px;flex:0 0 auto;flex-wrap:nowrap}.pod .rxC{margin-top:2px}"+
+ ".rxP{display:flex;justify-content:space-between;gap:4px;background:#0e1a30;border-radius:18px;padding:6px;margin:6px 0 10px;box-shadow:0 0 0 2px var(--ac)}"+
+ ".rxP button{flex:1;height:44px;min-width:0;border:0;border-radius:12px;background:transparent;font-size:25px;padding:0;cursor:pointer}.rxP button.on{background:var(--ac)}"+
+ ".rxP.st{box-shadow:none;background:var(--card);margin:4px 0 0}[data-rx]{cursor:pointer}"+
+ ".rxB{width:100%;box-sizing:border-box;text-align:left;margin:10px 0 12px}.rxB:empty{display:none}.rxB h4{margin:0 0 6px;font-size:13px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}"+
+ ".rxB .rxL{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:800;margin:0 0 8px}.rxB .rxL b{font-size:18px;margin-left:4px}"+
+ ".rxB small{display:block;font-size:13px;font-weight:800;color:var(--mut);margin:2px 0}";
+ document.head.appendChild(st)})();
+
+// ===== 1) variante « finale défis » =====
+const tbFinOf=m=>String(m&&m.steps||"").slice(-1)==="w"||!(m&&m.steps)?"w":"d";
+let tbFnLast="w";
+(function(){const kd=$("tbKd");if(!kd||$("tbFn"))return;
+ kd.insertAdjacentHTML("afterend",'<h3 id="tbFnH"></h3><div class="tbk" id="tbFn"><button class="btn" data-tfn="w"><span></span><small></small></button><button class="btn" data-tfn="d"><span></span><small></small></button></div>');
+ all("[data-tfn]").forEach(b=>b.onclick=()=>{tbNw.fn=tbFnLast=b.dataset.tfn;drawTbNew()})})();
+drawTbNew=(o=>function(){const r=o.apply(this,arguments);try{if(tbNw.fn==null)tbNw.fn=tbFnLast;const q=tbNw.k==="q",fn=tbNw.fn==="d"?"d":"w";
+ $("tbFnH").textContent=t("tbFinH");const lh=document.querySelector('#tbNewP [data-t="tbLang"]');if(lh)lh.textContent=t("tbLang");
+ const W=document.querySelector('[data-tfn="w"]'),Dd=document.querySelector('[data-tfn="d"]');
+ W.querySelector("span").textContent=t("tbFnW");W.querySelector("small").textContent=t(q?"tbFnW4":"tbFnW6");
+ Dd.querySelector("span").textContent=t(q?"tbFnD1":"tbFnD2");Dd.querySelector("small").textContent=t(q?"tbFnD1S":"tbFnD2S");
+ W.classList.toggle("on",fn==="w");Dd.classList.toggle("on",fn==="d")}catch(e){}return r})(drawTbNew);
+// création : tb_create2 seulement pour la finale défis (la création habituelle ne change pas)
+tbCreate=(o=>async function(f,k,l,nm,msgId,fin){if(fin===undefined&&msgId==="tbNMsg")fin=tbNw.fn||"w";if(fin!=="d")return o.call(this,f,k,l,nm,msgId);
+ const r=await sb.rpc("tb_create2",{p_friend:f,p_kind:k,p_dict:l,p_fin:"d"});
+ const say=m=>{if(msgId)am(msgId,m);else modal(t("tbT"),"<p>"+esc(m)+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);return null};
+ if(r.error){if(/tb_create2|function|schema|404/i.test(String(r.error.message||r.error.code||"")))return say(t("tbFnSql"));throw r.error}
+ const x=(r.data||[])[0]||{};if(x.status==="ok"&&x.id){toast(t("tbSent",nm));nfAskSoon();return x.id}
+ return say(x.status==="full"?t("tbFull"):x.status==="fullfr"?t("tbFullFr",nm):x.status==="notfriend"?t("tbNotFr",nm):x.status==="auth"?t("eAuth"):t("eGen"))})(tbCreate);
+
+// ===== 2) réactions emoji =====
+const RXE=["👏","🔥","🧠","😮","😂","🐢"],RXC={};let RXF=null,rxFAt=0;
+const rxSplit=s=>{const a=String(s).split("~");return{k:a[0],r:a[1],o:a.slice(2).join("~")}};
+const rxM=(x,o)=>o?(x.owner===o||x.pseudo===o):!!(ME&&x.owner!==ME.id);
+const rxRows=(k,r)=>RXC[k+"~"+r]||[];
+async function rxLoad(k,refs){if(!ME||!sb||!SESS||!refs.length)return;try{const r=await sb.rpc("react_get",{p_kind:k,p_refs:refs});if(r.error)return;
+ refs.forEach(f=>RXC[k+"~"+f]=[]);(r.data||[]).forEach(x=>{(RXC[k+"~"+x.ref]=RXC[k+"~"+x.ref]||[]).push(x)});rxFill()}catch(e){}}
+const rxChipH=a=>a.slice().sort((x,y)=>y.n-x.n).map(x=>'<span class="'+(x.mine?"on":"")+'">'+x.emoji+(x.n>1?" "+x.n:"")+"</span>").join("");
+const rxPickH=(tg,cur,stat)=>'<div class="rxP'+(stat?" st":" tg")+'" data-rxt="'+esc(tg)+'">'+RXE.map(e=>'<button class="'+(e===cur?"on":"")+'" data-rxe="'+e+'" aria-label="'+e+'">'+e+"</button>").join("")+"</div>";
+const rxMine=(k,r,o)=>{const x=rxRows(k,r).find(z=>z.mine&&rxM(z,o));return x?x.emoji:null};
+function rxChipsOf(el){const c=el.querySelector(".rxC");if(c)return c;const n=el.nextElementSibling;return n&&n.classList.contains("rxC")?n:null}
+function rxFill(){
+ all("[data-rx]").forEach(el=>{const{k,r,o}=rxSplit(el.dataset.rx),c=rxChipsOf(el);if(c)c.innerHTML=rxChipH(rxRows(k,r).filter(x=>rxM(x,o)))});
+ all(".rxP.tg").forEach(p=>{const{k,r,o}=rxSplit(p.dataset.rxt),cur=rxMine(k,r,o);p.querySelectorAll("[data-rxe]").forEach(b=>b.classList.toggle("on",b.dataset.rxe===cur))});
+ all("[data-rxb]").forEach(el=>{const a=el.dataset.rxb.split("~"),k=a[0],r=a[1],o=a[2],nm=a.slice(3).join("~"),R=rxRows(k,r);
+  const onMe=ME?R.filter(x=>x.owner===ME.id&&(!nm||String(x.who||"").split(", ").includes(nm))):[];
+  el.innerHTML="<h4>"+t("rxT")+"</h4>"+onMe.map(x=>'<div class="rxL">'+esc(t("rxBy1",nm||x.who,""))+"<b>"+x.emoji+"</b></div>").join("")+
+   "<small>"+esc(t("rxMe",nm||"?"))+"</small>"+rxPickH(k+"~"+r+"~"+o,rxMine(k,r,o),1)})}
+function rxOpen(el){const old=document.querySelector(".rxP.tg"),same=old&&old.dataset.rxt===el.dataset.rx;if(old)old.remove();if(same||el.dataset.rxo==="1")return;
+ const{k,r,o}=rxSplit(el.dataset.rx),anc=el.closest(".pod")||rxChipsOf(el)&&!el.contains(rxChipsOf(el))&&rxChipsOf(el)||el;
+ anc.insertAdjacentHTML("afterend",rxPickH(el.dataset.rx,rxMine(k,r,o),0))}
+async function rxSend(tg,e){if(!ME||!sb||!SESS)return;const{k,r,o}=rxSplit(tg),A=RXC[k+"~"+r]=rxRows(k,r).slice(),prev=A.find(x=>x.mine&&rxM(x,o)),nw=prev&&prev.emoji===e?null:e;
+ if(prev){prev.n--;prev.mine=false;if(prev.n<=0)A.splice(A.indexOf(prev),1)}
+ if(nw){const s=A.find(x=>x.emoji===nw&&rxM(x,o));if(s){s.n++;s.mine=true;s.who=(s.who?s.who+", ":"")+ME.pseudo}
+  else A.push({ref:r,owner:/^[0-9a-f-]{36}$/i.test(o)?o:"?",pseudo:o,emoji:nw,n:1,mine:true,who:ME.pseudo})}
+ rxFill();const p=document.querySelector(".rxP.tg");if(p&&p.dataset.rxt===tg)setTimeout(()=>{if(p.isConnected)p.remove()},350);
+ try{const x=await sb.rpc("react_set",{p_kind:k,p_ref:r,p_owner:o,p_emoji:nw||""});if(x.error||x.data!=="ok")throw 0}catch(z){toast(t("rxErr"))}rxLoad(k,[r])}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-rxe]");if(b){const p=b.closest("[data-rxt]");if(p)rxSend(p.dataset.rxt,b.dataset.rxe);return}
+ const el=ev.target.closest("[data-rx]");if(el&&ME&&!ev.target.closest("button:not([data-rx]),a"))rxOpen(el)});
+const rxTag=(el,tg,own)=>{el.dataset.rx=tg;if(own)el.dataset.rxo="1";else delete el.dataset.rxo};
+
+// --- classements du jour (podium et lignes), seulement quand les résultats sont visibles ---
+rank=(o=>async function(g,off){const r=await o.apply(this,arguments);try{rxRank(g,off)}catch(e){}return r})(rank);
+function rxRank(g,off){if(!ME||!sb||!SESS||!DGM[g]||rkG!==g)return;const k=Math.max(0,Math.min(RKN-1,off|0));if(rkO!==k)return;
+ const day=addDay(pToday(),-k),me=myD(day,g);if(!(k||(me&&me.done)))return;const el=$("rkL"),ref=day+"|"+g,tg=[];
+ el.querySelectorAll(".pod>div").forEach(d=>{const pn=d.querySelector(".pn");if(pn)tg.push([d,pn.textContent,d.classList.contains("me")])});
+ el.querySelectorAll(".rkr").forEach(d=>{const sp=d.querySelector("span");if(sp)tg.push([d,sp.textContent,d.classList.contains("me")])});
+ tg.forEach(([d,nm,mine])=>{const p=nm.replace(/^(\s*👑\s*)+/u,"").trim();if(!p)return;rxTag(d,"d~"+ref+"~"+p,mine);if(!d.querySelector(".rxC"))d.insertAdjacentHTML("beforeend",'<span class="rxC"></span>')});
+ if(tg.length){if(!el.querySelector(".rxH"))el.insertAdjacentHTML("beforeend",'<p class="dnote rxH" style="text-align:center;margin-top:8px">'+t("rxTap")+"</p>");rxFill();rxLoad("d",[ref])}}
+// --- match des champions : chaque résultat de manche ---
+chmRender=(o=>function(w,d){const r=o.apply(this,arguments);try{rxChm(w,d)}catch(e){}return r})(chmRender);
+function rxChm(w,d){if(!ME||!d||!d.m||d.solo||d.none)return;const cards=$("chmL").querySelectorAll(".chmM"),refs=[];
+ d.m.forEach((x,j)=>{const c=cards[j];if(!c||x.st!=="closed"||x.w===0)return;const ps=[...c.querySelectorAll("p")].filter(p=>!p.classList.contains("c"));if(ps.length<2)return;const ref=w+"|"+x.i;
+  [[ps[0],d.p1,d.me1,x.r1],[ps[1],d.p2,d.me2,x.r2]].forEach(([p,nm,mine,res])=>{if(!res||!nm)return;rxTag(p,"c~"+ref+"~"+nm,mine);p.insertAdjacentHTML("afterend",'<div class="rxC" style="justify-content:flex-start;margin:0 0 6px"></div>');if(!refs.includes(ref))refs.push(ref)})});
+ if(refs.length){rxFill();rxLoad("c",refs)}}
+// --- tour par tour : page d'un match terminé ---
+renderTbM=(o=>function(){const r=o.apply(this,arguments);try{const m=tbRow(tbCur);if(ME&&m&&m.status==="done"&&m.opp){const w=$("tbPB").querySelector(".win");
+ if(w&&!$("tbPB").querySelector("[data-rxb]")){w.insertAdjacentHTML("afterend",'<div class="rxB" data-rxb="'+esc("t~"+m.id+"~"+m.opp+"~"+(m.opp_name||"?"))+'"></div>');rxFill();rxLoad("t",[m.id])}}}catch(e){}return r})(renderTbM);
+// --- duels entre amis ---
+chView=(o=>function(e,own){const r=o.apply(this,arguments);try{if(!ME||!e)return r;const B=$("chB");let h="";
+ if(e.role==="in"&&e.fid&&e.me&&e.st==="done")h='<div class="rxB" data-rxb="'+esc("y~"+e.i+"~~"+((e.o&&e.o.n)||"?"))+'"></div>';
+ else if(e.role==="out"&&e.fr&&e.fr.length)e.fr.filter(f=>f.st==="done"&&f.u).forEach(f=>{h+='<div class="rxB" data-rxb="'+esc("y~"+e.i+"~"+f.u+"~"+(f.n||"?"))+'"></div>'});
+ if(h){B.insertAdjacentHTML("beforeend",h);rxFill();rxLoad("y",[e.i])}}catch(x){}return r})(chView);
+// --- tournoi : total de chaque tour ---
+openTnR=(o=>function(k){const r=o.apply(this,arguments);try{const m=tnRow(tnCur),x=tnDet&&tnDet.tours[k-1];if(!ME||!m||!x||!x.rv)return r;
+ const P=[];if(x.me&&(x.me.done||x.me.res&&x.me.res.length))P.push({id:ME.id,me:1,pts:x.me.pts|0,ts:+x.me.tsum||0});(x.others||[]).forEach(z=>P.push({id:z.id,pts:z.pts|0,ts:+z.tsum||0}));
+ const R=P.sort((a,b)=>b.pts-a.pts||a.ts-b.ts),hs=[...$("tnRB").querySelectorAll("h3")],h=hs[hs.length-1];if(!h)return r;
+ const rows=[];let n=h.nextElementSibling;while(n&&n.classList.contains("res")){rows.push(n);n=n.nextElementSibling}if(rows.length!==R.length)return r;
+ const ref=m.id+"|"+k;rows.forEach((el,i)=>{if(!R[i].id)return;rxTag(el,"n~"+ref+"~"+R[i].id,R[i].me);el.insertAdjacentHTML("afterend",'<div class="rxC" style="justify-content:flex-end;margin:-4px 0 6px"></div>')});
+ rxFill();rxLoad("n",[ref])}catch(e){}return r})(openTnR);
+
+// --- la cloche : réactions reçues ces 7 derniers jours ---
+async function rxFeed(force){if(!ME||!sb||!SESS)return;if(!force&&RXF&&RXF.id===ME.id&&Date.now()-rxFAt<180000)return;rxFAt=Date.now();
+ try{const r=await sb.rpc("react_feed");if(!r.error)RXF={id:ME.id,rows:r.data||[]}}catch(e){}}
+function rxCtx(k,ref){try{if(k==="d"){const[day,g]=ref.split("|");return{s:t("rxOnD",gNoEm(nameOf(g)),fmtDayS(day,true)),go:()=>rank(g,Math.max(0,Math.round(cmDays(day,pToday()))))}}
+ if(k==="t"){const m=tbRow(ref);return{s:t("rxOnT",m?m.opp_name:"?"),go:()=>openTbM(ref)}}
+ if(k==="c"){const[w,i]=ref.split("|");return{s:t("rxOnC",(+i||0)+1),go:()=>chmOpen(w,"daily")}}
+ if(k==="y")return{s:t("rxOnY"),go:()=>chOpenId(ref)};
+ if(k==="n"){const id=ref.split("|")[0],m=tnRow(id);return{s:t("rxOnN",m?tnTitle(m):"?"),go:()=>openTnM(id)}}}catch(e){}return{s:"",go:()=>{}}}
+bellItems=(o=>function(){const A=o.apply(this,arguments);try{if(ME&&RXF&&RXF.id===ME.id){const G={};
+ RXF.rows.forEach(x=>{const key=x.kind+"|"+x.ref;(G[key]=G[key]||[]).push(x)});
+ Object.keys(G).forEach(key=>{const a=G[key],k=a[0].kind,ref=a[0].ref,nm=[...new Set(a.map(x=>x.by_name))],em=[...new Set(a.map(x=>x.emoji))].join(""),last=a.reduce((m,x)=>x.created_at>m?x.created_at:m,"");
+  const c=rxCtx(k,ref),who=nm.length>3?nm.slice(0,3).join(", ")+"…":andJ(nm);
+  A.push({sec:"r",k:"rx|"+key+"|"+last,e:a[0].emoji,t:t(nm.length>1?"rxByN":"rxBy1",who,em),s:c.s+" · "+blAgo(last),at:last,go:c.go})})}}catch(e){}return A})(bellItems);
+openBell=(o=>async function(){const r=o.apply(this,arguments);try{await rxFeed(true);if(!$("bellP").classList.contains("hide")){const prev=blSnap;blSnap=new Set([...(prev||[]),...bellItems().filter(x=>!blSeen(x.k)).map(x=>x.k)]);bellRender()}}catch(e){}return r})(openBell);
+openBell.tok=0;
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"&&ME)rxFeed().then(()=>{try{bellBadge()}catch(e){}})}catch(e){}return r})(onShow);
 </script>
 </body></html>
