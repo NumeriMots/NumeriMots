@@ -7581,7 +7581,7 @@ const NFP=[["amis","nfAmis"],["defis","nfDefis"],["tours","nfTours"],["rappels",
 let NF={uid:null,chk:false,ok:false,sub:null,pf:null,busy:false},nfSynced=null;
 var nfIn0=null;
 (()=>{try{const u=new URLSearchParams(location.search);if(!u.has("nf"))return;const k=u.get("nf")||"",m=u.get("m")||"";
- if(/^(tb|fr|da|tn|chm|ss|dj|cm)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
+ if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
 const nfSup=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&window.isSecureContext;
 const nfIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 // v22.1 : la clé dépend de l'adresse du jeu (même site pour NumeriMots et NumeriMots-test : ils se l'écrasaient)
@@ -7645,7 +7645,7 @@ async function nfGo(o,n){if(!o)return;if(!sb||!SESS||!ME){if((n|0)<12)setTimeout
 const nfBusyG=()=>!over||!!tbx||!!cmx||!!MP||!!daily||!!chl||$("intro")&&!$("intro").classList.contains("hide");
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="nfin"){if(ME&&sb&&SESS){tbLoad();daLoad();refreshAcc()}const x=d.d||{};if(x.t&&!(!over||tbx||cmx||MP))toast(x.t+(x.b?" · "+x.b:""))}
- else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj|cm)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
+ else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
   if(!o)return;if(!ME||$("intro")&&!$("intro").classList.contains("hide")){nfIn0=o;return}if(nfBusyG())return toast(t("nfInGame"));closeModal();nfGo(o)}});
 
 // ===== v21.2 : copier les e-mails des joueurs (écran Admin) =====
@@ -10444,7 +10444,364 @@ bellItems=(o=>function(){const A=o.apply(this,arguments);try{if(ME&&RXF&&RXF.id=
   const c=rxCtx(k,ref),who=nm.length>3?nm.slice(0,3).join(", ")+"…":andJ(nm);
   A.push({sec:"r",k:"rx|"+key+"|"+last,e:a[0].emoji,t:t(nm.length>1?"rxByN":"rxBy1",who,em),s:c.s+" · "+blAgo(last),at:last,go:c.go})})}}catch(e){}return A})(bellItems);
 openBell=(o=>async function(){const r=o.apply(this,arguments);try{await rxFeed(true);if(!$("bellP").classList.contains("hide")){const prev=blSnap;blSnap=new Set([...(prev||[]),...bellItems().filter(x=>!blSeen(x.k)).map(x=>x.k)]);bellRender()}}catch(e){}return r})(openBell);
+// ===== Lot 4 : score en direct dans le Sprint final du tour par tour (score du match + points du Sprint final en cours) =====
+gBoxes=(o=>function(g){const h=o.apply(this,arguments);try{if(tbx&&!tbx.tn&&!(MP&&MP.R)&&g==="w"){if(tbx.b0==null){const m=tbRow(tbx.id);tbx.b0=m?(+m.my_score||0):0}
+ return h+'<div class="gbox sc"><small>'+t("gScore")+"</small><b>"+(tbx.b0+(score||0))+"</b></div>"}}catch(e){}return h})(gBoxes);
 openBell.tok=0;
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"&&ME)rxFeed().then(()=>{try{bellBadge()}catch(e){}})}catch(e){}return r})(onShow);
+// ===== Lot 4 (13/12/2026) : palmarès de la Course des as refait + « Mon année » (Statistiques › 📆 Mes années, image à partager) =====
+Object.assign(T.fr,{palAT:"🏁 Course des as",pal3T:"🏁 Les 3 courses",pal3S:"Le détail de chaque course, saison après saison.",palNc:"Normal",palNx:"Expert",palNf:"Défis",
+ palMineC:"⭐ Mon palmarès · {n}",palLgL:"🇫🇷 {n} titre(s) · 🇬🇧 {m} titre(s)",palMedT:"🏅 Tableau des médailles · {n}",palMedN:"Pour information : seule la Course au titre, plus haut, compte pour le champion de l'année.",
+ palHistC:"📜 Historique · {n}",palRaceN:"Les 6 courses comptent : Normal, Expert et Défis, en 🇫🇷 et en 🇬🇧. Ce classement désigne le champion des saisons {n}.",
+ palRace0:"Aucune course terminée pour l'instant.<br>La saison {n} se termine le <b>{m}</b> : ses titres ouvriront la course.",palChY:"CHAMPION DES SAISONS {n}",palChYs:"CHAMPIONS DES SAISONS {n}",
+ palChS:"{n} titre(s) · 🥈 {m}",palChFin:"Classement final de la Course au titre {n}",palNoOne:"— personne n'a fini cette course",palMed0:"Aucune médaille pour l'instant.",
+ palSc:"Course Normal ouverte depuis la saison 1.",palSx:"Course Expert ouverte depuis la saison 2.",palSf:"Course des défis ouverte depuis la saison 3 (pas de Super Sprint).",
+ yrsT:"📆 Mes années",yrsS:"ton bilan de chaque année",yrsH:"Chaque fin d'année, ton bilan arrive ici et y reste.",yrsGuest:"Les bilans annuels sont réservés aux joueurs connectés avec un compte.",
+ yrsNone:"Ton premier bilan arrivera le lundi {n}",yrsCur:"Année en cours : ton bilan arrivera le lundi {n}",yrsSince:"depuis le {n}",yrsAdm:"🛡️ Aperçu admin · données provisoires",
+ yrsRev:"▶ Revoir mon année",yrsOpen:"▶ Découvrir mon année",yrsShare:"📤 Partager l'image",yrsDays:"jours joués",yrsTit:"titres",yrsCrown:"couronnes",
+ yrBanT:"Mon année {n}",yrBanS:"Ton bilan est prêt · à découvrir",yrChip:"🎉 Mon année {n}",yrLoad:"Préparation de ton bilan…",yrErr:"Impossible de préparer ton bilan. Vérifie ta connexion internet.",
+ yrHi:"{n}, voici",yrHi2:"ton année",yrOn:"sur NumériMots",yrDays:"jours joués",yrSer:"jours de série",yrTit:"titres",yrFromTo:"Du {n} au {m}.",yrGoTxt:"Championnat, Course des as, records et multijoueur : c'est parti !",
+ yrGo:"Découvrir mon année",yrTap:"Touche « Suite » pour avancer",yrNext:"Suite ›",yrNxCh:"Suite : la Course des as ›",yrNxAs:"Suite : tes records du jour ›",yrNxJ:"Suite : le multijoueur ›",yrNxM:"Suite : ton récapitulatif ›",
+ yrNo:"Tu n'as pas encore joué en {n}.",
+ yrChT:"🏆 Championnat de la semaine",yrChTit:"{n} titres",yrChTit1:"1 titre",yrChTitS:"de champion de la semaine, sur {n} championnat(s)",yrChBest:"meilleur classement · championnat n°{n}",
+ yrChC:"🏆 Champion",yrChF:"🥈 Finaliste",yrChP:"⚔️ Finale",yrChPu:"jusqu'au {n}",yrChPos:"{n} · {m} pts",
+ yrChYK:"CHAMPION DES PARTIES DU JOUR {n}",yrChYKs:"CHAMPIONS DES PARTIES DU JOUR {n}",yrChMe:"👑 C'est toi !",yrChSure:"Déjà assuré : personne ne peut te rattraper, même après la dernière finale.",
+ yrChDone:"Le plus de titres de champion de la semaine en {n}.",yrChWho:"👑 {n}",yrChWait:"Il sera connu après la dernière finale, le {n}.",yrChPts:"{n} pts",yrChPtsL:"meilleur total · n°{n}",
+ yrChMR:"{n} V · {m} D",yrChMRL:"matchs des champions",yrChWk:"semaines jouées",
+ yrAsT:"🏁 La Course des as",yrAsTit:"{n} titres",yrAsTit1:"1 titre",yrAsTitS:"sur les {n} courses de {m}",yrAsBest:"meilleure place",yrAsBestS:"sur les {n} courses de {m}",yrAsCh:"👑 Champion des saisons {n}",
+ yrAsChO:"👑 Champion des saisons {n} : {m}",yrAsProv:" (provisoire)",yrAsFR:"🇫🇷 Français",yrAsEN:"🇬🇧 Anglais",yrAsOf:"sur {n} saison(s)",yrAsBestP:"au mieux {n}",yrAsNoFin:"pas finie",
+ yrAsSS:"meilleur Super Sprint",yrAsSSP:"Super Sprint à jouer",yrAsSSPS:"jusqu'au {n}",yrAsFast:"course la plus rapide",yrAsNone:"Pas de course terminée en {n}. La saison {m} a commencé : à toi de jouer !",
+ yrJT:"📅 Tes records du jour",yrJS:"{n} épreuves jouées · 🥇 {a} · 🥈 {b} · 🥉 {c}",yrJ1:"1res places",yrJLet:"{n} lettres · {m}",yrJNo:"pas encore jouée",
+ yrJCex:"Compte exact {n} fois",yrJCnear:"au mieux à {n} près",yrJFast:"le plus rapide : {n}",yrJDf:"{n} réussis sur {m}",yrJRec:"record : {n} ({m})",yrJW8:"8/8 · {n} fois",yrJWb:"{n}/8",yrJOn:"le {n}",
+ yrMT:"👥 Multijoueur",yrMBig:"parties à plusieurs",yrMWin:"{n} victoires ({m})",yrMSal:"🏠 Salons",yrMTb:"🎲 Tour par tour",yrMDu:"⚔️ Duels",yrMTn:"🏆 Tournois",yrMGp:"🏎️ Grand Prix",yrMBz:"🔔 Buzzer",
+ yrMV:"{n} · {m} victoire(s)",yrMTnV:"{n} · 🏆 {m}",yrMBzV:"{n} gagnés",yrMRiv:"TON RIVAL N°1",yrMRivS:"{n} affrontements · {m}",yrMTbBest:"plus gros score en tour par tour · contre {n}",
+ yrRT:"MON ANNÉE {n}",yrRBye:"Merci d'avoir joué. Rendez-vous en {n} !",yrRShare:"📤 Partager mon bilan",yrRAgain:"↺ Revoir",yrREnd:"Terminer",yrRNote:"Ton bilan reste dans Statistiques › 📆 Mes années",
+ yrTChD:"des parties du jour",yrTChS:"des saisons",yrTCh:"Champion",yrTTit:"{n} titres",yrTTitL:"{n} championnat(s) · {m} course(s)",yrTDay:"{n} jours",yrTDayL:"série record : {n} jours",yrTWord:"ton plus long mot",yrTWordI:"mon plus long mot",
+ yrTWin:"{n} victoires",yrTWinL:"en multijoueur",yrTBest:"{n} au championnat",yrTBestL:"meilleur classement",yrTEp:"{n} épreuves",yrTEpL:"parties du jour jouées",
+ yrShT:"📤 Partager mon bilan",yrShS:"Voici l'image qui sera envoyée :",yrShGo:"📤 Partager l'image",yrShSave:"⬇️ Enregistrer sur le téléphone",yrShN:"Ouvre la fenêtre de partage du téléphone (WhatsApp, Messenger, SMS…). L'adresse du jeu n'apparaît pas sur l'image.",
+ yrShFoot:"🎉 Mon année {n} sur NumériMots",yrShOk:"Image enregistrée.",yrShErr:"Impossible de créer l'image.",yrShTitle:"Mon année {n} sur NumériMots",
+ bellYr:"🎉 Ton année {n} est prête !",bellYrS:"Découvre ton bilan de l'année"});
+Object.assign(T.en,{palAT:"🏁 Aces' Race",pal3T:"🏁 The 3 races",pal3S:"Each race in detail, season by season.",palNc:"Normal",palNx:"Expert",palNf:"Challenges",
+ palMineC:"⭐ My record · {n}",palLgL:"🇫🇷 {n} title(s) · 🇬🇧 {m} title(s)",palMedT:"🏅 Medal table · {n}",palMedN:"For information only: just the Title race above decides the champion of the year.",
+ palHistC:"📜 History · {n}",palRaceN:"All 6 races count: Normal, Expert and Challenges, in 🇫🇷 and 🇬🇧. This ranking decides the {n} seasons champion.",
+ palRace0:"No race finished yet.<br>Season {n} ends on <b>{m}</b>: its titles will open the race.",palChY:"{n} SEASONS CHAMPION",palChYs:"{n} SEASONS CHAMPIONS",
+ palChS:"{n} title(s) · 🥈 {m}",palChFin:"Final standings of the {n} Title race",palNoOne:"— nobody finished this race",palMed0:"No medals yet.",
+ palSc:"Normal race open since season 1.",palSx:"Expert race open since season 2.",palSf:"Challenge race open since season 3 (no Super Sprint).",
+ yrsT:"📆 My years",yrsS:"your review of each year",yrsH:"At the end of each year, your review arrives here and stays.",yrsGuest:"Yearly reviews are for players logged in with an account.",
+ yrsNone:"Your first review arrives on Monday {n}",yrsCur:"Current year: your review arrives on Monday {n}",yrsSince:"since {n}",yrsAdm:"🛡️ Admin preview · provisional data",
+ yrsRev:"▶ See my year again",yrsOpen:"▶ Discover my year",yrsShare:"📤 Share the picture",yrsDays:"days played",yrsTit:"titles",yrsCrown:"crowns",
+ yrBanT:"My {n}",yrBanS:"Your review is ready · take a look",yrChip:"🎉 My {n}",yrLoad:"Preparing your review…",yrErr:"Couldn't prepare your review. Check your internet connection.",
+ yrHi:"{n}, here is",yrHi2:"your year",yrOn:"on NumériMots",yrDays:"days played",yrSer:"day streak",yrTit:"titles",yrFromTo:"From {n} to {m}.",yrGoTxt:"Championship, Aces' Race, records and multiplayer: let's go!",
+ yrGo:"Discover my year",yrTap:"Tap “Next” to move on",yrNext:"Next ›",yrNxCh:"Next: the Aces' Race ›",yrNxAs:"Next: your daily records ›",yrNxJ:"Next: multiplayer ›",yrNxM:"Next: your summary ›",
+ yrNo:"You haven't played in {n} yet.",
+ yrChT:"🏆 Weekly championship",yrChTit:"{n} titles",yrChTit1:"1 title",yrChTitS:"as weekly champion, out of {n} championship(s)",yrChBest:"best ranking · championship no. {n}",
+ yrChC:"🏆 Champion",yrChF:"🥈 Finalist",yrChP:"⚔️ Final",yrChPu:"until {n}",yrChPos:"{n} · {m} pts",
+ yrChYK:"{n} DAILY GAMES CHAMPION",yrChYKs:"{n} DAILY GAMES CHAMPIONS",yrChMe:"👑 It's you!",yrChSure:"Already secured: nobody can catch you, even after the last final.",
+ yrChDone:"The most weekly titles in {n}.",yrChWho:"👑 {n}",yrChWait:"Known after the last final, on {n}.",yrChPts:"{n} pts",yrChPtsL:"best total · no. {n}",
+ yrChMR:"{n} W · {m} L",yrChMRL:"champions' matches",yrChWk:"weeks played",
+ yrAsT:"🏁 The Aces' Race",yrAsTit:"{n} titles",yrAsTit1:"1 title",yrAsTitS:"out of the {n} races of {m}",yrAsBest:"best place",yrAsBestS:"out of the {n} races of {m}",yrAsCh:"👑 {n} seasons champion",
+ yrAsChO:"👑 {n} seasons champion: {m}",yrAsProv:" (provisional)",yrAsFR:"🇫🇷 French",yrAsEN:"🇬🇧 English",yrAsOf:"out of {n} season(s)",yrAsBestP:"best: {n}",yrAsNoFin:"not finished",
+ yrAsSS:"best Super Sprint",yrAsSSP:"Super Sprint to play",yrAsSSPS:"until {n}",yrAsFast:"fastest race",yrAsNone:"No race finished in {n}. Season {m} has started: your turn!",
+ yrJT:"📅 Your daily records",yrJS:"{n} rounds played · 🥇 {a} · 🥈 {b} · 🥉 {c}",yrJ1:"1st places",yrJLet:"{n} letters · {m}",yrJNo:"not played yet",
+ yrJCex:"Exact {n} time(s)",yrJCnear:"best: {n} away",yrJFast:"fastest: {n}",yrJDf:"{n} solved out of {m}",yrJRec:"record: {n} ({m})",yrJW8:"8/8 · {n} time(s)",yrJWb:"{n}/8",yrJOn:"on {n}",
+ yrMT:"👥 Multiplayer",yrMBig:"games with others",yrMWin:"{n} wins ({m})",yrMSal:"🏠 Rooms",yrMTb:"🎲 Turn-based",yrMDu:"⚔️ Duels",yrMTn:"🏆 Tournaments",yrMGp:"🏎️ Grand Prix",yrMBz:"🔔 Buzzer",
+ yrMV:"{n} · {m} win(s)",yrMTnV:"{n} · 🏆 {m}",yrMBzV:"{n} won",yrMRiv:"YOUR NO. 1 RIVAL",yrMRivS:"{n} games · {m}",yrMTbBest:"best turn-based score · against {n}",
+ yrRT:"MY {n}",yrRBye:"Thanks for playing. See you in {n}!",yrRShare:"📤 Share my review",yrRAgain:"↺ Again",yrREnd:"Finish",yrRNote:"Your review stays in Statistics › 📆 My years",
+ yrTChD:"of the daily games",yrTChS:"of the seasons",yrTCh:"Champion",yrTTit:"{n} titles",yrTTitL:"{n} championship(s) · {m} race(s)",yrTDay:"{n} days",yrTDayL:"best streak: {n} days",yrTWord:"your longest word",yrTWordI:"my longest word",
+ yrTWin:"{n} wins",yrTWinL:"in multiplayer",yrTBest:"{n} in the championship",yrTBestL:"best ranking",yrTEp:"{n} rounds",yrTEpL:"daily rounds played",
+ yrShT:"📤 Share my review",yrShS:"Here's the picture that will be sent:",yrShGo:"📤 Share the picture",yrShSave:"⬇️ Save to my phone",yrShN:"Opens your phone's share window (WhatsApp, Messenger, SMS…). The game's address isn't on the picture.",
+ yrShFoot:"🎉 My {n} on NumériMots",yrShOk:"Picture saved.",yrShErr:"Couldn't create the picture.",yrShTitle:"My {n} on NumériMots",
+ bellYr:"🎉 Your {n} review is ready!",bellYrS:"Discover your year"});
+const yrT=(k,o)=>{let v=T[L][k];if(v==null)v=T.fr[k];v=String(v==null?"":v);for(const x in o)v=v.split("{"+x+"}").join(o[x]);return v};
+const yrPc=(a,b)=>b?Math.round(100*a/b)+(L==="fr"?" %":"%"):"—";
+
+// ----- palmarès : onglet 🏁 Course des as (remplace Course, Expert et Défis) -----
+let palC="c",PALA=null;
+palTabs=(o=>function(){if(palK==="x"||palK==="f")palK="c";o.apply(this,arguments);const B=k=>document.querySelector('#palTabs [data-pal="'+k+'"]');
+ ["x","f"].forEach(k=>{const b=B(k);if(b){b.classList.add("hide");b.classList.remove("on")}});const c=B("c");if(c){c.textContent=t("palAT");c.classList.toggle("on",palK==="c")}})(palTabs);
+function palArr(rows){const m={};rows.forEach(x=>{const o=m[x.pseudo]||(m[x.pseudo]={p:x.pseudo,a:0,b:0,c:0,me:false});o[["a","b","c"][x.pos-1]]++;if(x.me)o.me=true});
+ const a=Object.values(m).sort((x,y)=>y.a-x.a||y.b-x.b||y.c-x.c||x.p.localeCompare(y.p));let pos=0;a.forEach((x,i)=>{if(!i||x.a!==a[i-1].a||x.b!==a[i-1].b||x.c!==a[i-1].c)pos=i+1;x.pos=pos});return a}
+const palNm=k=>t("palN"+k);
+function palRenderA(){const A=PALA;if(!A)return;const n=A.n,cur=cmCur(),yCur=cmLast(cur).slice(0,4),D=A.D,all0=[].concat(D.c.rows,D.x.rows,D.f.rows);let h="";
+ const B=(nm,me)=>me?"<b>"+esc(nm)+"</b>":esc(nm);
+ if(ME){const g=k=>D[k].rows.filter(x=>x.me&&x.pos===1).length;
+  h+=palMine(all0).replace(/<\/div>$/,'<div class="pchp">'+["c","x","f"].map(k=>"<span>"+(k==="f"?"🎯 ":"🏁 ")+esc(palNm(k))+" <b>"+g(k)+"</b></span>").join("")+"</div></div>")}
+ const ys=[...new Set(all0.map(x=>x.y).concat(yCur))].sort().reverse();
+ for(const y of ys){const r=all0.filter(x=>x.y===y);
+  if(y>=yCur){h+='<div class="palc"><h3>'+t("palRace",y)+"</h3>";
+   if(r.length)h+='<p class="dnote" style="margin:0 0 10px">'+t("palRaceN",y)+"</p>"+palTable(r);
+   else h+='<p class="dnote" style="margin:0 0 4px">'+t("palRace0",cur,esc(fmtDayS(cmLast(cur))))+"</p>";
+   h+="</div>"}
+  else{if(!r.length)continue;const a=palArr(r),ch=a.filter(x=>x.pos===1);
+   h+='<div class="palc pchY"><div class="pchK">'+t(ch.length>1?"palChYs":"palChY",y)+'</div><div class="pchN">👑 '+ch.map(x=>esc(x.p)).join(" & ")+'</div><div class="pchS">'+t("palChS",ch[0].a,ch[0].b)+"</div>"+palTable(r)+'<p class="dnote" style="margin:8px 0 2px">'+t("palChFin",y)+"</p></div>"}}
+ h+='<h3 class="mph">'+t("pal3T")+'</h3><p class="dnote" style="text-align:left;margin:0 0 10px">'+t("pal3S")+'</p><div class="pal3">'+["c","x","f"].map(k=>'<button class="btn'+(k===palC?" on":"")+'" data-pc="'+k+'">'+(k==="f"?"🎯 ":"🏁 ")+esc(palNm(k))+"</button>").join("")+"</div>";
+ const K=palC,P=PALV[K],rows=D[K].rows,seas=D[K].seas,nm=palNm(K);
+ if(n<P.s0())h+='<p class="dnote">'+t(P.none)+"</p>";
+ else{if(ME){const z=[0,0,0],lg={fr:0,en:0};rows.forEach(x=>{if(x.me){z[x.pos-1]++;if(x.pos===1)lg[x.lg]++}});
+   h+='<div class="palc"><h3>'+t("palMineC",esc(nm))+'</h3><p style="text-align:center">'+t("palMineL",z[0],z[1]).replace("{k}",z[2])+'</p><p style="text-align:center;color:var(--mut);font-size:14px">'+t("palLgL",lg.fr,lg.en)+"</p></div>"}
+  h+='<div class="palc"><h3>'+t("palMedT",esc(nm))+'</h3><p class="dnote" style="margin:0 0 10px">'+t("palMedN")+"</p>"+(rows.length?palTable(rows):'<p class="dnote">'+t("palMed0")+"</p>")+"</div>";
+  h+='<h3 class="mph">'+t("palHistC",esc(nm))+"</h3>";
+  for(let s=n;s>=P.s0();s--){h+='<div class="palc"><h3>'+esc(t("cmSeason",s))+' <small style="color:var(--mut)">· '+esc(fmtDayS(cmFirst(s),true)+" – "+fmtDayS(cmLast(s),true))+"</small></h3>";
+   for(const lg of["fr","en"]){const z=seas.find(q=>q.s===s&&q.lg===lg),fl=lg==="fr"?"🇫🇷 ":"🇬🇧 ";
+    h+="<p>"+fl+(z&&z.top.length?z.top.map(x=>["🥇","🥈","🥉"][x.pos-1]+" "+B(x.pseudo,x.me)).join(" · "):'<small style="color:var(--mut)">'+t("palNoOne")+"</small>")+"</p>";
+    if(P.ss&&s>=2&&z&&z.top.length&&z.top[0].pos===1){const sp=(A.sp[K]||[]).find(q=>q.season===s&&q.lang===lg);
+     if(sp)h+='<p class="pss"><small>'+(sp.found>=8?t(P.leg,B(sp.pseudo,sp.me)):t("sprPal",B(sp.pseudo,sp.me),sp.found))+"</small></p>";
+     else if(s===cur-1)h+='<p class="pss"><small>'+t("sprPal0",B(z.top[0].pseudo,z.top[0].me))+"</small></p>"}}
+   h+="</div>"}
+  h+='<p class="dnote">'+t("palS"+K)+"</p>"}
+ $("palL").innerHTML=h}
+palLoad=(o=>async function(){if(palK==="x"||palK==="f")palK="c";if(palK!=="c")return o.apply(this,arguments);const tok=++palTok,id=ME?ME.id:"";palTabs();
+ if(PALA&&PALA.id===id&&PALA.cur===cmCur()&&Date.now()-PALA.at<120000)return palRenderA();
+ $("palL").innerHTML='<p class="dnote">'+t("rkLoad")+"</p>";if(!sb){$("palL").innerHTML='<p class="dnote">'+t("palErr")+"</p>";return}
+ const n=cmCur()-1,D={},sp={c:[],x:[]};
+ try{const[a,b,c,d,e]=await Promise.all([sb.rpc("ss_list"),sb.rpc("ssx_list"),palTop("c",n),palTop("x",n),palTop("f",n)]);
+  if(a&&!a.error)sp.c=a.data||[];if(b&&!b.error)sp.x=b.data||[];D.c=c;D.x=d;D.f=e}
+ catch(e){if(tok===palTok)$("palL").innerHTML='<p class="dnote">'+t("palErr")+"</p>";return}
+ if(tok!==palTok)return;PALA={id,at:Date.now(),cur:cmCur(),n,D,sp};palRenderA()})(palLoad);
+$("palL").addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b||!PALA)return;palC=b.dataset.pc;palRenderA()});
+
+// ----- « Mon année » : années, données, écrans -----
+const YR0=2026,YRK="nmYr";
+const yrS=Y=>{let m=wkMon(Y+"-01-01");if(addDay(m,6).slice(0,4)<String(Y))m=addDay(m,7);return m};   // 1er lundi qui compte pour l'année Y
+const yrE=Y=>addDay(yrS(+Y+1),-1);                                                                   // dernier dimanche de l'année Y
+const yrOfDay=d=>addDay(wkMon(d),6).slice(0,4);                                                        // une semaine compte pour l'année de son dimanche
+const yrAvail=Y=>+yrOfDay(pToday())>+Y;
+function yrList(){const a=[];for(let y=+yrOfDay(pToday())-1;y>=YR0;y--)a.push(y);return a}
+const yrSeenK=Y=>YRK+"|"+(ME?ME.id:"")+"|"+Y;
+function yrSeen(Y){try{return!!localStorage.getItem(yrSeenK(Y))}catch(e){return true}}
+function yrMark(Y){try{localStorage.setItem(yrSeenK(Y),"1")}catch(e){}}
+const YRC={};
+const yrDate=v=>{if(v==null||v==="")return null;const d=typeof v==="number"?new Date(v):new Date(String(v));if(isNaN(d))return String(v).slice(0,10);const p=pParts(d);return p.year+"-"+p.month+"-"+p.day};
+async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=YRC[key];if(!force&&c&&Date.now()-c.at<300000)return c.d;
+ const A=yrS(Y),B=yrE(Y),today=pToday(),B2=B<today?B:today,inR=d=>!!d&&d>=A&&d<=B,tsIn=v=>{const d=yrDate(v);return d==null||inR(d)},R={Y,A,B,fin:yrAvail(Y),err:0};
+ const RPC={c:"cm_rank",x:"cmx_rank",f:"cmd_rank"},q0=p=>Promise.resolve(p).catch(()=>null);
+ // parties du jour : mes résultats + médailles
+ const pSc=q0(sb.rpc("my_scores")),pMed=Promise.all(DG.map(g=>q0(sb.rpc("daily_podiums",{p_game:g,p_from:A,p_to:B2,p_scope:"top"}))));
+ // championnat de la semaine
+ const W=[],wEnd=addDay(wkMon(today),-7);for(let w=A>WK0?A:WK0;w<=wEnd&&w<=addDay(B,-6);w=addDay(w,7))W.push(w);
+ const pWk=Promise.all(W.map(async w=>{const[d,r]=await Promise.all([q0(chmGet(w,true)),q0(sb.rpc("week_rank",{p_week:w,p_scope:"top"}))]);const L0=r&&!r.error?r.data||[]:null;return{w,d,me:L0?L0.find(x=>x.me)||null:null,ok:!!L0}}));
+ // Course des as : saisons terminées dont le dernier jour tombe dans l'année
+ const S=[];for(let s=1;s<=cmCur()-1;s++)if(cmLast(s)>=A&&cmLast(s)<=B)S.push(s);
+ const Q=[];S.forEach(s=>["c","x","f"].forEach(v=>{if(s<PALV[v].s0())return;["fr","en"].forEach(lg=>Q.push({s,v,lg}))}));
+ const pCm=Promise.all(Q.map(async q=>{const r=await q0(sb.rpc(RPC[q.v],{p_season:q.s,p_lang:q.lg,p_scope:"top"}));if(!r||r.error){q.err=1;return}const L0=r.data||[];q.top=L0.filter(x=>x.pos&&x.pos<=3).sort((a,b)=>a.pos-b.pos);q.me=L0.find(x=>x.me)||null}));
+ const pSs=Promise.all([q0(sb.rpc("ss_list")),q0(sb.rpc("ssx_list"))]);
+ const pMu=Promise.all([q0(mstLoad()),q0(tbLoad()),q0(tnLoad()),q0(plSync())]);
+ const[sc,med,wk,,ss]=await Promise.all([pSc,pMed,pWk,pCm,pSs,pMu]);
+ if(!sc||sc.error){R.err=1;return null}
+ R.sc=(sc.data||[]).map(x=>({...x,day:String(x.day).slice(0,10)})).filter(x=>DG.includes(x.game)&&inR(x.day));
+ R.med={};DG.forEach((g,i)=>{const r=med[i];R.med[g]=r&&!r.error?[1,2,3].map(p=>(r.data||[]).filter(x=>x.me&&x.pos===p).length):[0,0,0]});
+ R.wk=wk;R.cm=Q;R.ss=[];[["c",0],["x",1]].forEach(([v,i])=>{const r=ss&&ss[i];if(r&&!r.error)(r.data||[]).forEach(x=>{if(S.includes(x.season))R.ss.push({...x,v})})});R.S=S;
+ // multijoueur
+ const M=MST&&MST.id===ME.id?MST:null,live=(M&&M.rows||[]).filter(x=>tsIn(x.played_at||x.created_at||x.at)),Wn=x=>x.rank===1&&x.players>1;
+ const tb=(tbMine()||[]).filter(x=>x.status==="done"&&tsIn(x.ended_at||x.created_at)),tn=(tnMine()||[]).filter(x=>x.status==="done"&&(x.my_state==="in"||x.my_state==="left")&&tsIn(x.ended_at||x.created_at));
+ const du=plGet().filter(e=>e.g==="y"&&e.v!=null&&(e.x[0]==="i"||e.x[0]==="o")&&tsIn(e.a));
+ const sal=live.filter(x=>x.mode!=="g"),gp=live.filter(x=>x.mode==="g"),bz=live.filter(x=>x.buzz!=null),bn=bz.reduce((s,x)=>s+(x.buzz||0),0),bo=bz.reduce((s,x)=>s+(x.buzz_ok||0),0);
+ const mu={sal:[sal.length,sal.filter(Wn).length],gp:[gp.length,gp.filter(Wn).length],tb:[tb.length,tb.filter(x=>x.result==="win").length],
+  tn:[tn.length,tn.filter(x=>tnMyPl(x)===1&&x.my_state==="in").length],du:[du.length,du.filter(e=>e.v>0).length],bz:[bn,bo]};
+ mu.n=mu.sal[0]+mu.gp[0]+mu.tb[0]+mu.tn[0]+mu.du[0];mu.w=mu.sal[1]+mu.gp[1]+mu.tb[1]+mu.tn[1]+mu.du[1];
+ const rv={},add=(n,w,d,l)=>{const k=String(n).toLowerCase();const o=rv[k]||(rv[k]={n,w:0,d:0,l:0});o.w+=w;o.d+=d;o.l+=l};
+ if(M&&M.riv)M.riv.forEach(x=>add(x.pseudo,x.wins|0,x.ties|0,x.losses|0));du.forEach(e=>{const n=e.x.slice(e.x.indexOf(":")+1);if(n)add(n,e.v>0?1:0,e.v===0?1:0,e.v<0?1:0)});
+ mu.riv=Object.values(rv).map(o=>({...o,g:o.w+o.d+o.l})).filter(o=>o.g).sort((a,b)=>b.g-a.g||b.w-a.w)[0]||null;
+ const tbB=tb.slice().sort((a,b)=>(b.my_score|0)-(a.my_score|0))[0];mu.tbBest=tbB?{s:tbB.my_score|0,o:tbB.opp_name||"?"}:null;
+ R.mu=mu;R.at=Date.now();YRC[key]={at:Date.now(),d:R};return R}
+
+// calculs pour les écrans
+function yrCalc(R){const C={};
+ const days=[...new Set(R.sc.map(x=>x.day))].sort();C.days=days.length;C.first=days[0]||null;C.ser=days.length?streaks(days).best:0;C.ep=R.sc.length;
+ C.med=[0,1,2].map(i=>DG.reduce((s,g)=>s+((R.med[g]||[0,0,0])[i]|0),0));
+ // championnat
+ const W=R.wk,titles=[],fins=[],pend=[],cnt={},bump=(p,i)=>{if(p)(cnt[p]=cnt[p]||[0,0,0])[i]++};let best=null,pts=null;
+ W.forEach(o=>{const d=o.d;if(o.me&&o.me.pos&&(!best||o.me.pos<best.pos))best={pos:o.me.pos,w:o.w};if(o.me&&o.me.pts!=null&&(!pts||+o.me.pts>pts.pts))pts={pts:+o.me.pts,w:o.w};
+  if(!d||d.none||d.pending)return;
+  if(d.done&&d.p1){if(d.solo){bump(d.p1,0);if(d.me1)titles.push(o.w);return}
+   const c1=d.champ===1;bump(c1?d.p1:d.p2,0);bump(c1?d.p2:d.p1,1);if(d.p3)bump(d.p3,2);if(c1?d.me1:d.me2)titles.push(o.w);else if(d.me1||d.me2)fins.push(o.w)}
+  else if(!d.done&&!d.solo&&d.p1&&d.p2)pend.push(o)});
+ C.wk={n:W.filter(o=>o.me).length,N:W.length,titles,fins,pend,best,pts,cnt};
+ // champion de l'année : le plus de titres, puis de 2es places, puis de 3es ; « assuré » si personne ne peut plus le rattraper
+ const ord=Object.entries(cnt).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||b[1][2]-a[1][2]),P=pend.length,top=ord[0],meP=(ME&&ME.pseudo)||"";let lead=[],dec=false;
+ if(top&&top[1][0]>0){if(!P){lead=ord.filter(x=>x[1].join()===top[1].join()).map(x=>x[0]);dec=true}
+  else{const sec=ord.find(x=>x[0]!==top[0]);dec=top[1][0]>(sec?sec[1][0]:0)+P;lead=dec?[top[0]]:ord.filter(x=>x[1][0]===top[1][0]).map(x=>x[0])}}
+ C.wk.dec=dec;C.wk.lead=lead;C.wk.sure=P>0&&dec;C.wk.meCh=dec&&lead.includes(meP);
+ C.wk.lastEnd=pend.length?addDay(addDay(pend[pend.length-1].w,7),6):null;
+ // Course des as
+ const Q=R.cm.filter(q=>!q.err),fin=Q.filter(q=>q.me&&q.me.pos),T=fin.filter(q=>q.me.pos===1);
+ C.as={N:Q.length,fin:fin.length,T:T.length,best:fin.length?Math.min(...fin.map(q=>q.me.pos)):null};
+ C.as.cell=(v,lg)=>{const z=Q.filter(q=>q.v===v&&q.lg===lg);if(!z.length)return null;const f=z.filter(q=>q.me&&q.me.pos);return{n:z.length,t:f.filter(q=>q.me.pos===1).length,b:f.length?Math.min(...f.map(q=>q.me.pos)):null}};
+ const fast=fin.filter(q=>q.me.total_ms!=null).sort((a,b)=>+a.me.total_ms-+b.me.total_ms)[0];C.as.fast=fast?{ms:+fast.me.total_ms,v:fast.v,lg:fast.lg,s:fast.s}:null;
+ const mySS=R.ss.filter(x=>x.me).sort((a,b)=>(b.found|0)-(a.found|0)||b.season-a.season)[0];C.as.ss=mySS?{f:mySS.found|0,v:mySS.v,lg:mySS.lang,s:mySS.season}:null;
+ const last=cmCur()-1;C.as.ssP=T.find(q=>q.v!=="f"&&q.s===last&&!R.ss.some(x=>x.me&&x.season===q.s&&x.lang===q.lg&&x.v===q.v))||null;
+ const all=[];Q.forEach(q=>(q.top||[]).forEach(x=>all.push({pos:x.pos,pseudo:x.pseudo,me:!!x.me})));const pa=palArr(all);C.as.ch=pa.filter(x=>x.pos===1);C.as.meCh=C.as.ch.some(x=>x.me);
+ // records du jour
+ C.rec=DG.map(g=>{const a=R.sc.filter(x=>x.game===g),m=DGM[g],o={g,n:a.length,med:R.med[g]||[0,0,0]};if(!a.length)return o;const T2=x=>(x.time_cs|0)*10;
+  if(m==="l"){const b=a.filter(x=>x.result>0).sort((x,y)=>y.result-x.result||x.day.localeCompare(y.day))[0];if(b)o.l={n:b.result,w:String(b.detail||"").toUpperCase(),d:b.day}}
+  else if(m==="c"){const ex=a.filter(x=>x.result===0),ok=a.filter(x=>x.result<9999);o.c={ex:ex.length,near:ok.length?Math.min(...ok.map(x=>x.result)):null,fast:ex.length?Math.min(...ex.map(T2)):null}}
+  else if(m==="j"){const ok=a.filter(x=>x.result>0),b=ok.slice().sort((x,y)=>T2(x)-T2(y))[0];o.j={ok:ok.length,n:a.length,rec:b?{t:T2(b),ty:dyName(dyType(b.day,g))}:null}}
+  else if(m==="w"){const b=Math.max(...a.map(x=>x.result|0)),p=a.filter(x=>x.result>=8);o.w={b,p:p.length,fast:p.length?Math.min(...p.map(T2)):null,d:(a.filter(x=>(x.result|0)===b).sort((x,y)=>x.day.localeCompare(y.day))[0]||{}).day}}
+  return o});
+ const lw=C.rec.filter(r=>r.l).sort((a,b)=>b.l.n-a.l.n)[0];C.word=lw?lw.l:null;
+ C.titles=titles.length+C.as.T;return C}
+
+// ----- écrans -----
+let YR=null;   // {Y,R,C,sl:[],i,from}
+const YRX='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const yrBox=(v,l,cls)=>'<div class="yrT'+(cls?" "+cls:"")+'"><b>'+v+"</b><small>"+l+"</small></div>";
+const flg=lg=>lg==="fr"?"🇫🇷":"🇬🇧",yrCN=v=>(v==="f"?"🎯 ":"🏁 ")+palNm(v);
+function yrSlides(){const{Y,R,C}=YR,S=[],me=esc((ME&&ME.pseudo)||"");
+ // ouverture
+ S.push({nx:t("yrGo"),p:1,conf:1,h:'<div class="yrC"><div class="yrK2">'+t("yrHi",me)+'</div><div class="yrH1">'+t("yrHi2")+'</div><div class="yrY">'+Y+'</div><div class="yrH3">'+t("yrOn")+'</div>'+
+  (C.days?'<div class="yrG3">'+yrBox(C.days,t("yrDays"))+yrBox(C.ser,t("yrSer"))+yrBox(C.titles,t("yrTit"))+"</div>"+(C.first?'<p class="yrP">'+t("yrFromTo",esc(fmtDayS(C.first,true)),esc(fmtDayS(R.B<pToday()?R.B:pToday(),true)))+"<br>"+t("yrGoTxt")+"</p>":""):'<p class="yrP">'+t("yrNo",Y)+"</p>")+"</div>"});
+ // championnat
+ const K=C.wk;if(K.n){let h='<div class="yrHd"><div class="yrK2">'+t("yrChT")+"</div>";
+  if(K.titles.length)h+='<div class="yrBig">'+t(K.titles.length===1?"yrChTit1":"yrChTit",K.titles.length)+'</div><div class="yrSub">'+t("yrChTitS",K.N)+"</div>";
+  else if(K.best)h+='<div class="yrBig">'+ordN(K.best.pos)+'</div><div class="yrSub">'+t("yrChBest",wkNum(K.best.w))+"</div>";h+="</div>";
+  let ch=R.wk.filter(o=>K.titles.includes(o.w)||K.fins.includes(o.w)||K.pend.some(p=>p.w===o.w&&(p.d.me1||p.d.me2)));if(!ch.length)ch=R.wk.filter(o=>o.me&&o.me.pos).sort((a,b)=>a.me.pos-b.me.pos).slice(0,3).sort((a,b)=>a.w.localeCompare(b.w));
+  ch=ch.slice(-9);h+='<div class="yrG3 yrWk">'+ch.map(o=>{let v,s="";if(K.titles.includes(o.w))v=t("yrChC");else if(K.fins.includes(o.w))v=t("yrChF");else if(K.pend.some(p=>p.w===o.w)){v=t("yrChP");s='<small class="yrMu">'+t("yrChPu",esc(fmtDayS(addDay(addDay(o.w,7),6),true)))+"</small>"}else v=t("yrChPos",ordN(o.me.pos),o.me.pts);
+   return'<div class="yrT"><small>n°'+wkNum(o.w)+" · "+esc(fmtDayS(o.w,true))+"</small><b>"+v+"</b>"+s+"</div>"}).join("")+"</div>";
+  if(K.lead.length){const ks=K.lead.length>1&&K.dec?"yrChYKs":"yrChYK";h+='<div class="yrCard"><div class="yrKk">'+t(ks,Y)+"</div>";
+   if(K.meCh)h+='<div class="yrCN">'+t("yrChMe")+'</div><div class="yrMu">'+(K.sure?t("yrChSure"):t("yrChDone",Y))+"</div>";
+   else if(K.dec)h+='<div class="yrCN">'+t("yrChWho",K.lead.map(esc).join(" & "))+'</div><div class="yrMu">'+t("yrChDone",Y)+"</div>";
+   else h+='<div class="yrMu">'+t("yrChWait",esc(fmtDayS(K.lastEnd||R.B)))+"</div>";h+="</div>"}
+  const fr=K.titles.filter(w=>{const o=R.wk.find(z=>z.w===w);return o&&o.d&&!o.d.solo}).length;
+  h+='<div class="yrG2">'+(K.pts?yrBox(t("yrChPts",K.pts.pts),t("yrChPtsL",wkNum(K.pts.w)),"d"):"")+(fr+K.fins.length?yrBox(t("yrChMR",fr,K.fins.length),t("yrChMRL"),"d"):yrBox(K.n+" / "+K.N,t("yrChWk"),"d"))+"</div>";
+  S.push({nx:t("yrNxCh"),h})}
+ // Course des as
+ {const A=C.as;let h='<div class="yrHd"><div class="yrK2">'+t("yrAsT")+"</div>";
+  if(A.fin){if(A.T)h+='<div class="yrBig">'+t(A.T===1?"yrAsTit1":"yrAsTit",A.T)+'</div><div class="yrSub">'+t("yrAsTitS",A.N,Y)+"</div>";else h+='<div class="yrBig">'+ordN(A.best)+'</div><div class="yrSub">'+t("yrAsBest")+" · "+t("yrAsBestS",A.N,Y)+"</div>";
+   if(A.ch.length)h+='<div class="yrPill">'+(A.meCh?t("yrAsCh",Y):t("yrAsChO",Y,A.ch.map(x=>esc(x.p)).join(" & ")))+(R.fin?"":t("yrAsProv"))+"</div>";h+="</div>";
+   h+='<div class="yrTab"><span></span><b>'+t("yrAsFR")+"</b><b>"+t("yrAsEN")+"</b>";
+   for(const v of["c","x","f"]){const a=A.cell(v,"fr"),b=A.cell(v,"en");if(!a&&!b)continue;h+="<b>"+esc(yrCN(v))+"</b>"+[a,b].map(z=>!z?'<div class="yrT"><b>—</b></div>':'<div class="yrT"><b>'+(z.t?"🏆 "+z.t:z.b?ordN(z.b):"—")+"</b><small>"+(z.t?t("yrAsOf",z.n):z.b?t("yrAsOf",z.n):t("yrAsNoFin"))+"</small></div>").join("")}
+   h+="</div>";let g="";
+   if(A.ss)g+=yrBox(A.ss.f+"/8",t("yrAsSS")+"<br>"+esc(palNm(A.ss.v))+" "+flg(A.ss.lg)+" · "+esc(t("cmSeason",A.ss.s)),"d");else if(A.ssP)g+=yrBox("⚡",t("yrAsSSP")+"<br>"+t("yrAsSSPS",esc(fmtDayS(addDay(cmLast(A.ssP.s),14),true))),"d");
+   if(A.fast)g+=yrBox(fmtCM(A.fast.ms),t("yrAsFast")+"<br>"+esc(palNm(A.fast.v))+" "+flg(A.fast.lg)+" · "+esc(t("cmSeason",A.fast.s)),"d");if(g)h+='<div class="yrG2">'+g+"</div>"}
+  else h+='</div><div class="yrNote">'+t("yrAsNone",Y,cmCur())+"</div>";
+  S.push({nx:t("yrNxAs"),h})}
+ // records du jour
+ if(C.ep){let h='<div class="yrHd"><div class="yrK2" style="color:var(--tx);font-size:22px">'+t("yrJT")+'</div><div class="yrMu">'+yrT("yrJS",{n:C.ep,a:C.med[0],b:C.med[1],c:C.med[2]})+"</div></div><div class=\"yrRows\">";
+  C.rec.forEach(r=>{const g=r.g,m=DGM[g],nm=gNoEm(t("m"+m.toUpperCase()))+(DGL[g]?" "+flg(DGL[g]):"");let b,s="";
+   if(!r.n){b=t("yrJNo")}
+   else if(r.l){b=t("yrJLet",r.l.n,esc(r.l.w));s=t("yrJOn",esc(fmtDayS(r.l.d,true)))}
+   else if(r.c){b=r.c.ex?t("yrJCex",r.c.ex):r.c.near!=null?t("yrJCnear",r.c.near):"—";s=r.c.fast!=null?t("yrJFast",fmtT(r.c.fast)):""}
+   else if(r.j){b=t("yrJDf",r.j.ok,r.j.n);s=r.j.rec?t("yrJRec",fmtT(r.j.rec.t),esc(r.j.rec.ty)):""}
+   else if(r.w){b=r.w.p?t("yrJW8",r.w.p):t("yrJWb",r.w.b);s=r.w.p&&r.w.fast!=null?t("yrJFast",fmtCM(r.w.fast)):r.w.d?t("yrJOn",esc(fmtDayS(r.w.d,true))):""}
+   else b="—";
+   h+='<div class="yrR"><div><small>'+esc(nm)+"</small><b>"+b+"</b>"+(s?"<small>"+s+"</small>":"")+'</div><div class="yrRm"><b>🥇 '+(r.med[0]|0)+"</b><small>"+t("yrJ1")+"</small></div></div>"});
+  S.push({nx:t("yrNxJ"),h:h+"</div>"})}
+ // multijoueur
+ const U=R.mu;if(U&&U.n){let h='<div class="yrHd"><div class="yrK2">'+t("yrMT")+'</div><div class="yrBig">'+U.n+'</div><div class="yrSub">'+t("yrMBig")+' · <span style="color:var(--ok)">'+t("yrMWin",U.w,yrPc(U.w,U.n))+"</span></div></div>";
+  const it=[];if(U.sal[0])it.push([t("yrMSal"),t("yrMV",U.sal[0],U.sal[1])]);if(U.tb[0])it.push([t("yrMTb"),t("yrMV",U.tb[0],U.tb[1])]);if(U.du[0])it.push([t("yrMDu"),t("yrMV",U.du[0],U.du[1])]);
+  if(U.tn[0])it.push([t("yrMTn"),t("yrMTnV",U.tn[0],U.tn[1])]);if(U.gp[0])it.push([t("yrMGp"),t("yrMV",U.gp[0],U.gp[1])]);if(U.bz[0])it.push([t("yrMBz"),t("yrMBzV",yrPc(U.bz[1],U.bz[0]))]);
+  h+='<div class="yrG2">'+it.map(([a,b])=>'<div class="yrT l"><small>'+a+"</small><b>"+b+"</b></div>").join("")+"</div>";
+  if(U.riv){const r=U.riv,W2=t("wdl").split("|");h+='<div class="yrCard"><div class="yrKk">'+t("yrMRiv")+'</div><div class="yrCN">⚔️ '+esc(r.n)+'</div><div class="yrMu">'+t("yrMRivS",r.g,'<b style="color:var(--ok)">'+r.w+" "+W2[0]+"</b> · "+r.d+" "+W2[1]+' · <b style="color:var(--ko)">'+r.l+" "+W2[2]+"</b>")+"</div></div>"}
+  if(U.tbBest)h+='<div class="yrG1">'+yrBox(U.tbBest.s+" "+t("pts"),t("yrMTbBest",esc(U.tbBest.o)),"d")+"</div>";
+  S.push({nx:t("yrNxM"),h})}
+ // récapitulatif
+ S.push({end:1,h:'<div class="yrRec"><div class="yrKk">'+t("yrRT",Y)+'</div><div class="yrCN" style="font-size:28px">'+me+'</div><div class="yrG2">'+yrTiles().map(x=>'<div class="yrT"><span class="yrIc">'+x.ic+"</span><b>"+esc(x.v)+"</b><small>"+esc(x.l)+"</small></div>").join("")+'</div><p class="yrMu" style="text-align:center;margin:12px 0 0">'+t("yrRBye",Y+1)+"</p></div>"});
+ return S}
+function yrTiles(img){const{Y,R,C}=YR,a=[],K=C.wk;
+ if(K.meCh)a.push({ic:"👑",v:t("yrTCh"),l:t("yrTChD")});if(C.as.meCh&&R.fin)a.push({ic:"👑",v:t("yrTCh"),l:t("yrTChS")});
+ if(C.titles)a.push({ic:"🏆",v:yrT("yrTTit",{n:C.titles}),l:t("yrTTitL",K.titles.length,C.as.T)});else if(K.best)a.push({ic:"🏆",v:t("yrTBest",ordN(K.best.pos)),l:t("yrTBestL")});
+ if(C.days)a.push({ic:"📅",v:t("yrTDay",C.days),l:t("yrTDayL",C.ser)});
+ if(C.word)a.push({ic:"🔤",v:C.word.w,l:t(img?"yrTWordI":"yrTWord")});
+ if(R.mu&&R.mu.n)a.push({ic:"⚔️",v:t("yrTWin",R.mu.w),l:t("yrTWinL")});
+ if(a.length<6&&C.ep)a.push({ic:"🎯",v:t("yrTEp",C.ep),l:t("yrTEpL")});
+ return a.slice(0,6)}
+function yrShow(){const{sl,i}=YR,s=sl[i],n=sl.length;
+ let h='<div class="yrF"><div class="yrPg">'+sl.map((_,k)=>"<i"+(k<=i?' class="on"':"")+"></i>").join("")+'</div><div class="yrTop"><span>'+t("yrChip",YR.Y)+'</span><button class="yrX" data-yr="x" aria-label="'+t("close")+'">'+YRX+'</button></div><div class="yrB">'+s.h+"</div>";
+ if(s.end)h+='<div class="yrBt"><button class="btn p mb" data-yr="sh">'+t("yrRShare")+'</button><div class="row"><button class="btn mb" data-yr="re">'+t("yrRAgain")+'</button><button class="btn mb" data-yr="x">'+t("yrREnd")+'</button></div><p class="dnote" style="margin:4px 0 0">'+t("yrRNote")+"</p></div>";
+ else h+='<div class="yrBt"><button class="btn mb'+(s.p?" p":"")+'" data-yr="nx">'+s.nx+"</button>"+(i?"":'<p class="dnote" style="margin:4px 0 0">'+t("yrTap")+"</p>")+"</div>";
+ $("yrS").innerHTML=h+"</div>";window.scrollTo(0,0);if(s.conf)try{a3Conf()}catch(e){}}
+async function yrOpen(Y,from){if(!ME||!sb)return;YR={Y,from:from||"home"};show("yrP");$("yrS").innerHTML='<div class="yrF"><p class="dnote" style="margin-top:40vh">'+t("yrLoad")+"</p></div>";
+ const R=await yrLoad(Y);if(!YR||YR.Y!==Y)return;if(!R){$("yrS").innerHTML='<div class="yrF"><p class="dnote" style="margin-top:35vh">'+t("yrErr")+'</p><button class="btn mb" data-yr="x">'+t("back")+"</button></div>";return}
+ YR.R=R;YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=0;YR.img=null;if(R.fin)yrMark(Y);yrShow();yrBanUpd()}
+$("palP").insertAdjacentHTML("afterend",'<section id="yrP" class="pg hide"><div id="yrS"></div></section>'+
+ '<section id="yrsP" class="pg hide"><h2 data-t="yrsT"></h2><p class="dnote" data-t="yrsH"></p><div id="yrsL"></div><button class="btn mb" id="yrsBack" data-t="back" style="margin-top:12px"></button></section>'+
+ '<section id="yrShP" class="pg hide"><h2 data-t="yrShT"></h2><p class="dnote" data-t="yrShS"></p><div class="yrImW"><img id="yrImg" alt=""></div><button class="btn p mb" id="yrShGo" data-t="yrShGo"></button><button class="btn mb" id="yrShSv" data-t="yrShSave" style="margin-top:10px"></button><p class="dnote" data-t="yrShN" style="margin-top:12px"></p><button class="btn mb" id="yrShBk" data-t="back"></button></section>');
+["yrsP","yrShP"].forEach(id=>{try{HBP.add(id)}catch(e){}});
+all("#yrsP [data-t],#yrShP [data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+$("yrS").addEventListener("click",e=>{const b=e.target.closest("[data-yr]");if(!b||!YR)return;const k=b.dataset.yr;
+ if(k==="nx"){if(YR.i<YR.sl.length-1){YR.i++;yrShow()}}else if(k==="re"){YR.i=0;yrShow()}else if(k==="sh")yrShOpen("yrP");
+ else if(k==="x"){const f=YR.from;YR.i=0;f==="yrs"?openYrs():f==="stats"?show("statsP"):toHome()}});
+
+// ----- image à partager (1080 × 1350, sans l'adresse du jeu) -----
+function yrRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function yrFit(c,s,w,px,wt){const F='"Nunito Variable",Nunito,system-ui,sans-serif';let p=px;do{c.font=wt+" "+p+"px "+F;if(c.measureText(s).width<=w)break;p-=2}while(p>14);return p}
+async function yrDraw(){const{Y}=YR,cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const c=cv.getContext("2d");
+ try{await document.fonts.load('900 60px "Nunito Variable"')}catch(e){}
+ c.fillStyle="#14233f";c.fillRect(0,0,1080,1350);c.lineWidth=12;c.strokeStyle="#ffd24a";yrRR(c,24,24,1032,1302,54);c.stroke();
+ [[110,250,22,22,"#ffd24a",.4],[930,200,18,32,"#4cd68a",-.5],[880,380,24,24,"#ff8fa3",0],[150,420,16,28,"#7cc4ff",.6]].forEach(([x,y,w,h,col,a])=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;yrRR(c,-w/2,-h/2,w,h,5);c.fill();c.restore()});
+ c.textAlign="center";c.textBaseline="alphabetic";
+ c.fillStyle="#9fb3d9";yrFit(c,"NumériMots",900,44,"900");c.fillText("NumériMots",540,120);
+ c.fillStyle="#ffd24a";yrFit(c,t("yrRT",Y).replace(" "+Y,""),900,40,"900");c.fillText(t("yrRT",Y).replace(" "+Y,""),540,195);
+ yrFit(c,String(Y),900,190,"900");c.fillText(String(Y),540,370);
+ const ps=(ME&&ME.pseudo)||"";c.fillStyle="#ffffff";yrFit(c,ps,940,80,"900");c.fillText(ps,540,470);
+ const T2=yrTiles(1),cols=2,rows=Math.max(1,Math.ceil(T2.length/cols)),x0=70,y0=520,gw=940,gh=650,gap=28,tw=(gw-gap)/cols,th=Math.min(230,(gh-gap*(rows-1))/rows);
+ T2.forEach((x,i)=>{const cx=x0+(i%cols)*(tw+gap),cy=y0+Math.floor(i/cols)*(th+gap);c.fillStyle="#1e3560";yrRR(c,cx,cy,tw,th,30);c.fill();
+  const v=x.ic+" "+x.v;c.fillStyle="#ffffff";yrFit(c,v,tw-40,58,"900");c.fillText(v,cx+tw/2,cy+th/2+6);c.fillStyle="#9fb3d9";yrFit(c,x.l,tw-40,34,"800");c.fillText(x.l,cx+tw/2,cy+th/2+58)});
+ c.fillStyle="#9fb3d9";const ft=t("yrShFoot",Y);yrFit(c,ft,940,36,"800");c.fillText(ft,540,1270);
+ return new Promise(r=>cv.toBlob(b=>r(b),"image/png"))}
+let yrShFrom="yrP";
+async function yrShOpen(from){yrShFrom=from||"yrP";show("yrShP");const im=$("yrImg");im.removeAttribute("src");
+ try{if(!YR.img){const b=await yrDraw();if(!b)throw 0;YR.img={b,u:URL.createObjectURL(b)}}im.src=YR.img.u}catch(e){toast(t("yrShErr"))}}
+function yrSave(){if(!YR||!YR.img)return;const a=document.createElement("a");a.href=YR.img.u;a.download="NumeriMots-"+YR.Y+".png";document.body.appendChild(a);a.click();a.remove();toast(t("yrShOk"))}
+$("yrShGo").onclick=async()=>{if(!YR||!YR.img)return;const f=new File([YR.img.b],"NumeriMots-"+YR.Y+".png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:t("yrShTitle",YR.Y)})}catch(e){}}else yrSave()};
+$("yrShSv").onclick=yrSave;
+$("yrShBk").onclick=()=>{if(yrShFrom==="yrs")return openYrs();show("yrP")};
+
+// ----- Statistiques › 📆 Mes années -----
+$("stPal").insertAdjacentHTML("afterend",'<button class="btn p mb ic" id="stYrs"><i class="mi" style="font-size:20px">📆</i><span class="mt"><span>'+t("yrsT").replace("📆 ","")+'</span><small class="sub">'+t("yrsS")+'</small></span><i class="chv"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i></button>');
+function yrStLbl(){const b=$("stYrs");if(!b)return;const m=b.querySelector(".mt>span"),s=b.querySelector(".sub");if(m)m.textContent=t("yrsT").replace("📆 ","");if(s)s.textContent=t("yrsS")}
+function openYrs(){show("yrsP");all("#yrsP [data-t]").forEach(e=>e.textContent=t(e.dataset.t));const L0=$("yrsL");
+ if(!ME){L0.innerHTML='<p class="dnote">'+t("yrsGuest")+"</p>";return}
+ const ys=yrList(),cy=+yrOfDay(pToday()),nx=esc(fmtDayS(yrS(cy+1),true));let h="";
+ const card=(y,adm)=>'<div class="yrsC'+(adm?" adm":"")+'"><div class="yrsH"><span>'+y+"</span><small>"+(adm?t("yrsAdm"):t("yrsSince",esc(fmtDayS(yrS(y+1),true))))+'</small></div><div class="yrsN">'+t("yrChip",y)+'</div><div class="yrsSt" id="yrsSt'+y+'"></div><button class="btn p mb" data-yo="'+y+'">'+t(yrSeen(y)?"yrsRev":"yrsOpen")+'</button><button class="btn mb" data-ysh="'+y+'">'+t("yrsShare")+"</button></div>";
+ ys.forEach(y=>h+=card(y,false));
+ if(admIs()&&!ys.includes(cy))h+=card(cy,true);
+ h+='<div class="yrsF"><b>'+(ys.length||admIs()?cy:cy)+"</b><span>"+(ys.length?t("yrsCur",nx):t("yrsNone",nx))+"</span></div>";
+ L0.innerHTML=h;
+ (ys.length?ys:admIs()?[cy]:[]).forEach(async y=>{const R=await yrLoad(y);const e=$("yrsSt"+y);if(!R||!e)return;const C=yrCalc(R);
+  e.innerHTML=yrBox(C.days,t("yrsDays"))+yrBox(C.titles,t("yrsTit"))+yrBox("👑 "+((C.wk.meCh?1:0)+(C.as.meCh&&R.fin?1:0)),t("yrsCrown"))})}
+$("stYrs").onclick=openYrs;$("yrsBack").onclick=()=>show("statsP");
+$("yrsL").addEventListener("click",async e=>{const o=e.target.closest("[data-yo]"),s=e.target.closest("[data-ysh]");
+ if(o)return yrOpen(+o.dataset.yo,"yrs");
+ if(s){const y=+s.dataset.ysh;s.disabled=true;const R=await yrLoad(y);s.disabled=false;if(!R)return toast(t("yrErr"));YR={Y:y,R,from:"yrs"};YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=YR.sl.length-1;YR.img=null;yrShOpen("yrs")}});
+
+// ----- annonce : carte en haut du menu, cloche, notification (?nf=yr) -----
+$("daily").insertAdjacentHTML("afterend",'<button class="yrBan hide" id="yrBan"><span class="yrBi">🎉</span><span class="yrBt2"><b id="yrBanT"></b><small id="yrBanS"></small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>');
+const yrLast=()=>{const a=yrList();return a.length?a[0]:null};
+function yrBanUpd(){const b=$("yrBan");if(!b)return;const y=yrLast(),on=!!(ME&&y&&!yrSeen(y));b.classList.toggle("hide",!on);if(on){$("yrBanT").textContent=t("yrBanT",y);$("yrBanS").textContent=t("yrBanS")}}
+$("yrBan").onclick=()=>{const y=yrLast();if(y)yrOpen(y,"home")};
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home")yrBanUpd();if(id==="statsP")yrStLbl()}catch(e){}return r})(onShow);
+bellItems=(o=>function(){const A=o.apply(this,arguments);try{const y=yrLast();if(ME&&y&&pToday()<=addDay(yrS(y+1),13))A.push({sec:"r",k:"yr|"+y,e:"🎉",t:t("bellYr",y),s:t("bellYrS"),at:yrS(y+1)+"T07:00:00",go:()=>yrOpen(y,"home")})}catch(e){}return A})(bellItems);
+nfGo=(o=>async function(x,n){if(x&&x.k==="yr"){if(!sb||!SESS||!ME){if((n|0)<12)setTimeout(()=>nfGo(x,(n|0)+1),700);return}const y=yrLast()||(admIs()?+yrOfDay(pToday()):null);if(y)return yrOpen(y,"home");return}return o.apply(this,arguments)})(nfGo);
+yrBanUpd();
+
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ "#palTabs{grid-template-columns:repeat(3,1fr)!important}#palTabs .btn{font-size:12.5px;padding:0 2px;letter-spacing:-.2px}"+
+ ".pchp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.pchp span{background:var(--card);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;color:var(--mut)}.pchp b{color:var(--tx)}"+
+ ".pchY{background:var(--card);box-shadow:0 0 0 2px var(--ac)}.pchY .rkr{background:#0e1a30}.pchK{text-align:center;font-size:13px;font-weight:900;letter-spacing:1.4px;color:var(--ac)}.pchN{text-align:center;font-size:25px;font-weight:900;margin:4px 0 2px}.pchS{text-align:center;font-size:14px;color:var(--mut);margin-bottom:12px}"+
+ ".pal3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.pal3 .btn{height:46px;padding:0 4px;border-radius:14px;color:var(--mut);font-weight:900;font-size:15px;white-space:nowrap}.pal3 .btn.on{background:var(--ac);color:#14233f}.pss{padding-left:26px;color:var(--mut)}"+
+ "#yrP{padding:0}.yrF{min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);display:flex;flex-direction:column}"+
+ ".yrPg{display:flex;gap:5px}.yrPg i{flex:1;height:4px;border-radius:2px;background:#2b4677}.yrPg i.on{background:var(--ac)}"+
+ ".yrTop{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px}.yrTop span{font-size:14px;font-weight:900;color:var(--mut)}.yrX{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}"+
+ ".yrB{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}.yrBt{margin-top:12px;display:flex;flex-direction:column;gap:8px}.yrBt .row{display:flex;gap:8px}.yrBt .mb{margin:0}"+
+ ".yrC{text-align:center}.yrK2{font-size:19px;font-weight:900;color:var(--mut);text-align:center}.yrH1{font-size:42px;font-weight:900;line-height:1.05}.yrY{font-size:104px;font-weight:900;color:var(--ac);line-height:1;letter-spacing:-2px}.yrH3{font-size:20px;font-weight:800;margin-top:6px}"+
+ ".yrP{color:var(--mut);font-size:15px;line-height:1.45;margin:16px 6px 0}.yrHd{text-align:center}.yrBig{font-size:68px;font-weight:900;color:var(--ac);line-height:1.05}.yrSub{font-size:16px;font-weight:700}.yrMu{color:var(--mut);font-size:13.5px;font-weight:700;line-height:1.4}"+
+ ".yrG3,.yrG2,.yrG1{display:grid;gap:6px}.yrG3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}.yrG2{grid-template-columns:repeat(2,minmax(0,1fr))}.yrWk{margin-top:0}"+
+ ".yrT{background:var(--card);border-radius:14px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:0}.yrT b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}.yrG3 .yrT b{font-size:24px;color:var(--ac)}.yrWk .yrT b{font-size:15px;color:var(--tx)}.yrT small{color:var(--mut);font-weight:800;font-size:12.5px}"+
+ ".yrT.d{background:#0e1a30}.yrT.d b{color:var(--ac);font-size:21px}.yrT.l{text-align:left;padding:8px 12px}.yrIc{font-size:22px}"+
+ ".yrCard,.yrPill{background:var(--card);box-shadow:0 0 0 2px var(--ac);border-radius:16px;padding:12px 14px;text-align:center}.yrPill{display:inline-block;border-radius:999px;padding:6px 14px;margin-top:8px;font-weight:900;font-size:15px}"+
+ ".yrKk{font-size:12.5px;font-weight:900;letter-spacing:1.4px;color:var(--ac)}.yrCN{font-size:23px;font-weight:900;margin:2px 0}.yrNote{border:2px dashed #2b4677;border-radius:14px;padding:10px 12px;color:var(--mut);font-size:14px;line-height:1.4;text-align:center}"+
+ ".yrTab{background:#0e1a30;border-radius:16px;padding:10px;display:grid;grid-template-columns:92px repeat(2,minmax(0,1fr));gap:6px;align-items:center}.yrTab>b{font-size:14px;text-align:center}.yrTab>b:nth-child(3n+4){text-align:left}"+
+ ".yrRows{display:flex;flex-direction:column;gap:6px}.yrR{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 12px}.yrR>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.yrR small{color:var(--mut);font-weight:800;font-size:12.5px}.yrR b{font-size:16.5px;line-height:1.2;overflow-wrap:anywhere}"+
+ ".yrRm{background:#0e1a30;border-radius:10px;padding:4px 8px;text-align:center;display:flex;flex-direction:column}.yrRm small{font-size:11px}"+
+ ".yrRec{background:#0e1a30;border-radius:22px;padding:18px 14px;box-shadow:0 0 0 2px var(--ac);text-align:center}.yrRec .yrG2{margin-top:12px}"+
+ ".yrImW{display:flex;justify-content:center;margin:4px 0 16px}#yrImg{width:100%;max-width:340px;aspect-ratio:4/5;border-radius:18px;background:var(--card)}"+
+ ".yrsC{background:#0e1a30;border-radius:20px;padding:16px 14px;box-shadow:0 0 0 2px var(--ac);margin:12px 0}.yrsC.adm{box-shadow:0 0 0 2px #3d7bd9}.yrsC .mb{margin:8px 0 0;font-size:17px;padding:14px}.yrsH{display:flex;justify-content:space-between;align-items:baseline}.yrsH span{font-size:42px;font-weight:900;color:var(--ac);line-height:1}.yrsH small{color:var(--mut);font-weight:800;font-size:13px}"+
+ ".yrsN{font-size:17px;font-weight:900;margin:6px 0 10px}.yrsSt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.yrsSt:empty{display:none}.yrsSt .yrT b{font-size:19px}"+
+ ".yrsF{border:2px dashed #2b4677;border-radius:20px;padding:14px;text-align:center;color:var(--mut);margin-top:12px}.yrsF b{display:block;font-size:28px}.yrsF span{font-weight:700;font-size:14.5px}"+
+ ".yrBan{width:100%;border:0;border-radius:18px;background:var(--card);box-shadow:0 0 0 2px var(--ac);color:var(--tx);padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 12px;cursor:pointer;font-family:inherit}"+
+ ".yrBi{width:46px;height:46px;border-radius:14px;background:var(--ac);font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.yrBt2{flex:1;display:flex;flex-direction:column}.yrBt2 b{font-size:19px;font-weight:900}.yrBt2 small{font-size:14px;color:var(--mut);font-weight:700}.yrBan svg{color:var(--ac)}"+
+ "</style>");
 </script>
 </body></html>
