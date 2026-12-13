@@ -10823,11 +10823,14 @@ document.head.insertAdjacentHTML("beforeend","<style>textarea.fi,.nwF .fi{color:
 
 // ----- nouveautés : lecture avec délai maximal + état visible dans l'Admin (diagnostic) -----
 let NWERR=null,NWN=null,NWAT=null;
-nwLoad=function(){if(NWL)return NWL;NWL=(async()=>{try{if(!sb)throw new Error("connexion au serveur pas prête");if(!navigator.onLine)throw new Error("téléphone hors connexion");
+let NWL2=null,NWF1=false;
+nwLoad=function(){NWL=null;if(NWL2)return NWL2;NWL2=(async()=>{await null;try{for(let i=0;i<40&&!sb;i++)await new Promise(r=>setTimeout(r,500));if(!sb)throw new Error("connexion au serveur pas prête");if(!navigator.onLine)throw new Error("téléphone hors connexion");
   const r=await Promise.race([sb.from("news").select("id,day,emoji,title,body,created_at").order("day",{ascending:false}).limit(300),new Promise((_,j)=>setTimeout(()=>j(new Error("pas de réponse du serveur en 12 s")),12000))]);
-  if(r.error)throw r.error;NWS=r.data||[];NWN=NWS.length;NWERR=null;NWAT=new Date();try{localStorage.setItem("nmNwC",JSON.stringify(NWS))}catch(e){}}
+  if(r.error)throw r.error;NWS=r.data||[];NWN=NWS.length;NWERR=null;NWAT=new Date();try{localStorage.setItem("nmNwC",JSON.stringify(NWS))}catch(e){}
+  if(!NWF1){NWF1=true;setTimeout(()=>{try{if(NWG&&!$("home").classList.contains("hide")&&$("modal").classList.contains("hide")){const u=nwUnread();if(u.length){nwRead(u[0]);nwPop(u[0])}}}catch(e){}},700)}}
  catch(e){NWERR=String((e&&(e.message||e.details||e.code))||e)+(e&&e.code?" ["+e.code+"]":"")+(e&&e.hint?" · "+e.hint:"")}
- finally{NWL=null;nwBadge();if(!$("nwP").classList.contains("hide"))nwRender();nwDiag()}})();return NWL};
+ finally{NWL2=null;nwBadge();if(!$("nwP").classList.contains("hide"))nwRender();nwDiag()}})();return NWL2};
+setTimeout(()=>{try{nwLoad()}catch(e){}},1500);
 function nwDiag(){const L0=$("nwSL");if(!L0)return;let d=$("nwDg");if(!d){d=document.createElement("p");d.id="nwDg";d.className="dnote";d.style.cssText="text-align:left;word-break:break-word;margin:6px 0 10px";L0.after(d)}
  d.innerHTML=NWERR?'<b style="color:var(--ko)">⚠️ Lecture des nouveautés impossible :</b> '+esc(NWERR):NWN!=null?"✅ Serveur : "+NWN+" nouveauté(s) lue(s) à "+(NWAT?NWAT.toLocaleTimeString("fr-FR"):""):"… lecture en cours"}
 nwAdmList=(o=>function(){const r=o.apply(this,arguments);try{nwDiag()}catch(e){}return r})(nwAdmList);
