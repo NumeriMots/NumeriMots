@@ -10820,5 +10820,16 @@ function yrPop(n){clearTimeout(yrPopT);const y=yrLast();if(!y||$("home").classLi
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){clearTimeout(yrPopT);yrPopT=setTimeout(()=>yrPop(0),5000)}}catch(e){}return r})(onShow);
 try{if(!$("home").classList.contains("hide"))yrPopT=setTimeout(()=>yrPop(0),5000)}catch(e){}
 document.head.insertAdjacentHTML("beforeend","<style>textarea.fi,.nwF .fi{color:var(--tx)}textarea.fi::placeholder,.nwF .fi::placeholder{color:var(--mut)}.nwToR{color:var(--tx)}</style>");
+
+// ----- nouveautés : lecture avec délai maximal + état visible dans l'Admin (diagnostic) -----
+let NWERR=null,NWN=null,NWAT=null;
+nwLoad=function(){if(NWL)return NWL;NWL=(async()=>{try{if(!sb)throw new Error("connexion au serveur pas prête");if(!navigator.onLine)throw new Error("téléphone hors connexion");
+  const r=await Promise.race([sb.from("news").select("id,day,emoji,title,body,created_at").order("day",{ascending:false}).limit(300),new Promise((_,j)=>setTimeout(()=>j(new Error("pas de réponse du serveur en 12 s")),12000))]);
+  if(r.error)throw r.error;NWS=r.data||[];NWN=NWS.length;NWERR=null;NWAT=new Date();try{localStorage.setItem("nmNwC",JSON.stringify(NWS))}catch(e){}}
+ catch(e){NWERR=String((e&&(e.message||e.details||e.code))||e)+(e&&e.code?" ["+e.code+"]":"")+(e&&e.hint?" · "+e.hint:"")}
+ finally{NWL=null;nwBadge();if(!$("nwP").classList.contains("hide"))nwRender();nwDiag()}})();return NWL};
+function nwDiag(){const L0=$("nwSL");if(!L0)return;let d=$("nwDg");if(!d){d=document.createElement("p");d.id="nwDg";d.className="dnote";d.style.cssText="text-align:left;word-break:break-word;margin:6px 0 10px";L0.after(d)}
+ d.innerHTML=NWERR?'<b style="color:var(--ko)">⚠️ Lecture des nouveautés impossible :</b> '+esc(NWERR):NWN!=null?"✅ Serveur : "+NWN+" nouveauté(s) lue(s) à "+(NWAT?NWAT.toLocaleTimeString("fr-FR"):""):"… lecture en cours"}
+nwAdmList=(o=>function(){const r=o.apply(this,arguments);try{nwDiag()}catch(e){}return r})(nwAdmList);
 </script>
 </body></html>
