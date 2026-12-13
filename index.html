@@ -10577,7 +10577,10 @@ async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=Y
  const A=yrS(Y),B=yrE(Y),today=pToday(),B2=B<today?B:today,inR=d=>!!d&&d>=A&&d<=B,tsIn=v=>{const d=yrDate(v);return d==null||inR(d)},R={Y,A,B,fin:yrAvail(Y),err:0};
  const RPC={c:"cm_rank",x:"cmx_rank",f:"cmd_rank"},q0=p=>Promise.resolve(p).catch(()=>null);
  // parties du jour : mes résultats + médailles
- const pSc=q0(sb.rpc("my_scores")),pMed=Promise.all(DG.map(g=>q0(sb.rpc("daily_podiums",{p_game:g,p_from:A,p_to:B2,p_scope:"top"}))));
+ // toute l'année (my_scores_range / year_podiums, script lot4-bilan-annee.sql) ; à défaut, les 30 derniers jours seulement
+ const pSc=(async()=>{const r=await q0(sb.rpc("my_scores_range",{p_from:A,p_to:B}));if(r&&!r.error){R.full=1;return r}return q0(sb.rpc("my_scores"))})();
+ const pMed=(async()=>{const r=await q0(sb.rpc("year_podiums",{p_from:A,p_to:B2}));if(r&&!r.error){const d=r.data||[];return DG.map(g=>({data:d.filter(x=>x.game===g).map(x=>({day:x.day,pos:x.pos,me:true}))}))}
+  return Promise.all(DG.map(g=>q0(sb.rpc("daily_podiums",{p_game:g,p_from:A,p_to:B2,p_scope:"top"}))))})();
  // championnat de la semaine
  const W=[],wEnd=addDay(wkMon(today),-7);for(let w=A>WK0?A:WK0;w<=wEnd&&w<=addDay(B,-6);w=addDay(w,7))W.push(w);
  const pWk=Promise.all(W.map(async w=>{const[d,r]=await Promise.all([q0(chmGet(w,true)),q0(sb.rpc("week_rank",{p_week:w,p_scope:"top"}))]);const L0=r&&!r.error?r.data||[]:null;return{w,d,me:L0?L0.find(x=>x.me)||null:null,ok:!!L0}}));
@@ -10608,7 +10611,7 @@ async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=Y
 
 // calculs pour les écrans
 function yrCalc(R){const C={};
- const days=[...new Set(R.sc.map(x=>x.day))].sort();C.days=days.length;C.first=days[0]||null;C.ser=days.length?streaks(days).best:0;C.ep=R.sc.length;
+ const days=[...new Set(R.sc.map(x=>x.day))].sort();C.days=days.length;C.first=days[0]||null;C.ser=(()=>{let b=0,run=0,pv=null;for(const x of days){run=pv&&addDay(pv,1)===x?run+1:1;if(run>b)b=run;pv=x}return b})();C.ep=R.sc.length;
  C.med=[0,1,2].map(i=>DG.reduce((s,g)=>s+((R.med[g]||[0,0,0])[i]|0),0));
  // championnat
  const W=R.wk,titles=[],fins=[],pend=[],cnt={},bump=(p,i)=>{if(p)(cnt[p]=cnt[p]||[0,0,0])[i]++};let best=null,pts=null;
