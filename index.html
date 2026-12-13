@@ -10111,7 +10111,8 @@ admNw=(o=>async function(){nwTo={all:true,sel:new Set(),pl:nwTo.pl,q:""};const r
  try{const tb=$("nwFb");const box=document.createElement("div");box.id="nwToBox";box.className="nwTo";const hp=tb&&tb.nextElementSibling;(hp||tb).after(box);nwToDraw()}catch(e){}
  const pb=$("nwPbB");if(pb){const old=pb.onclick;pb.onclick=async()=>{if(nwTo.all)return old();const f=nwForm();if(!f.title||!f.body){toast(t("nwMiss"));return}if(!nwTo.sel.size){toast(t("nwToMiss"));return}
   pb.disabled=true;try{const r=await sb.rpc("news_publish",{p_day:f.day,p_emoji:f.emoji,p_title:f.title,p_body:f.body,p_to:[...nwTo.sel]});if(r.error)throw r.error;
-   const st=nwSt();st.r.push("s"+r.data);nwSv(st);await nwLoad();toast(t("nwPubOk"));admNw()}catch(e){toast(/news_publish|function|schema/i.test(String(e&&e.message))?t("nwToSql"):t("nwErr"));pb.disabled=false}}}
+   const st=nwSt();st.r.push("s"+r.data);nwSv(st);await nwLoad();toast(t("nwPubOk"));admNw()}catch(e){const m=String((e&&(e.message||e.details||e.hint||e.code))||e);pb.disabled=false;
+   modal(t("nwT"),"<p>"+(/news_publish|function|schema/i.test(m)?t("nwToSql"):t("nwErr"))+'</p><p class="dnote" style="text-align:left;word-break:break-word">'+esc(m)+(e&&e.code?" ["+esc(e.code)+"]":"")+(e&&e.details?"<br>"+esc(e.details):"")+(e&&e.hint?"<br>"+esc(e.hint):"")+"</p>",[{l:"OK",c:"p",f:closeModal}])}}}
  await r0;await nwToGet();if(!nwTo.pl)nwToLoad();else nwAdmList()})(admNw);
 nwAdmList=(o=>function(){const r=o.apply(this,arguments);try{all("#nwSL .nwS").forEach(row=>{const b=row.querySelector("[data-nwd]");if(!b)return;const ids=NWTO[b.dataset.nwd];if(!ids||!ids.length)return;
  const nm=ids.map(id=>{const p=(nwTo.pl||[]).find(z=>z.id===id);return p?p.pseudo:"?"}).join(", ");const sm=row.querySelector("small");if(sm&&!sm.querySelector(".nwTg"))sm.insertAdjacentHTML("beforeend",'<span class="nwTg">'+esc(t("nwToTag",nm))+"</span>")})}catch(e){}return r})(nwAdmList);
