@@ -11044,4 +11044,86 @@ DFZ.en.push(...[["slalom", ["It's a sport", "It's a skiing race", "You zigzag be
 Object.assign(DFALT.z.en,{"antipodes": ["antipode"], "borscht": ["borsch", "borshch", "bortsch"], "poppadom": ["poppadum", "papadum", "papadam"], "boudicca": ["boadicea", "boudica"], "chainmail": ["chainmaille"], "himalayas": ["himalaya"]});
 hz5Set();
 </script>
+<script>
+// ===== Garde-fou de version (14/12/2026) =====
+// Un téléphone peut garder le jeu ouvert des jours en arrière-plan, ou ouvrir la copie hors connexion si le réseau est lent :
+// il tire alors les épreuves de l'ancienne version (ex. : Calcul mental au lieu de l'Orthographe le 14/12).
+// Avant chaque épreuve qui compte (partie du jour, match des champions, Course des as, Super Sprint final), le jeu compare
+// sa version avec celle en ligne ; si elle est dépassée, il se recharge tout seul. Rien à modifier à chaque mise à jour :
+// la comparaison se fait sur le contenu des scripts (empreinte calculée automatiquement).
+// Économe en données : une simple requête HEAD (ETag) suffit tant que la version en ligne n'a pas changé.
+Object.assign(T.fr,{nmvT:"🔄 Nouvelle version",nmvB:"Une nouvelle version du jeu est en ligne. Rechargement pour que tout le monde joue la même épreuve…",
+ nmvAsk:"Une nouvelle version du jeu est en ligne. Recharge-la pour profiter des dernières nouveautés.",nmvGo:"Recharger",nmvLater:"Plus tard",
+ nmvStuck:"Le jeu n'arrive pas à charger la nouvelle version. Ferme complètement le jeu (ou l'onglet), puis rouvre-le avant de jouer cette épreuve."});
+Object.assign(T.en,{nmvT:"🔄 New version",nmvB:"A new version of the game is online. Reloading so that everyone plays the same round…",
+ nmvAsk:"A new version of the game is online. Reload it to get the latest changes.",nmvGo:"Reload",nmvLater:"Later",
+ nmvStuck:"The game can't load the new version. Close the game (or the tab) completely, then open it again before playing this round."});
+const NMV={run:null,tag:null,at:0};
+function nmvHash(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+"."+x.length}
+function nmvOf(doc){return nmvHash(Array.from(doc.querySelectorAll("script")).filter(s=>!s.hasAttribute("src")).map(s=>s.textContent).join("\u0001"))}
+try{NMV.run=nmvOf(document)}catch(e){}
+try{if(sessionStorage.getItem("nmvT")===NMV.run)sessionStorage.removeItem("nmvT")}catch(e){}
+const nmvUrl=()=>new URL("./",location.href).href+"?nmv="+Date.now();
+const nmvSig=ms=>{try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}catch(e){return undefined}};
+// {old:true,txt,net} si la version en ligne est différente de celle qui tourne ; {old:false} sinon (ou si on ne peut pas savoir)
+async function nmvCheck(){if(!NMV.run||navigator.onLine===false||!/^https?:$/.test(location.protocol))return{old:false};
+ try{if(NMV.tag){const h=await fetch(nmvUrl(),{method:"HEAD",cache:"no-store",signal:nmvSig(3000)});const e=h.ok&&h.headers.get("etag");if(e&&e===NMV.tag)return{old:false}}
+  const r=await fetch(nmvUrl(),{cache:"no-store",signal:nmvSig(6000)});if(!r.ok)return{old:false};
+  const txt=await r.text(),net=nmvOf(new DOMParser().parseFromString(txt,"text/html"));
+  if(net===NMV.run){NMV.tag=r.headers.get("etag")||null;return{old:false}}
+  return{old:true,txt,net}}catch(e){return{old:false}}}
+// rechargement : la nouvelle version est d'abord rangée dans la copie hors connexion, pour qu'elle s'ouvre même si le réseau est lent
+async function nmvReload(res){try{sessionStorage.setItem("nmvT",res.net)}catch(e){}
+ try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg&&window.caches){const c=await caches.open("dcl1|"+reg.scope);await c.put(reg.scope,new Response(res.txt,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}}catch(e){}
+ location.reload()}
+const nmvStuck=res=>{let x=null;try{x=sessionStorage.getItem("nmvT")}catch(e){}return x===res.net};
+function nmvGate(fn){return async function(){const self=this,args=arguments,res=await nmvCheck();
+ if(!res.old)return fn.apply(self,args);
+ if(nmvStuck(res))return modal(t("nmvT"),"<p>"+t("nmvStuck")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
+ modal(t("nmvT"),"<p>"+t("nmvB")+"</p>",[]);setTimeout(()=>nmvReload(res),1500)}}
+startD=nmvGate(startD);startChamp=nmvGate(startChamp);cmBegin=nmvGate(cmBegin);sprStart=nmvGate(sprStart);sprStartX=nmvGate(sprStartX);
+// au retour dans le jeu (et peu après l'ouverture) : si une nouvelle version est en ligne et qu'on est sur l'accueil, on propose de recharger
+async function nmvIdle(){const now=Date.now();if(now-NMV.at<10*60000)return;NMV.at=now;
+ const res=await nmvCheck();if(!res.old||nmvStuck(res))return;
+ const home=$("home");if(!home||home.classList.contains("hide")||!$("modal").classList.contains("hide"))return;
+ modal(t("nmvT"),"<p>"+t("nmvAsk")+"</p>",[{l:t("nmvLater"),f:closeModal},{l:t("nmvGo"),c:"p",f:()=>{modal(t("nmvT"),"<p>"+t("nmvB")+"</p>",[]);nmvReload(res)}}])}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")nmvIdle()});
+setTimeout(nmvIdle,8000);
+</script>
+<script>
+// ===== Nouveautés : fenêtre plus fiable (14/12/2026) =====
+// 1) « Nouveau » se juge sur l'heure d'envoi (created_at), plus sur la date affichée : une nouveauté datée d'un jour passé
+//    reste bien nouvelle pour tout le monde. La date choisie dans l'Admin ne sert plus qu'à l'affichage et au classement de la liste.
+// 2) La fenêtre n'a plus une seule chance à l'ouverture du jeu : elle s'affiche dès que l'accueil est libre (après la fermeture
+//    d'une autre fenêtre, au retour dans le jeu…), et les nouveautés non lues s'enchaînent (3 au maximum d'affilée).
+// Ce qui est déjà lu reste retenu par téléphone ; l'ancien état (nmNw) est repris tel quel à la première ouverture.
+const NW2K="nmNw2";let NWC=0,NWHID=0;try{NWF1=true}catch(e){}
+const nwCa=x=>{const s=x&&x.sid!=null?NWS.find(z=>z.id===x.sid):null;return s?String(s.created_at||""):""};
+nwSv=function(o){if(!o||o.tmp)return;try{localStorage.setItem(NW2K,JSON.stringify({t:o.t,r:o.r,u:o.u||[]}))}catch(e){}};
+nwSt=function(){let o=null;try{o=JSON.parse(localStorage.getItem(NW2K))}catch(e){}
+ if(o&&typeof o.t==="string"&&Array.isArray(o.r)){if(!Array.isArray(o.u))o.u=[];return o}
+ if(!NWS.length)return{t:"9999",r:[],u:[],tmp:1};// pas encore de données : rien n'est nouveau pour l'instant
+ const S=NWS.map(z=>({id:"s"+z.id,ca:String(z.created_at||"")})).sort((a,b)=>a.ca<b.ca?1:a.ca>b.ca?-1:0);
+ let old=null;try{old=JSON.parse(localStorage.getItem("nmNw"))}catch(e){}
+ if(old&&typeof old.b==="string"&&Array.isArray(old.r)){
+  const U=nwAll().filter(x=>x.sid!=null&&x.k>old.b&&!old.r.includes(x.id)).map(x=>x.id),seen=S.filter(z=>!U.includes(z.id));
+  o={t:seen.length?seen[0].ca:"",r:[],u:U}}
+ else o={t:S[1]?S[1].ca:"",r:[],u:[]};// nouveau téléphone : seule la dernière nouveauté est à découvrir
+ nwSv(o);return o};
+nwUnread=function(){const o=nwSt();return nwAll().filter(x=>x.sid!=null&&!o.r.includes(x.id)&&(nwCa(x)>o.t||o.u.includes(x.id)))};
+nwReadAll=function(){const a=NWS.map(z=>String(z.created_at||"")).sort();nwSv({t:a.length?a[a.length-1]:"",r:[],u:[]});nwBadge()};
+// la fenêtre : dès que l'accueil est affiché, sans autre fenêtre ouverte
+function nwFree(){const h=$("home");return !!h&&!h.classList.contains("hide")&&$("modal").classList.contains("hide")}
+function nwTry(){if(NWC>=3||!nwFree())return;const u=nwUnread();if(!u.length)return;NWC++;nwRead(u[0]);nwPop(u[0])}
+const nwSoon=ms=>setTimeout(()=>{try{nwTry()}catch(e){}},ms);
+nwLoad=(o=>function(){const p=o.apply(this,arguments);Promise.resolve(p).then(()=>nwSoon(700),()=>{});return p})(nwLoad);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home")nwSoon(900)}catch(e){}return r})(onShow);
+// une fenêtre se ferme (résultats de la semaine, gel de série, nouveauté précédente…) : on retente
+try{new MutationObserver(()=>{if($("modal").classList.contains("hide"))nwSoon(450)}).observe($("modal"),{attributes:true,attributeFilter:["class"]})}catch(e){}
+// retour dans le jeu après plus de 5 minutes : on relit les nouveautés
+document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="hidden"){NWHID=Date.now();return}
+ if(NWHID&&Date.now()-NWHID>5*60000){NWC=0;nwLoad()}else nwSoon(900)}catch(e){}});
+try{nwBadge();nwSoon(1500)}catch(e){}
+</script>
 </body></html>
