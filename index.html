@@ -10924,12 +10924,30 @@ DFT.en.push(...[["First names of F1's youngest world champion", "andrea kimi"], 
 //    Les listes ne changent pas : aucun tirage ne bouge. Pour ajouter une variante : réponse de la liste (sans accents) → [variantes].
 // 2) Thème : « Capitale de l'Éthiopie » s'écrit désormais ADDIS ABEBA (orthographe française). Un tirage déjà fait avec
 //    les lettres de ADDIS ABABA (duel ou match en cours) reste valable avec l'ancienne réponse.
+// ===== Lot 1 Orthographe (14/12/2026) : formes qui se prononcent pareil acceptées =====
+// Le joueur n'a que le son : pour 14 mots, une autre forme s'entend exactement pareil (AGGRAVÉ pour AGGRAVER,
+// SOLENNELLE pour SOLENNEL, ENRHUMÉE pour ENRHUMÉ, ZÉPHIR pour ZÉPHYR…). Elles sont ajoutées dans DFALT.s.fr ci-dessous.
+// La réponse affichée reste celle de la liste ; les listes et les tirages ne changent pas.
 const DFALT={
  h:{fr:{hamburger:["burger"],confettis:["confetti"],vendanges:["vendange"]},
     en:{harbour:["harbor"],theatre:["theater"],sceptre:["scepter"],omelette:["omelet"],pyjamas:["pyjama"],mittens:["mitten"],dominoes:["dominos"]}},
  z:{fr:{cuillere:["cuiller"],lasagnes:["lasagne"],baskets:["basket"]},
     en:{lasagne:["lasagna"],jeweller:["jeweler"],jasmine:["jasmin"]}},
- s:{fr:{nenuphar:["nenufar"]}}};
+ s:{fr:{nenuphar:["nenufar"],
+        acquiescer:["acquiesce", "acquiescee", "acquiesces", "acquiescees", "acquiescez", "acquiescai"],
+        accommoder:["accommode", "accommodee", "accommodes", "accommodees", "accommodez", "accommodai"],
+        aggraver:["aggrave", "aggravee", "aggraves", "aggravees", "aggravez", "aggravai"],
+        embarrasser:["embarrasse", "embarrassee", "embarrasses", "embarrassees", "embarrassez", "embarrassai"],
+        exasperer:["exaspere", "exasperee", "exasperes", "exasperees", "exasperez", "exasperai"],
+        harceler:["harcele", "harcelee", "harceles", "harcelees", "harcelez", "harcelai"],
+        apprehender:["apprehende", "apprehendee", "apprehendes", "apprehendees", "apprehendez", "apprehendai"],
+        solennel:["solennelle", "solennels", "solennelles"],
+        professionnel:["professionnelle", "professionnels", "professionnelles"],
+        occasionnel:["occasionnelle", "occasionnels", "occasionnelles"],
+        exceptionnel:["exceptionnelle", "exceptionnels", "exceptionnelles"],
+        enrhume:["enrhumee", "enrhumes", "enrhumees"],
+        abasourdi:["abasourdie", "abasourdis", "abasourdies"],
+        zephyr:["zephir"]}}};
 dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
  try{if(!d)return false;const A=dfN(a);if(!A)return false;
   if(d.g==="h"||d.g==="z"||d.g==="s"){const w=dfN((d.g==="s"?dfS(d):dfHE(d))[0]),x=((DFALT[d.g]||{})[d.lg]||{})[w];return !!x&&x.some(v=>dfN(v)===A)}
