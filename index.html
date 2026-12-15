@@ -11061,8 +11061,12 @@ Object.assign(T.en,{nmvT:"🔄 New version",nmvB:"A new version of the game is o
 const NMV={run:null,tag:null,at:0};
 function nmvHash(x){let h=2166136261;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+"."+x.length}
 function nmvOf(doc){return nmvHash(Array.from(doc.querySelectorAll("script")).filter(s=>!s.hasAttribute("src")).map(s=>s.textContent).join("\u0001"))}
-try{NMV.run=nmvOf(document)}catch(e){}
-try{if(sessionStorage.getItem("nmvT")===NMV.run)sessionStorage.removeItem("nmvT")}catch(e){}
+// Correctif du 15/12/2026 : l'empreinte se calcule une fois TOUTE la page lue (DOMContentLoaded). Avant, elle était calculée
+// pendant la lecture de ce script, sans les scripts placés après lui (ex. : Nouveautés) : elle ne correspondait jamais
+// à la version en ligne et bloquait toutes les épreuves classées (« Le jeu n'arrive pas à charger la nouvelle version »).
+function nmvInit(){try{NMV.run=nmvOf(document)}catch(e){}
+try{if(sessionStorage.getItem("nmvT")===NMV.run)sessionStorage.removeItem("nmvT")}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",nmvInit);else nmvInit();
 const nmvUrl=()=>new URL("./",location.href).href+"?nmv="+Date.now();
 const nmvSig=ms=>{try{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}catch(e){return undefined}};
 // {old:true,txt,net} si la version en ligne est différente de celle qui tourne ; {old:false} sinon (ou si on ne peut pas savoir)
