@@ -7581,7 +7581,7 @@ const NFP=[["amis","nfAmis"],["defis","nfDefis"],["tours","nfTours"],["rappels",
 let NF={uid:null,chk:false,ok:false,sub:null,pf:null,busy:false},nfSynced=null;
 var nfIn0=null;
 (()=>{try{const u=new URLSearchParams(location.search);if(!u.has("nf"))return;const k=u.get("nf")||"",m=u.get("m")||"";
- if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
+ if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr|ev)$/.test(k))nfIn0={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""};u.delete("nf");u.delete("m");const q=u.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}})();
 const nfSup=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&window.isSecureContext;
 const nfIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 // v22.1 : la clé dépend de l'adresse du jeu (même site pour NumeriMots et NumeriMots-test : ils se l'écrasaient)
@@ -7645,7 +7645,7 @@ async function nfGo(o,n){if(!o)return;if(!sb||!SESS||!ME){if((n|0)<12)setTimeout
 const nfBusyG=()=>!over||!!tbx||!!cmx||!!MP||!!daily||!!chl||$("intro")&&!$("intro").classList.contains("hide");
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};
  if(d.t==="nfin"){if(ME&&sb&&SESS){tbLoad();daLoad();refreshAcc()}const x=d.d||{};if(x.t&&!(!over||tbx||cmx||MP))toast(x.t+(x.b?" · "+x.b:""))}
- else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
+ else if(d.t==="nfopen"){let o=null;try{const u=new URL(d.u,location.href).searchParams,k=u.get("nf")||"",m=u.get("m")||"";if(/^(tb|fr|da|tn|chm|ss|dj|cm|yr|ev)$/.test(k))o={k,m:/^([0-9a-f-]{36}|\d{4}-\d{2}-\d{2}|fr|en)$/.test(m)?m:""}}catch(e){}
   if(!o)return;if(!ME||$("intro")&&!$("intro").classList.contains("hide")){nfIn0=o;return}if(nfBusyG())return toast(t("nfInGame"));closeModal();nfGo(o)}});
 
 // ===== v21.2 : copier les e-mails des joueurs (écran Admin) =====
@@ -11129,5 +11129,192 @@ try{new MutationObserver(()=>{if($("modal").classList.contains("hide"))nwSoon(45
 document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="hidden"){NWHID=Date.now();return}
  if(NWHID&&Date.now()-NWHID>5*60000){NWC=0;nwLoad()}else nwSoon(900)}catch(e){}});
 try{nwBadge();nwSoon(1500)}catch(e){}
+</script>
+<script>
+// ===== Événements spéciaux : le Sprint de Noël 2026 (16/12/2026) =====
+// • Un événement = une épreuve façon Super Sprint final Normal (un thème, 8 mots 7-8-9-10 lettres deux fois, 10 lettres tirées
+//   dont des leurres, sans Mélanger, 2 minutes, une erreur = mot suivant, on peut y revenir), une seule tentative, pour tout le monde.
+// • Le même tirage pour tous. Les mots sont rangés codés (illisibles à l'œil nu) pour que personne ne les découvre en lisant le fichier.
+// • Classement : nombre de mots trouvés, puis temps mis pour trouver le dernier mot (au centième).
+// • Où : carte en tête du menu Solo, mention sur la touche Solo, fenêtre « Cadeau de Noël » à l'ouverture (une fois par jour tant
+//   que le joueur n'a pas joué), onglet « 🎊 Événements » du Palmarès, page dans « Mes années », nouveauté dans le 📣 mégaphone.
+// • Tout apparaît seul le jour J (heure de Paris). Avant, le compte admin voit tout en aperçu, avec des mots d'essai, sans rien envoyer.
+// Pour un prochain événement : ajouter une entrée à EVS (ne pas changer les entrées passées) et l'événement dans la table ev_list.
+const EVS=[{id:"noel2026",y:"2026",a:"2026-12-25",b:"2027-01-10",lg:"fr",th:{fr:"Noël et fin d'année",en:"Christmas and New Year"},
+ w:"emh1YXZ1eixrbGpsdGl5bCxqaHlwc3N2dXosanZ1bXB6bHlwbCxxaHVjcGx5LGxheWx1dWx6LHRodWtoeXB1bCx5bHp2c2JhcHZ1",demo:"cadeaux traineau reveillon guirlandes etoiles cheminee champagne papillotes"}];
+const EVK="nmEv",EVGK="nmEvG",EVR={};let EVP=null;
+Object.assign(T.fr,{evT:"🎁 Le Sprint de Noël",evN:"Le Sprint de Noël",evNew:"🎁 NOUVEAU",evSoloL:"🎄 Le Sprint de Noël t'attend !",
+ evSub:"Un avant-goût de la récompense des champions de la Course des as",evUntil:"à jouer jusqu'au {n}",evRk:"Voir le classement · jusqu'au {n}",
+ evDone:"✅ {n} mots sur 8 en {m}",evDone0:"✅ 0 mot sur 8",evPos:"{n} sur {m}",evSent:"⚠️ Résultat pas encore envoyé : vérifie ta connexion internet.",
+ evGiftT:"🎁 Cadeau de Noël",evGift:"<div class=\"evGi\">🎄</div><p><b>Joyeux Noël !</b> Pour les fêtes, NumériMots t'offre une épreuve spéciale : <b>le Sprint de Noël</b>.</p><p>Un thème de fêtes, 8 mots à trouver en 2 minutes. Un avant-goût du Super Sprint final, la récompense des champions de la Course des as !</p><p>À jouer jusqu'au <b>{n}</b>, une seule tentative. Bonne chance !</p>",
+ evLater:"Plus tard",evPlay:"▶ Jouer",
+ evConf:"<p>Une seule tentative : un thème de fêtes, 8 mots (7, 8, 9 et 10 lettres, deux fois), 10 lettres tirées dont des leurres, pas de touche Mélanger, 2 minutes.</p><p>Une erreur te fait passer au mot suivant : tu pourras y revenir.</p><p>Classement au nombre de mots trouvés, puis au temps mis pour les trouver.</p><p><b>Prêt ?</b></p>",
+ evGo:"C'est parti !",evAcc:"Le Sprint de Noël se joue avec un compte, pour entrer au classement. Crée ton compte (c'est gratuit) ou connecte-toi, puis reviens ici !",
+ evNet:"Il faut une connexion internet pour lancer le Sprint de Noël.",evThL:"THÈME",evEnd:"Fin du Sprint de Noël",
+ evTab:"🎊 Événements",evCardT:"🎄 Le Sprint de Noël {n}",evDates:"{n} – {m}",evLive:"en cours",evOver:"terminé",evSoon:"commence le {n}",
+ evNPl:"{n} participant(s) pour l'instant",evNPlF:"{n} participant(s)",evMine:"ton résultat",evMineV:"{n} mots sur 8 en {m}",evNotYet:"Tu n'as pas encore joué : à toi !",
+ evNoPl:"Tu n'as pas joué ce Sprint.",evRkH:"Classement",evRule:"Classement au nombre de mots trouvés, puis au temps mis pour les trouver (au centième).",
+ evEmpty:"Personne n'a encore joué. Sois le premier !",evNone:"Aucun événement pour l'instant.",evErr:"Classement indisponible pour l'instant (connexion ?).",
+ evYrNx:"Suite : le Sprint de Noël ›",evYrT:"🎄 Le Sprint de Noël",evYrOf:"sur {n} participant(s)",evYrProv:"⏳ Classement provisoire · jusqu'au {n}",
+ evYrFin:"🏁 Classement final",evYrW:"mots trouvés",evYrTm:"pour trouver tes mots",evYrTodo:"Pas encore joué : il t'attend jusqu'au {n} dans le menu Solo !",
+ evAdm:"🔧 Aperçu admin",evAdmH:"Avant le {n}, seul ton compte voit le Sprint de Noël. L'aperçu se joue avec les mots d'essai (ceux de la conversation), sans rien envoyer, autant de fois que tu veux.",
+ evAdmG:"Voir la fenêtre cadeau",evAdmP:"Jouer avec les mots d'essai",evDemo:"(aperçu : mots d'essai, rien n'est envoyé)",
+ evNwT:"Le Sprint de Noël",evNwB:"Joyeux Noël ! 🎄 Pour les fêtes, une épreuve spéciale vous attend : le Sprint de Noël.\n\n• Un thème de fêtes et 8 mots à trouver en 2 minutes, comme dans le Super Sprint final, la récompense des champions de la Course des as.\n• Une seule tentative, à jouer jusqu'au dimanche 10 janvier depuis le menu Solo.\n• Le classement est dans Statistiques › Palmarès › 🎊 Événements.\n\nBonne chance et bonnes fêtes !"});
+Object.assign(T.en,{evT:"🎁 The Christmas Sprint",evN:"The Christmas Sprint",evNew:"🎁 NEW",evSoloL:"🎄 The Christmas Sprint is waiting for you!",
+ evSub:"A taste of the reward for the Aces' Race champions",evUntil:"to play until {n}",evRk:"See the ranking · until {n}",
+ evDone:"✅ {n} words out of 8 in {m}",evDone0:"✅ 0 words out of 8",evPos:"{n} of {m}",evSent:"⚠️ Result not sent yet: check your internet connection.",
+ evGiftT:"🎁 Christmas gift",evGift:"<div class=\"evGi\">🎄</div><p><b>Merry Christmas!</b> For the holidays, NumériMots offers you a special challenge: <b>the Christmas Sprint</b> (in French).</p><p>A festive theme, 8 words to find in 2 minutes. A taste of the Super Sprint final, the reward for the Aces' Race champions!</p><p>To play until <b>{n}</b>, one attempt only. Good luck!</p>",
+ evLater:"Later",evPlay:"▶ Play",
+ evConf:"<p>One attempt only: a festive theme, 8 French words (7, 8, 9 and 10 letters, twice), 10 letters drawn including decoys, no Shuffle button, 2 minutes.</p><p>A wrong guess moves you on to the next word: you can come back to it.</p><p>Ranked by words found, then by the time taken to find them.</p><p><b>Ready?</b></p>",
+ evGo:"Let's go!",evAcc:"The Christmas Sprint needs an account, to be in the ranking. Create your account (it's free) or log in, then come back here!",
+ evNet:"You need an internet connection to start the Christmas Sprint.",evThL:"THEME",evEnd:"End of the Christmas Sprint",
+ evTab:"🎊 Events",evCardT:"🎄 The Christmas Sprint {n}",evDates:"{n} – {m}",evLive:"live",evOver:"over",evSoon:"starts on {n}",
+ evNPl:"{n} player(s) so far",evNPlF:"{n} player(s)",evMine:"your result",evMineV:"{n} words out of 8 in {m}",evNotYet:"You haven't played yet: your turn!",
+ evNoPl:"You didn't play this Sprint.",evRkH:"Ranking",evRule:"Ranked by words found, then by the time taken to find them (to the hundredth).",
+ evEmpty:"Nobody has played yet. Be the first!",evNone:"No event yet.",evErr:"Ranking unavailable right now (connection?).",
+ evYrNx:"Next: the Christmas Sprint ›",evYrT:"🎄 The Christmas Sprint",evYrOf:"of {n} player(s)",evYrProv:"⏳ Provisional ranking · until {n}",
+ evYrFin:"🏁 Final ranking",evYrW:"words found",evYrTm:"to find your words",evYrTodo:"Not played yet: it's waiting for you in the Solo menu until {n}!",
+ evAdm:"🔧 Admin preview",evAdmH:"Before {n}, only your account can see the Christmas Sprint. The preview uses the test words (the ones from the conversation), sends nothing, and can be played as often as you like.",
+ evAdmG:"See the gift window",evAdmP:"Play with the test words",evDemo:"(preview: test words, nothing is sent)",
+ evNwT:"The Christmas Sprint",evNwB:"Merry Christmas! 🎄 For the holidays, a special challenge is waiting for you: the Christmas Sprint (in French).\n\n• A festive theme and 8 words to find in 2 minutes, like the Super Sprint final, the reward for the Aces' Race champions.\n• One attempt only, to play until Sunday 10 January from the Solo menu.\n• The ranking is in Statistics › Hall of fame › 🎊 Events.\n\nGood luck and happy holidays!"});
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ "#evB{background:linear-gradient(135deg,#d6353f,#a3202b);color:#fff;box-shadow:0 5px 0 #6e1219}#evB .sub{color:#ffe3a3}#evB .mi{color:#ffd24a}"+
+ ".evTg{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#d6353f;color:#fff;font-size:12px;font-weight:900;vertical-align:middle;white-space:nowrap}"+
+ ".evSl{display:block;margin-top:3px;font-size:13px;font-weight:900;color:#a3202b}"+
+ ".evGi{font-size:64px;text-align:center;margin:0 0 4px}"+
+ "#evTh{margin:14px auto 0;max-width:330px;background:linear-gradient(135deg,#d6353f,#a3202b);border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 4px 0 #6e1219}"+
+ "#evTh small{display:block;font-size:12px;font-weight:900;letter-spacing:1px;color:#ffe3a3}#evTh b{display:block;font-size:20px;font-weight:900;color:#fff;line-height:1.25}#evTh i{display:block;font-style:normal;font-size:12px;color:#ffe3a3;margin-top:2px}"+
+ "#palTabs.g4{grid-auto-flow:row!important;grid-template-columns:1fr 1fr!important}"+
+ ".evC{background:var(--card);border-radius:14px;padding:14px;margin:0 0 14px;text-align:center}.evC h3{margin:0 0 4px}.evC .m{color:var(--mut);font-size:14px;line-height:1.45;margin:0}"+
+ ".evC .big{font-size:44px;font-weight:900;color:var(--ac);line-height:1.1;margin:6px 0 0}"+
+ "</style>");
+// ----- outils -----
+const evDec=s=>{try{return atob(s).split(",").map(w=>w.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-97+19)%26+97)))}catch(e){return[]}};
+const evNow=()=>{const d=pToday();return EVS.filter(e=>d>=e.a&&d<=e.b)[0]||null};
+const evPrev=()=>{const d=pToday();return EVS.filter(e=>d<e.a).sort((p,q)=>p.a<q.a?-1:1)[0]||null};
+// événement affiché : celui en cours ; pour le compte admin, aussi le prochain (aperçu)
+function evCur(){const e=evNow();if(e)return{e,demo:false};const p=evPrev();if(p&&typeof admIs==="function"&&admIs())return{e:p,demo:true};return null}
+const evStarted=e=>pToday()>=e.a,evEnded=e=>pToday()>e.b;
+const evDay=d=>{const[y,m,x]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,x,12)).toLocaleDateString(L==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})},evDayS=d=>fmtDayS(d,true);
+const evTm=cs=>fmtCM((cs|0)*10);
+function evLoc(){try{return JSON.parse(localStorage.getItem(EVK)||"{}")}catch(e){return{}}}
+function evLocSet(k,v){const o=evLoc();o[k]=v;try{localStorage.setItem(EVK,JSON.stringify(o))}catch(e){}}
+async function evRank(id,force){const c=EVR[id];if(!force&&c&&Date.now()-c.at<120000)return c;if(!sb)return c||null;
+ try{const r=await sb.rpc("ev_rank",{p_ev:id});if(r.error)throw r.error;const o={at:Date.now(),rows:r.data||[],me:(r.data||[]).find(x=>x.me)||null,uid:ME&&ME.id};EVR[id]=o;return o}
+ catch(e){return c||null}}
+const evMeRow=id=>{const c=EVR[id];return c&&ME&&c.uid===ME.id?c.me:null};
+// a déjà joué (ou commencé) sur ce téléphone, ou résultat déjà sur le serveur
+function evPlayed(e){const l=evLoc()[e.id];return !!l||!!evMeRow(e.id)}
+// ----- envoi du résultat -----
+async function evSend(id){const e=evLoc()[id];if(!e||!e.done||e.sent||!sb||!ME)return;
+ try{const r=await sb.rpc("ev_submit",{p_ev:id,p_found:e.r|0,p_detail:String(e.x||"").slice(0,20),p_time_cs:Math.max(0,Math.min(12100,Math.round((e.t||120000)/10)))});
+  if(r.error&&!/CLOSED|BAD_EVENT/.test(r.error.message||""))throw r.error;const o=evLoc()[id];if(o){o.sent=1;evLocSet(id,o)}if(EVR[id])EVR[id].at=0}catch(x){}}
+async function evSendAll(){const o=evLoc();for(const k of Object.keys(o)){const e=o[k];if(!e.done&&!(daily&&daily.ss&&daily.ss.ev===k)){e.done=1;e.r=e.r|0;e.t=e.t||120000;evLocSet(k,e)}if(!e.sent)await evSend(k)}}
+// ----- tirage (le même pour tout le monde) -----
+function evGen(e,demo){const r=rngOf("nm-ev|"+e.id),ws=demo?e.demo.split(" "):evDec(e.w);return{th:e.th[e.lg],rounds:ws.map(w=>ssRound(w,r,e.lg))}}
+genDaily=(o=>function(day,g){if(typeof day==="string"&&day.indexOf("ev|")===0){const id=day.split("|")[1],e=EVS.find(z=>z.id===id);if(e)return evGen(e,day.split("|")[2]==="demo")}return o.apply(this,arguments)})(genDaily);
+// ----- lancement -----
+function evAsk(){const c=evCur();if(!c)return;const{e,demo}=c;
+ if(!ME||!sb)return modal(t("evT"),"<p>"+t("evAcc")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
+ if(demo)return modal(t("evAdm"),"<p>"+t("evAdmH",evDay(e.a))+"</p>",[{l:t("evAdmG"),f:()=>evGift(e,true)},{l:t("evAdmP"),c:"p",f:()=>modal(t("evT"),t("evConf")+"<p><small>"+t("evDemo")+"</small></p>",[{l:t("no"),f:closeModal},{l:t("evGo"),c:"p",f:()=>evStart(e.id,true)}])}]);
+ if(evPlayed(e))return evOpenPal();
+ if(navigator.onLine===false)return modal(t("evT"),"<p>"+t("evNet")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
+ modal(t("evT"),t("evConf"),[{l:t("no"),f:closeModal},{l:t("evGo"),c:"p",f:()=>evStart(e.id,false)}])}
+let evStart=async function(id,demo){const e=EVS.find(z=>z.id===id);if(!e){closeModal();return}
+ if(!demo){if(!evNow()||evNow().id!==id){closeModal();return evSolo()}
+  $("mb").innerHTML="<p>"+t("loading")+"</p>";$("mbtn").innerHTML="";
+  const R=await evRank(id,true);if(evLoc()[id]||(R&&R.me)){closeModal();return evSolo()}
+  evLocSet(id,{...WORST.w,done:0,sent:0})}
+ const k="ev|"+id+(demo?"|demo":"");chl=null;chNav=false;dfNav=false;party=null;trn=null;mode="w";
+ daily={g:e.lg==="fr"?"wf":"we",day:k,t0:0,lt:0,done:0,ss:{s:0,lg:e.lg,x:false,th:null,ev:id,demo:!!demo}};
+ dl=e.lg;$("mb").innerHTML="<p>"+t("loading")+"</p>";$("mbtn").innerHTML="";dict=await loadDict(dl);if(!daily||daily.day!==k)return;closeModal();startW()};
+try{evStart=nmvGate(evStart)}catch(e){}
+// fin de partie : on garde le résultat et on l'envoie (rien en aperçu)
+dFinish=(o=>function(){if(daily&&daily.ss&&daily.ss.ev){if(daily.done)return;daily.done=1;const id=daily.ss.ev,demo=daily.ss.demo;let v=dResult();
+ if(typeof v.r!=="number"||isNaN(v.r))v={...WORST.w};if(v===WORST.w||!v.r)v={r:0,x:"0/8",t:120000};
+ if(!demo){evLocSet(id,{...v,done:1,sent:0});evSend(id)}return}return o.apply(this,arguments)})(dFinish);
+// écran de jeu : titre, langue, bandeau du thème
+function evLbl(){try{if(daily&&daily.ss&&daily.ss.ev)all(".gti:not([data-t])").forEach(x=>{const v=x.textContent.trim();if(v&&(v===gNoEm(t("mW"))||v===t("mW")||v===gNoEm(t("sprT"))))x.textContent=gNoEm(t("evT"))})}catch(e){}}
+gMode=(o=>function(){const r=o.apply(this,arguments);if(daily&&daily.ss&&daily.ss.ev&&r){r.ic="evB";r.tx=gNoEm(t("evT"))}return r})(gMode);
+setStage=(o=>function(){const r=o.apply(this,arguments);try{if(daily&&daily.ss&&daily.ss.ev){const a=gNoEm(t("sprT")),b=gNoEm(t("evT"));all(".stg").forEach(x=>{if(x.textContent.indexOf(b)<0&&x.textContent.indexOf(a)>=0)x.innerHTML=x.innerHTML.split(a).join(b)});
+ evLbl()}}catch(e){}return r})(setStage);
+draw=(o=>function(){const r=o.apply(this,arguments);evLbl();try{const on=mode==="w"&&daily&&daily.ss&&daily.ss.ev,old=$("evTh");
+ if(!on){if(old)old.remove();return r}const e=EVS.find(z=>z.id===daily.ss.ev);if(!e)return r;
+ let b=old;if(!b){b=document.createElement("div");b.id="evTh";const G=$("dotsL");if(G&&G.parentNode)G.parentNode.insertBefore(b,G.nextSibling)}
+ b.innerHTML="<small>"+t("evThL")+"</small><b>🎄 "+esc(e.th[e.lg])+"</b>"+(daily.ss.demo?"<i>"+t("evDemo")+"</i>":"");}catch(x){}return r})(draw);
+// fin d'une partie avec des mots ratés : même écran de fin que le Super Sprint, avec le bon titre
+results=(o=>function(a,b){try{if(daily&&daily.ss&&daily.ss.ev&&a===t("sprEnd"))a=t("evEnd")}catch(e){}const r=o.apply(this,[a,b].concat([].slice.call(arguments,2)));evLbl();return r})(results);
+{const o=$("drk").onclick;$("drk").onclick=function(){if(daily&&daily.ss&&daily.ss.ev){const demo=daily.ss.demo;quitGame();return demo?evSolo():evOpenPal()}return o.apply(this,arguments)}}
+// ----- menu Solo : carte en tête -----
+const EVGIFT='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+const EVCHV='<i class="chv"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i>';
+{const b=document.createElement("button");b.id="evB";b.className="btn p mb ic hide";b.setAttribute("data-net","");
+ b.innerHTML='<i class="mi">'+EVGIFT+'</i><span class="mt"><span id="evBT"></span><small class="sub" id="evBS"></small></span>'+EVCHV;
+ const h=document.querySelector("#soloP h2");if(h)h.after(b);b.onclick=()=>evAsk()}
+function evSoloCard(){const b=$("evB");if(!b)return;const c=evCur();b.classList.toggle("hide",!c);if(!c)return;const{e,demo}=c;
+ $("evBT").textContent=gNoEm(t("evT"))+(demo?" · 🔧":"");let s;
+ const l=evLoc()[e.id],m=evMeRow(e.id),R=EVR[e.id];
+ if(!demo&&(l||m)){const f=m?m.found:l.r|0,tc=m?m.time_cs:Math.round((l.t||120000)/10);
+  s=(f?t("evDone",f,evTm(tc)):t("evDone0"))+(m&&R?" · "+t("evPos",ordN(m.pos),R.rows.length):"")+"<br>"+(l&&l.done&&!l.sent&&!m?t("evSent"):t("evRk",evDay(e.b)))}
+ else s=t("evSub")+"<br>"+t("evUntil",evDay(e.b));
+ $("evBS").innerHTML=s}
+function evSolo(){show("soloP")}
+// ----- touche Solo de l'accueil : mention tant que le joueur n'a pas joué -----
+function evHome(){const B=$("soloB");if(!B)return;const c=evCur(),on=!!c&&(c.demo||!evPlayed(c.e));
+ const mt=B.querySelector(".mt");if(!mt)return;let tg=$("evTg"),sl=$("evSl");
+ if(!on){if(tg)tg.remove();if(sl)sl.remove();return}
+ if(!tg){tg=document.createElement("span");tg.id="evTg";tg.className="evTg";const f=mt.querySelector("span");if(f)f.after(tg)}
+ if(!sl){sl=document.createElement("span");sl.id="evSl";sl.className="evSl";mt.appendChild(sl)}
+ tg.textContent=t("evNew");sl.textContent=t("evSoloL")}
+// ----- fenêtre « Cadeau de Noël » : à l'ouverture, une fois par jour, tant que le joueur n'a pas joué -----
+function evGift(e,prev){modal(t("evGiftT"),t("evGift",evDay(e.b)),[{l:t("evLater"),f:closeModal},{l:t("evPlay"),c:"p",f:()=>{closeModal();show("soloP");setTimeout(()=>evAsk(),350)}}])}
+function evGiftTry(){const e=evNow();if(!e||!ME||!sb||evPlayed(e))return;const h=$("home");if(!h||h.classList.contains("hide")||!$("modal").classList.contains("hide"))return;
+ const k=e.id+"|"+pToday();let s="";try{s=localStorage.getItem(EVGK)||""}catch(x){}if(s===k)return;
+ try{localStorage.setItem(EVGK,k)}catch(x){}evGift(e)}
+// ----- rafraîchissements -----
+function evRefresh(then){const c=evCur();if(!c||c.demo||!ME||!sb)return then&&then();evSendAll().then(()=>evRank(c.e.id)).then(()=>{try{then&&then()}catch(x){}},()=>{})}
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{
+ if(id==="home"){evHome();evRefresh(()=>{evHome();setTimeout(evGiftTry,1200)})}
+ if(id==="soloP"){evSoloCard();evRefresh(evSoloCard)}}catch(e){}return r})(onShow);
+try{new MutationObserver(()=>{if($("modal").classList.contains("hide"))setTimeout(()=>{try{evGiftTry()}catch(e){}},900)}).observe($("modal"),{attributes:true,attributeFilter:["class"]})}catch(e){}
+applyLang=(f=>function(){f.apply(this,arguments);try{evHome();evSoloCard();evTabs()}catch(e){}})(applyLang);
+// ----- Palmarès : onglet « 🎊 Événements » -----
+{const T0=$("palTabs");if(T0&&!T0.querySelector('[data-pal="e"]')){const b=document.createElement("button");b.className="btn hide";b.dataset.pal="e";T0.appendChild(b);b.onclick=()=>{palK="e";palLoad()}}}
+const evVis=()=>EVS.some(e=>evStarted(e))||(typeof admIs==="function"&&admIs()&&EVS.length>0);
+function evTabs(){const T0=$("palTabs"),b=T0&&T0.querySelector('[data-pal="e"]');if(!b)return;const v=evVis();b.classList.toggle("hide",!v);b.textContent=t("evTab");b.classList.toggle("on",palK==="e");
+ T0.classList.toggle("g4",v&&T0.querySelectorAll("[data-pal]:not(.hide)").length===4)}
+palTabs=(o=>function(){o.apply(this,arguments);try{evTabs()}catch(e){}})(palTabs);
+function evOpenPal(){closeModal();palK="e";show("palP");palLoad()}
+palLoad=(o=>async function(){if(palK!=="e")return o.apply(this,arguments);const tok=++palTok;palTabs();const L=$("palL");L.innerHTML='<p class="dnote">'+t("rkLoad")+"</p>";
+ const list=EVS.filter(e=>evStarted(e)||admIs()).sort((p,q)=>p.a<q.a?1:-1);if(!list.length){L.innerHTML='<p class="dnote">'+t("evNone")+"</p>";return}
+ let h="";for(const e of list){const live=evStarted(e)&&!evEnded(e),R=evStarted(e)?await evRank(e.id,true):null;if(tok!==palTok)return;
+  const st=!evStarted(e)?t("evSoon",evDay(e.a)):live?'<b style="color:var(--ok)">'+t("evLive")+"</b>":t("evOver");
+  h+='<div class="evC"><h3>'+t("evCardT",e.y)+'</h3><p class="m">'+t("evDates",evDayS(e.a),evDayS(e.b))+" · "+st+(R?"<br>"+t(live?"evNPl":"evNPlF",R.rows.length):"")+"</p>";
+  const m=R&&R.me;if(m)h+='<div class="big">'+ordN(m.pos)+'</div><p class="m">'+t("evMineV",m.found,evTm(m.time_cs))+" · "+t("evMine")+"</p>";
+  else if(evStarted(e)&&ME)h+='<p class="m" style="margin-top:8px"><b>'+t(live?"evNotYet":"evNoPl")+"</b></p>";h+="</div>";
+  if(!evStarted(e))continue;if(!R){h+='<p class="dnote">'+t("evErr")+"</p>";continue}
+  h+='<h3 class="mph">'+t("evRkH")+"</h3>";
+  if(!R.rows.length)h+='<p class="dnote">'+t("evEmpty")+"</p>";
+  else h+=R.rows.map(x=>'<div class="res'+(x.me?" me":"")+'"><span class="rn"><b>'+(x.pos<=3?["🥇","🥈","🥉"][x.pos-1]:x.pos)+"</b>"+esc(x.pseudo)+'</span><span class="rv"><b>'+x.found+"/8</b> <small>· "+evTm(x.time_cs)+"</small></span></div>").join("");
+  h+='<p class="dnote" style="margin-top:10px">'+t("evRule")+"</p>"}
+ if(tok===palTok)L.innerHTML=h})(palLoad);
+// ----- Mes années : une page par événement de l'année -----
+yrLoad=(o=>async function(Y){const R=await o.apply(this,arguments);try{if(R&&!R.ev){const ev=[];for(const e of EVS.filter(z=>z.y===String(Y)&&evStarted(z))){const x=await evRank(e.id,true);ev.push({e,R:x})}R.ev=ev}}catch(e){}return R})(yrLoad);
+yrSlides=(o=>function(){const S=o.apply(this,arguments);try{const ev=YR&&YR.R&&YR.R.ev;if(!ev||!ev.length||!Array.isArray(S))return S;
+ const add=[];for(const{e,R}of ev){const m=R&&R.me,live=!evEnded(e);let h='<div class="yrHd"><div class="yrK2">'+t("evYrT")+"</div>";
+  if(m){h+='<div class="yrBig">'+ordN(m.pos)+'</div><div class="yrSub">'+t("evYrOf",R.rows.length)+'</div><div class="yrPill" style="margin-top:10px">'+(live?t("evYrProv",evDay(e.b)):t("evYrFin"))+"</div></div>";
+   h+='<div class="yrG2">'+yrBox(m.found+"/8",t("evYrW"),"d")+yrBox(evTm(m.time_cs),t("evYrTm"),"d")+"</div>"}
+  else if(live)h+='</div><div class="yrNote">'+t("evYrTodo",evDay(e.b))+"</div>";else continue;
+  add.push({h})}
+ if(!add.length)return S;let i=S.findIndex(s=>s&&s.h&&s.h.indexOf(t("yrAsT"))>=0),as=i>=1;if(!as)i=S.findIndex(s=>s&&s.end);if(i<1)i=Math.max(1,S.length-1);
+ const nx=as?t("yrNxCh"):S[i]&&S[i].end?t("yrNxM"):S[i-1].nx;if(i-1>0)S[i-1].nx=t("evYrNx");add.forEach((s,j)=>{s.nx=j===add.length-1?nx:t("evYrNx")});S.splice(i,0,...add)}catch(e){}return S})(yrSlides);
+// ----- 📣 Nouveautés : le Sprint de Noël s'y ajoute le jour J ; une nouveauté datée d'un jour à venir reste cachée jusqu'à ce jour -----
+nwAll=(o=>function(){let a=o.apply(this,arguments);try{const d=pToday();a=a.filter(x=>!x.d||x.d<=d);
+ for(const e of EVS)if(d>=e.a&&!a.some(x=>x.id==="ev-"+e.id))a.push({id:"ev-"+e.id,k:e.a+"|1",d:e.a,e:"🎁",t:t("evNwT"),b:t("evNwB")});
+ a.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:0)}catch(e){}return a})(nwAll);
+// ----- notification « 🎁 » : ouvre le Sprint -----
+nfGo=(o=>async function(x,n){if(x&&x.k==="ev"){if(!sb||!SESS||!ME){if((n|0)<12)setTimeout(()=>nfGo(x,(n|0)+1),700);return}
+ closeModal();show("soloP");await new Promise(r=>evRefresh(r));evSoloCard();const c=evCur();if(c&&!c.demo&&!evPlayed(c.e))evAsk();return}return o.apply(this,arguments)})(nfGo);
+try{evHome();evTabs()}catch(e){}
 </script>
 </body></html>
