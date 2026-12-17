@@ -8257,9 +8257,9 @@ async function wkRank(){rkG="wk";const tok=++rkTok,L0=wkList();wkMode(true);rkDo
  if(tok!==rkTok)return;
  if(!list){$("rkL").innerHTML=head+'<p class="dnote">'+t("rkErr")+"</p>";$("wkHow").onclick=wkHowM;return}
  if(!ME)list=list.map(x=>({...x,me:false}));WKL={list,mon,cur};
- const nq=list.length>=3?await pfNq(mon):2;if(tok!==rkTok)return;let h=head+(mon>="2026-12-21"||nq===3?pfWkHead(nq):"");if(!list.length)h+='<p class="dnote">'+t("wkNone")+"</p>";
+ let nq=list.length>=3?await pfNq(mon):2;if(nq===4&&list.length<4)nq=3;if(tok!==rkTok)return;let h=head+(mon>="2026-12-21"||nq>=3?pfWkHead(nq):"");if(!list.length)h+='<p class="dnote">'+t("wkNone")+"</p>";
  list.forEach((x,i)=>{h+='<div class="rkr wkr'+(x.me?" me":"")+'" data-wi="'+i+'"><b>'+x.pos+"</b><span>"+esc(x.pseudo)+"</span>"+(rkScope==="top"?pfTag(nq,x.pos):"")+"<small><b>"+t("wkPts",x.pts)+"</b><br>🥇"+x.g1+" 🥈"+x.g2+" 🥉"+x.g3+" · "+t(wk3(mon)?"wkEp3":"wkEp",x.n)+"</small></div>";
-  if(rkScope==="top"&&list.length>nq&&x.pos<=nq&&list[i+1]&&list[i+1].pos>nq)h+='<div class="wkq">'+t(nq===3?"wkQ3":"wkQ")+"</div>"});
+  if(rkScope==="top"&&list.length>nq&&x.pos<=nq&&list[i+1]&&list[i+1].pos>nq)h+='<div class="wkq">'+t(nq>=3?"wkQ3":"wkQ")+"</div>"});
  if(rkScope==="friends"&&list.length<=1)h+='<p class="dnote" style="margin-top:10px">'+t("rkFr0")+"</p>";
  if(admIs()&&mon<WK3)h+='<button class="btn mb" data-wk3 style="margin-top:12px;font-size:15px">🛡️ '+t(wk3P?"wk3Off":"wk3On")+"</button>";
  $("rkL").innerHTML=h;$("wkHow").onclick=wkHowM}
@@ -8723,8 +8723,10 @@ async function rvWeekGet(){if(!ME||!sb||!NET)return null;const w=addDay(wkMon(pT
  let r=null;try{r=await rvTO(sb.rpc("week_rank",{p_week:w,p_scope:"top"}),4000)}catch(e){}
  if(!r||r.error||!Array.isArray(r.data))return null;const list=r.data,me=list.find(x=>x.me);if(!me){rvMark(k);return null}
  let opp=null;const top2=list.slice(0,2);
- if(list.length>1&&list.slice(0,3).indexOf(me)>=0){let d=null;if(w>=WK0)try{d=await rvTO(chmGet(w),3000)}catch(e){}
-  if(d&&d.nq===3&&d.b){if(d.me1)opp={fd:1};else if(d.b.me1||d.b.me2)opp={bar:1,n:d.b.me1?d.b.p2:d.b.p1,p:d.b.me1?3:2}}
+ if(list.length>1&&list.slice(0,4).indexOf(me)>=0){let d=null;if(w>=WK0)try{d=await rvTO(chmGet(w),3000)}catch(e){}
+  if(d&&d.nq===4&&d.b){const S=[d.b,d.b2].find(M=>M&&(M.me1||M.me2));if(S)opp={sf:1,n:S.me1?S.p2:S.p1,p:S===d.b?(S.me1?4:1):(S.me1?3:2)}}
+  else if(list.slice(0,3).indexOf(me)<0){}
+  else if(d&&d.nq===3&&d.b){if(d.me1)opp={fd:1};else if(d.b.me1||d.b.me2)opp={bar:1,n:d.b.me1?d.b.p2:d.b.p1,p:d.b.me1?3:2}}
   else if(top2.indexOf(me)<0){}
   else if(d&&d.p1&&d.p2&&!d.solo&&(d.me1||d.me2))opp={n:d.me1?d.p2:d.p1,p:d.me1?2:1};
   else{const o=top2.find(x=>x!==me);if(o)opp={n:o.pseudo,p:o.pos}}}
@@ -8754,17 +8756,18 @@ function rvRun(o){rvClr();const P=$("revP");
   rvTm.push(setTimeout(fin,250+others*130+450+1300))}}
 // --- fin de semaine ---
 function rvWeek(x,next){const{w,list,me,opp}=x,p=me.pos,n=list.length,top=list.filter(z=>z.pos<=3).slice(0,3);
- let box="";
- if(opp&&opp.fd)box='<div class="cbox gold"><span class="ci">⚔️</span><div><b>'+t("rvFdT")+"</b><p>"+t("rvFdX")+"</p></div></div>";
+ let box="";const sf=!!(opp&&opp.sf);
+ if(sf)box='<div class="cbox gold"><span class="ci">⚔️</span><div><b>'+t("rvSfT")+"</b><p>"+t("rvSfX",esc(opp.n),pfOrd(opp.p))+"</p></div></div>";
+ else if(opp&&opp.fd)box='<div class="cbox gold"><span class="ci">⚔️</span><div><b>'+t("rvFdT")+"</b><p>"+t("rvFdX")+"</p></div></div>";
  else if(opp&&opp.bar)box='<div class="cbox gold"><span class="ci">⚔️</span><div><b>'+t("rvBarT")+"</b><p>"+t("rvBarX",esc(opp.n),rvOrdT(opp.p))+"</p></div></div>";
  else if(p<=2&&opp)box='<div class="cbox gold"><span class="ci">⚔️</span><div><b>'+t("rvMT")+"</b><p>"+t("rvMx",esc(opp.n),rvOrdT(opp.p))+"</p></div></div>";
  else if(p===3){const g=list[1]?list[1].pts-me.pts:0;box='<div class="cbox"><span class="ci">🥉</span><div><b>'+t("rvBrT")+"</b><p>"+(g>0?t("rvBr",rvPts(g)):t("rvBr0"))+"</p></div></div>"}
  else if(p>3)box='<div class="cbox one"><span class="ci">💪</span><div><b>'+t("rvNew")+"</b></div></div>";
  let pod="";if(top.length)pod='<div class="pod">'+[top[1],top[0],top[2]].map((z,j)=>z?'<div class="p'+[2,1,3][j]+(z.me?" me":"")+'"><span class="pn">'+esc(z.pseudo)+'</span><div class="pb"><b>'+z.pos+"</b><small>"+rvPts(z.pts)+"</small></div></div>":"<div></div>").join("")+"</div>";
  if(top.indexOf(me)<0)pod+='<div class="rkr me"><b>'+p+"</b><span>"+esc(me.pseudo)+"</span><small><b>"+rvPts(me.pts)+"</b></small></div>";
- const fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("rvWkC")+'</span><p class="cwk">'+esc(wkRange(w))+'</p><div class="mw"><div class="med '+(p<4?"m"+p:"mn")+'"><b>'+p+"</b><sup>"+rvSuf(p)+'</sup></div></div><h2 class="ct">'+t(p<=2?"rvCong":p===3?"rvPod":"rvWell")+'</h2><p class="cpl">'+t("rvPl",rvOrdT(p))+'</p><p class="cpt">'+(n>1?t("rvOf",n,rvPts(me.pts)):t("rvOf1",rvPts(me.pts)))+"</p>"+box+pod+
+ const fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("rvWkC")+'</span><p class="cwk">'+esc(wkRange(w))+'</p><div class="mw"><div class="med '+(p<4?"m"+p:"mn")+'"><b>'+p+"</b><sup>"+rvSuf(p)+'</sup></div></div><h2 class="ct">'+t(p<=2||sf?"rvCong":p===3?"rvPod":"rvWell")+'</h2><p class="cpl">'+t("rvPl",rvOrdT(p))+'</p><p class="cpt">'+(n>1?t("rvOf",n,rvPts(me.pts)):t("rvOf1",rvPts(me.pts)))+"</p>"+box+pod+
   '<div class="rvBt"><button class="btn" id="rvRk">'+t("rvRk")+'</button><button class="btn p" id="rvGo">'+t("rvCont")+"</button></div>";
- rvRun({k:x.k,chip:t("rvWkC"),icon:"🏆",l1:t("rvWk1"),lt:t("rvWkL"),rows:rvRows(list),val:z=>rvPts(z.pts),fin,conf:p<=2,
+ rvRun({k:x.k,chip:t("rvWkC"),icon:"🏆",l1:t("rvWk1"),lt:t("rvWkL"),rows:rvRows(list),val:z=>rvPts(z.pts),fin,conf:p<=2||sf,
   rank:()=>{rkG="wk";const i=wkList().indexOf(w);wkO=i<0?0:i;wkRank()},next})}
 // --- fin de saison de la Course des as ---
 function rvCm(x){const{s,R}=x,P=R.filter(r=>r.me),wins=P.filter(r=>r.me.pos===1),win=wins.length>0;
@@ -11363,29 +11366,84 @@ Object.assign(T.en,{pfQn:"{n} qualify this week",pfFd:"Straight to final",pfBar:
 ["pfAdmTab","pfAdmT","pfAdmCur","pfAdmLock","pfAdmNext","pfAdmUntil","pfAdm4","pfAdmF2","pfAdmF3","pfAdmGuard","pfAdmSave","pfAdmOk","pfAdmKeep","pfAdmSim","pfAdmSimS","pfSimH","pfSimNote"].forEach(k=>{if(!(k in T.en))T.en[k]=T.fr[k]});
 T.fr.chmHow+="<p><b>Semaine à 3 qualifiés</b> : le 1er va directement en finale, le 2e et le 3e jouent un barrage.</p><p>• Barrage : manche 1 · {a} 🇫🇷 jusqu'au lundi 23 h 59 · manche 2 · Nombre cible jusqu'au mardi 23 h 59 · manche 3 · Défi 🇫🇷 (si 1-1) jusqu'au mercredi 23 h 59<br>• Finale : manche 1 jusqu'au jeudi 23 h 59 · manche 2 jusqu'au vendredi 23 h 59 · manche 3 (si 1-1) jusqu'au dimanche 23 h 59. Elle commence dès la fin du barrage.</p><p>Le premier à 2 manches gagne le match.</p>";
 T.en.chmHow+="<p><b>Weeks with 3 qualifiers</b>: the 1st goes straight to the final, the 2nd and 3rd play a play-off.</p><p>• Play-off: round 1 · {a} 🇫🇷 by Monday 23:59 · round 2 · Target Number by Tuesday 23:59 · round 3 · Challenge 🇫🇷 (if 1-1) by Wednesday 23:59<br>• Final: round 1 by Thursday 23:59 · round 2 by Friday 23:59 · round 3 (if 1-1) by Sunday 23:59. It starts as soon as the play-off is over.</p><p>The first to win 2 rounds wins the match.</p>";
-if(T.fr.wkHow3)T.fr.wkHow3+="<p>Selon la semaine, 2 ou 3 joueurs se qualifient pour la phase finale : c'est indiqué en haut du classement.</p>";
-if(T.en.wkHow3)T.en.wkHow3+="<p>Depending on the week, 2 or 3 players qualify for the finals: it's shown at the top of the leaderboard.</p>";
-{const s=document.createElement("style");s.textContent=".wkr{position:relative}.pftg{position:absolute;top:-9px;left:46px;font-style:normal;font-size:11px;line-height:14px;font-weight:800;padding:2px 8px;border-radius:7px;background:#3e7fe6;color:#fff;white-space:nowrap}.pftg.fd{background:var(--ac);color:#1b2440}.pfpill{display:inline-block;background:var(--ac);color:#1b2440;font-weight:800;font-size:14px;padding:6px 13px;border-radius:999px;margin:6px 0 4px}.pfseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.pfseg .btn{margin:0;font-size:22px;padding:12px 0}.pfseg .btn[disabled]{font-size:13px;opacity:.55}.pfsec{margin:20px 0 6px}.pfbig{font-size:40px!important;margin:4px 0!important}";document.head.appendChild(s)}
+// ===== Phase finale à 4 qualifiés : demi-finales (1er contre 4e, 2e contre 3e) puis finale — 17/12/2026 =====
+// Serveur (scripts phase-finale-4q-1 à 5) : nq = 4, b = demi-finale 1 (manches 10 à 12), b2 = demi-finale 2 (manches 20 à 22),
+// la finale garde les manches 0 à 2 (p1 = le finaliste le mieux classé au championnat) ; p3 / p4 une fois les deux demies terminées.
+Object.assign(T.fr,{pfSf:"Demi-finale · contre le {n}",pfSub4:"Phase finale du {n}",pfVs:" contre ",
+ pfProg4:"Demi-finales 1er contre 4e et 2e contre 3e de lundi à mercredi · finale de jeudi à dimanche (plus tôt si les deux demi-finales se terminent avant).",
+ pfSfH1:"⚔️ Demi-finale 1 · 1er contre 4e",pfSfH2:"⚔️ Demi-finale 2 · 2e contre 3e",pfFinH4:"🏆 Finale · vainqueurs des demi-finales",pfSfW:"Vainqueur demi {n}",pfSfS:"Demi-finales",pfSfS1:"Demi-finale",
+ pfOpensS:"🔒 Ouverture dès la fin des deux demi-finales, au plus tard le {n}",pfOpensS1:"🔒 Ouverture dès la fin de l'autre demi-finale, au plus tard le {n}",pfAffWait:"🎁 Découvre d'abord l'affiche de la finale, plus haut.",
+ pfOpens3:"🔒 S'ouvre dès que les deux joueurs ont joué la manche {n}, au plus tard le {m}",
+ pfSfBan:"⚔️ {n} remporte la demi-finale et va en finale",pfSfDone:"Demi-finale terminée",pfSeeA:"🎁 Découvrir l'affiche de la finale ▶",
+ pfSfC:"⚔️ Demi-finale · championnat n°{n}",pfSfEnd:"La manche {n} de la demi-finale est terminée,",
+ pfOut:"Éliminé en demi-finale. Tente de nouveau ta chance cette semaine.",pfPl:"Bien joué, {n} de la semaine !",
+ pfPlQ:"Ta place finale : 3e ou 4e",pfPlQS:"Elle sera connue à la fin de l'autre demi-finale : 3e si {n} la gagne, 4e s'il la perd.",
+ pfFinBoxW:"Finale contre le vainqueur de {n} – {m}",pfFinBoxWS:"Ouverture dès la fin de l'autre demi-finale, au plus tard le {n} ; tu recevras une notification.",
+ pfAdv:"Avantage à toi en cas d'égalité",pfAdvS:"Tu étais mieux classé que {n} au championnat ({m}).",
+ pfAffL1:"Les demi-finales sont terminées,",pfAffL2:"découvre l'affiche de la finale !",pfAffT:"L'affiche de la finale",pfAffS:"vainqueur de {n} en demi-finale ({m})",
+ pf3rd:"Tu étais mieux classé au championnat que {n}, éliminé lui aussi : tu prends la 3e place.",pf4th:"{n} a perdu sa demi-finale : il prend la 3e place, mieux classé au championnat.",
+ pfFinRk:"Classement final",pfR1:"Champion",pfR2:"Finaliste",pfR3:"Demi-finaliste",pfRS:"{n} du championnat",pfRN:"Éliminés en demi-finale : le mieux classé du championnat prend la 3e place.",
+ rvSfT:"Demi-finale",rvSfX:"Tu joueras la demi-finale contre <em>{n}</em> ({m}) : 3 manches, de lundi à mercredi. Le vainqueur va en finale.",
+ bellSf:"Demi-finale : ta manche {n} t'attend",bellSfR:"Demi-finale : résultat de la manche {n}",bellAffR:"Demi-finales terminées : découvre l'affiche de la finale",
+ pfAdmF4:"4 qualifiés : demi-finales 1er contre 4e et 2e contre 3e du lundi au mercredi, puis finale du jeudi au dimanche (au plus tôt dès la fin des deux demi-finales). Le perdant de la finale est 2e ; les deux éliminés sont 3e et 4e selon leur place au championnat.",
+ pfAdmGuard4:"Moins de 4 joueurs classés ? Le jeu passe tout seul à 3 qualifiés (barrage), puis à 2 (match des champions).",pfSim4:"🧪 Format à 4 qualifiés"});
+Object.assign(T.en,{pfSf:"Semi-final · against the {n}",pfSub4:"Finals of {n}",pfVs:" vs ",
+ pfProg4:"Semi-finals 1st vs 4th and 2nd vs 3rd Monday to Wednesday · final Thursday to Sunday (earlier if both semi-finals end sooner).",
+ pfSfH1:"⚔️ Semi-final 1 · 1st vs 4th",pfSfH2:"⚔️ Semi-final 2 · 2nd vs 3rd",pfFinH4:"🏆 Final · semi-final winners",pfSfW:"Semi {n} winner",pfSfS:"Semi-finals",pfSfS1:"Semi-final",
+ pfOpensS:"🔒 Opens as soon as both semi-finals are over, on {n} at the latest",pfOpensS1:"🔒 Opens as soon as the other semi-final is over, on {n} at the latest",pfAffWait:"🎁 First find out who made the final, above.",
+ pfOpens3:"🔒 Opens as soon as both players have played round {n}, on {m} at the latest",
+ pfSfBan:"⚔️ {n} wins the semi-final and reaches the final",pfSfDone:"Semi-final over",pfSeeA:"🎁 Find out who made the final ▶",
+ pfSfC:"⚔️ Semi-final · championship #{n}",pfSfEnd:"Round {n} of the semi-final is over,",
+ pfOut:"Out in the semi-final. Try your luck again this week.",pfPl:"Well played, {n} of the week!",
+ pfPlQ:"Your final place: 3rd or 4th",pfPlQS:"It will be known when the other semi-final ends: 3rd if {n} wins it, 4th if they lose it.",
+ pfFinBoxW:"Final against the winner of {n} – {m}",pfFinBoxWS:"Opens as soon as the other semi-final is over, on {n} at the latest; you'll get a notification.",
+ pfAdv:"You win any tie",pfAdvS:"You ranked higher than {n} in the championship ({m}).",
+ pfAffL1:"The semi-finals are over,",pfAffL2:"come and see who made the final!",pfAffT:"The final",pfAffS:"beat {n} in the semi-final ({m})",
+ pf3rd:"You ranked higher in the championship than {n}, also knocked out: you take 3rd place.",pf4th:"{n} lost their semi-final: they take 3rd place, having ranked higher in the championship.",
+ pfFinRk:"Final standings",pfR1:"Champion",pfR2:"Finalist",pfR3:"Semi-finalist",pfRS:"{n} in the championship",pfRN:"Knocked out in the semi-finals: the higher-ranked player in the championship takes 3rd place.",
+ rvSfT:"Semi-final",rvSfX:"You'll play the semi-final against <em>{n}</em> ({m}): 3 rounds, Monday to Wednesday. The winner reaches the final.",
+ bellSf:"Semi-final: your round {n} is waiting",bellSfR:"Semi-final: result of round {n}",bellAffR:"Semi-finals over: come and see who made the final",
+ pfAdmF4:"4 qualifiers: semi-finals 1st vs 4th and 2nd vs 3rd Monday to Wednesday, then the final Thursday to Sunday (as soon as both semi-finals are over). The losing finalist is 2nd; the two semi-final losers are 3rd and 4th by championship rank.",
+ pfAdmGuard4:"Fewer than 4 ranked players? The game switches to 3 qualifiers (play-off), then 2 (champions' match).",pfSim4:"🧪 4-qualifier format"});
+T.fr.chmHow+="<p><b>Semaine à 4 qualifiés</b> : demi-finales 1er contre 4e et 2e contre 3e, puis finale entre les deux vainqueurs.</p><p>• Demi-finales : manche 1 · {a} 🇫🇷 jusqu'au lundi 23 h 59 · manche 2 · Nombre cible jusqu'au mardi 23 h 59 · manche 3 · Défi 🇫🇷 (si 1-1) jusqu'au mercredi 23 h 59<br>• Finale : manche 1 jusqu'au jeudi 23 h 59 · manche 2 jusqu'au vendredi 23 h 59 · manche 3 (si 1-1) jusqu'au dimanche 23 h 59. Elle commence dès la fin des deux demi-finales.</p><p>Pas de match pour la 3e place : des deux éliminés, le mieux classé au championnat est 3e. En cas d'égalité, l'avantage va toujours au mieux classé au championnat.</p>";
+T.en.chmHow+="<p><b>Weeks with 4 qualifiers</b>: semi-finals 1st vs 4th and 2nd vs 3rd, then a final between the two winners.</p><p>• Semi-finals: round 1 · {a} 🇫🇷 by Monday 23:59 · round 2 · Target Number by Tuesday 23:59 · round 3 · Challenge 🇫🇷 (if 1-1) by Wednesday 23:59<br>• Final: round 1 by Thursday 23:59 · round 2 by Friday 23:59 · round 3 (if 1-1) by Sunday 23:59. It starts as soon as both semi-finals are over.</p><p>No third-place match: of the two semi-final losers, the higher-ranked in the championship is 3rd. In a tie, the higher-ranked player in the championship always wins.</p>";
+if(T.fr.wkHow3)T.fr.wkHow3+="<p>Selon la semaine, 2, 3 ou 4 joueurs se qualifient pour la phase finale : c'est indiqué en haut du classement.</p>";
+if(T.en.wkHow3)T.en.wkHow3+="<p>Depending on the week, 2, 3 or 4 players qualify for the finals: it's shown at the top of the leaderboard.</p>";
+{const s=document.createElement("style");s.textContent=".wkr{position:relative}.pftg{position:absolute;top:-9px;left:46px;font-style:normal;font-size:11px;line-height:14px;font-weight:800;padding:2px 8px;border-radius:7px;background:#3e7fe6;color:#fff;white-space:nowrap}.pftg.fd{background:var(--ac);color:#1b2440}.pfpill{display:inline-block;background:var(--ac);color:#1b2440;font-weight:800;font-size:14px;padding:6px 13px;border-radius:999px;margin:6px 0 4px}.pfseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.pfseg .btn{margin:0;font-size:22px;padding:12px 0}.pfseg .btn[disabled]{font-size:13px;opacity:.55}.pfsec{margin:20px 0 6px}.pfbig{font-size:40px!important;margin:4px 0!important}.chmSb.pfph span{white-space:normal;font-size:14px;line-height:1.2}";document.head.appendChild(s)}
 
 // --- heures des manches données par le serveur ---
-function pfTimes(w,d){try{const f=M=>(M&&M.m||[]).forEach(x=>{if(x.t0&&x.en)CHT[w+"|"+x.i]={t0:x.t0,en:x.en}});f(d);f(d&&d.b)}catch(e){}}
+function pfTimes(w,d){try{const f=M=>(M&&M.m||[]).forEach(x=>{if(x.t0&&x.en)CHT[w+"|"+x.i]={t0:x.t0,en:x.en}});f(d);f(d&&d.b);f(d&&d.b2)}catch(e){}}
 const pfOK=w=>"chb|"+(ME?ME.id:"")+"|"+w,PFSW="2030-01-07";let PFSIM=null;
 const pfGN=g=>gNoEm(t("m"+DGM[g].toUpperCase()))+(DGL[g]?" "+FLAG[DGL[g]]:"");
 // manche terminée que ce joueur n'a pas encore découverte
-function pfHid(w,M,z){return!!(M&&(M.me1||M.me2)&&z.st==="closed"&&!(PFSIM&&PFSIM.seen)&&!rvSeen(l3CK(w,z.i)))}
+function pfHid(w,M,z){return!!(M&&(M.me1||M.me2)&&z.st==="closed"&&!(PFSIM&&(PFSIM.seen||PFSIM.seenB))&&!rvSeen(l3CK(w,z.i)))}
 function pfScore(w,M){let a=0,b=0,h=false;(M.m||[]).forEach(z=>{if(z.st!=="closed")return;if(pfHid(w,M,z)){h=true;return}if(z.w===1)a++;else if(z.w===2)b++});return[a,b,h]}
 // le 1er n'a pas encore découvert son adversaire
 const pfOppHid=(w,d)=>!!(d&&d.nq===3&&d.b&&d.me1&&d.b.done&&!(PFSIM&&PFSIM.seen)&&!rvSeen(pfOK(w)));
+// format à 4 : les deux demi-finales (b = 1er contre 4e, b2 = 2e contre 3e)
+const pfIs4=d=>!!(d&&d.nq===4&&d.b),pfSubs=d=>d&&d.nq>=3&&d.b?[d.b,d.nq===4?d.b2:null].filter(Boolean):[];
+const pfMine4=d=>pfIs4(d)&&[d.b,d.b2].find(M=>M&&(M.me1||M.me2))||null;
+const pfOrd=n=>L==="fr"?(n===1?"1er":n+"e"):rvOrdT(n);
+function pfSeedOf(d,n){const z=[[d.b&&d.b.p1,1],[d.b&&d.b.p2,4],[d.b2&&d.b2.p1,2],[d.b2&&d.b2.p2,3]].find(q=>q[0]&&q[0]===n);return z?z[1]:0}
+// la demi-finale terminée en premier (aucune si les deux ont fini au même moment)
+function pfFirst(d){if(!pfIs4(d)||!d.b2||!d.b.done||!d.b2.done||!d.b.end||!d.b2.end)return null;const a=Date.parse(d.b.end),b=Date.parse(d.b2.end);return a<b?d.b:b<a?d.b2:null}
+// ce joueur a joué la demie terminée en premier et n'a pas encore découvert l'affiche de la finale
+const pfAffHid=(w,d)=>{const F=pfFirst(d);return!!(F&&(F.me1||F.me2)&&d.p1&&d.p2&&!(PFSIM&&PFSIM.seen)&&!rvSeen(pfOK(w)))};
+const pfAdvBox=d=>pfIs4(d)&&d.me1&&d.p2?l3Box("🛡️",t("pfAdv"),esc(t("pfAdvS",d.p2,pfOrd(pfSeedOf(d,d.p1))+t("pfVs")+pfOrd(pfSeedOf(d,d.p2))))):"";
 
 // --- classement de la semaine : nombre de qualifiés ---
 const PFNQ={};
-async function pfNq(mon){if(PFNQ[mon])return PFNQ[mon];if(!sb)return 2;try{const r=await sb.rpc("champ_cfg_get",{p_week:mon});if(r.error)throw r.error;return PFNQ[mon]=(r.data|0)===3?3:2}catch(e){return 2}}
-const pfTag=(nq,p)=>nq===3?(p===1?' <em class="pftg fd">'+t("pfFd")+"</em>":p<=3?' <em class="pftg">'+t("pfBar")+"</em>":""):"";
-function pfWkHead(nq){return'<div class="pfpill">'+t("pfQn",nq)+"</div>"+(nq===3?'<p class="dnote">'+t("pfProg")+"</p>":"")}
+async function pfNq(mon){if(PFNQ[mon])return PFNQ[mon];if(!sb)return 2;try{const r=await sb.rpc("champ_cfg_get",{p_week:mon});if(r.error)throw r.error;const n=r.data|0;return PFNQ[mon]=n===3||n===4?n:2}catch(e){return 2}}
+const pfTag=(nq,p)=>nq===3?(p===1?' <em class="pftg fd">'+t("pfFd")+"</em>":p<=3?' <em class="pftg">'+t("pfBar")+"</em>":""):nq===4&&p<=4?' <em class="pftg">'+t("pfSf",pfOrd(5-p))+"</em>":"";
+function pfWkHead(nq){return'<div class="pfpill">'+t("pfQn",nq)+"</div>"+(nq>=3?'<p class="dnote">'+t(nq===4?"pfProg4":"pfProg")+"</p>":"")}
 
 // --- carte du match (classement de la semaine) ---
 chmCard=function(w,d){let s;
  if(d.none)s=t("chmNone");else if(d.solo)s="🏆 "+t("chmSoloS",esc(d.p1));
+ else if(pfIs4(d)){const S=pfMine4(d),hid=!(d.p1&&d.p2)||S&&pfScore(w,S)[2]||pfAffHid(w,d);
+  if(!hid){const c=pfScore(w,d),sc=esc(d.p1)+" <b>"+c[0]+" – "+c[1]+"</b> "+esc(d.p2);s=d.done&&!c[2]?"🏆 "+esc(d.champ===1?d.p1:d.p2)+" · "+sc:sc+" · "+t("chmLive")}
+  else if(S){const c=pfScore(w,S),sc=esc(S.p1)+" <b>"+c[0]+" – "+c[1]+"</b> "+esc(S.p2);s=t("pfSfS1")+" · "+(S.done&&!c[2]?"🏆 "+esc(S.champ===1?S.p1:S.p2)+" · "+sc:sc+" · "+t("chmLive"))}
+  else s=t("pfSfS")+" · "+t("chmLive")}
  else{const B=d.nq===3&&d.b,useB=B&&(!d.p2||(B.me1||B.me2)&&pfScore(w,B)[2]||pfOppHid(w,d));
   if(useB&&pfOppHid(w,d))s=t("pfBarS")+" · "+t("pfBarDone");
   else{const M=useB?B:d,c=pfScore(w,M),sc=esc(M.p1)+" <b>"+c[0]+" – "+c[1]+"</b> "+esc(M.p2||"?");s=(useB?t("pfBarS")+" · ":"")+(M.done&&!c[2]?"🏆 "+esc(M.champ===1?M.p1:M.p2)+" · "+sc:sc+" · "+t("chmLive"))}}
@@ -11394,11 +11452,11 @@ chmCard=function(w,d){let s;
 // --- écran du match ---
 function pfMatchHTML(w,M,o){o=o||{};let h="";const meP=M.me1?1:M.me2?2:0,loc=chLoc(),sim=w===PFSW,c=pfScore(w,M);
  if(M.done&&!c[2]&&o.ban)h+='<div class="chmBan">'+o.ban(M)+"</div>";
- h+='<div class="chmSb"><div class="'+(M.me1?"me":"")+'"><span>'+esc(M.p1||"?")+"</span><b>"+(M.p2?c[0]:"–")+'</b></div><i>–</i><div class="'+(M.me2?"me":"")+'"><b>'+(M.p2?c[1]:"–")+"</b><span>"+esc(M.p2||o.tbd||"?")+"</span></div></div>";
+ h+='<div class="chmSb'+(o.dash?" pfph":"")+'"><div class="'+(M.me1?"me":"")+'"><span>'+esc(M.p1||"?")+"</span><b>"+(M.p2&&!o.dash?c[0]:"–")+'</b></div><i>–</i><div class="'+(M.me2?"me":"")+'"><b>'+(M.p2&&!o.dash?c[1]:"–")+"</b><span>"+esc(M.p2||o.tbd||"?")+"</span></div></div>";
  (M.m||[]).forEach(x=>{const i=x.i,li=i%10,g=x.g,nm=pfGN(g)+(DGM[g]==="j"?" · "+dyName(dyType("champ|"+w+"|"+i,g)):"");
   h+='<div class="palc chmM"><h3>'+(li+1)+". "+esc(nm)+' <small style="color:var(--mut)">· '+esc(chmWin(w,i))+"</small></h3>";
   const lk=loc[w+"|"+i],mine=meP===1?x.r1:meP===2?x.r2:null;
-  if(x.st==="future"){const a=esc(chmWin(w,i).split(" – ")[0]);h+='<p class="c">'+(o.tbd&&!li?t("pfOpensB",a):li?t("chmOpens3",li,a):t("chmOpens",a))+"</p>"}
+  if(x.st==="future"){const a=esc(chmWin(w,i).split(" – ")[0]);h+='<p class="c">'+(o.opens&&!li?o.opens(a):o.tbd&&!li?t("pfOpensB",a):li?t(o.sub?"pfOpens3":"chmOpens3",li,a):t("chmOpens",a))+"</p>"}
   else if(x.st==="skip")h+='<p class="c">'+t("chmSkip")+"</p>";
   else if(x.st==="open"){h+='<p class="c">'+t("chmLeft",chmLeftTo(chmEnd(w,i)))+"</p>";
    const pl=(n,f)=>"<p><span>"+esc(n||"?")+"</span><small>"+(f?"✓ "+t("chmHas"):t("chmNot"))+"</small></p>";
@@ -11414,15 +11472,31 @@ chmRender=function(w,d){
  if(d.none){$("chmL").innerHTML='<p class="dnote">'+t("chmNone")+"</p>";return}
  if(d.solo){$("chmL").innerHTML='<div class="chmBan">🏆 '+t("chmSoloS",esc(d.p1))+"</div>";return}
  const ban=M=>t("chmBan",esc(M.champ===1?M.p1:M.p2),esc(wkLbl(w)));
+ if(pfIs4(d)){$("chmSub").textContent=t("pfSub4",wkLbl(w))+" · "+wkRange(w);$("chmL").innerHTML=pfRender4(w,d,ban);return}
  if(!(d.nq===3&&d.b)){$("chmL").innerHTML=pfMatchHTML(w,d,{ban});return}
  const B=d.b,oh=pfOppHid(w,d);let h='<h3 class="mph pfsec">'+t("pfBarH")+"</h3>";
  if(oh)h+='<div class="palc chmM"><h3>'+t("pfBarDone")+'</h3><button class="btn p mb" data-pfrv="'+w+'">'+t("pfSeeO")+"</button></div>";
- else h+=pfMatchHTML(w,B,{ban:M=>t("pfBarBan",esc(M.champ===1?M.p1:M.p2))});
+ else h+=pfMatchHTML(w,B,{ban:M=>t("pfBarBan",esc(M.champ===1?M.p1:M.p2)),sub:1});
  h+='<h3 class="mph pfsec">'+t("pfFinH")+"</h3>";
  // tant qu'un joueur du barrage (ou le 1er) n'a pas découvert l'issue du barrage, la finale ne la dévoile pas
  const hideF=oh||(B.me1||B.me2)&&pfScore(w,B)[2];
  h+=pfMatchHTML(w,hideF?{...d,p2:null,me2:false,m:(d.m||[]).map(x=>({...x,st:x.st==="skip"?"skip":"future",f1:false,f2:false,r1:null,r2:null}))}:d,{ban,tbd:t("pfFinTbd")});
  $("chmL").innerHTML=h};
+// format à 4 : les deux demi-finales, puis la finale (cachée tant que le joueur n'a pas découvert le résultat de sa demie ou l'affiche)
+function pfRank4(d){const c1=d.champ===1,R=[[c1?d.p1:d.p2,c1?d.me1:d.me2,"pfR1"],[c1?d.p2:d.p1,c1?d.me2:d.me1,"pfR2"],[d.p3,d.me3,"pfR3"],[d.p4,d.me4,"pfR3"]];
+ return'<div class="palc"><h3>'+t("pfFinRk")+"</h3>"+R.map((r,i)=>'<div class="rkr'+(r[1]?" me":"")+'" style="margin:0 0 6px"><b>'+(i+1)+"</b><span>"+(i?"":"👑 ")+esc(r[0]||"?")+"</span><small><b>"+t(r[2])+"</b><br>"+esc(t("pfRS",pfOrd(pfSeedOf(d,r[0]))))+"</small></div>").join("")+
+  '<p class="dnote" style="margin:8px 0 0">'+t("pfRN")+"</p></div>"}
+function pfRender4(w,d,ban){const S=pfMine4(d),ah=pfAffHid(w,d),F=pfFirst(d),sh=S&&pfScore(w,S)[2],hideF=!(d.p1&&d.p2)||sh||ah;let h="";
+ if(!hideF&&d.done&&!pfScore(w,d)[2])h+=pfRank4(d);
+ [[d.b,"pfSfH1"],[d.b2,"pfSfH2"]].forEach(([M,hk])=>{if(!M)return;h+='<h3 class="mph pfsec">'+t(hk)+"</h3>";
+  if(ah&&M!==F)h+='<div class="palc chmM"><h3>'+t("pfSfDone")+'</h3><button class="btn p mb" data-pfrv="'+w+'">'+t("pfSeeA")+"</button></div>";
+  else h+=pfMatchHTML(w,M,{ban:X=>t("pfSfBan",esc(X.champ===1?X.p1:X.p2)),sub:1})});
+ h+='<h3 class="mph pfsec">'+t("pfFinH4")+"</h3>";
+ if(!hideF)return h+pfMatchHTML(w,d,{ban});
+ // finale pas encore connue (ou pas encore découverte) : « vainqueur demi 1 contre vainqueur demi 2 », avec le nom des vainqueurs déjà découverts
+ const vis=M=>!!(M&&M.done&&!(M===S&&sh)&&!(ah&&M!==F)),wn=(M,k)=>vis(M)?(M.champ===1?M.p1:M.p2):t("pfSfW",k),wm=M=>vis(M)&&(M.champ===1?M.me1:M.me2),one=[d.b,d.b2].filter(vis).length===1;
+ return h+pfMatchHTML(w,{...d,p1:wn(d.b,1),p2:wn(d.b2,2),me1:wm(d.b),me2:wm(d.b2),done:false,m:(d.m||[]).map(x=>({...x,st:x.st==="skip"?"skip":"future",f1:false,f2:false,r1:null,r2:null}))},
+  {dash:1,opens:a=>ah?t("pfAffWait"):t(one?"pfOpensS1":"pfOpensS",a)})}
 $("chmL").addEventListener("click",e=>{const b=e.target.closest("[data-pfrv]");if(!b)return;const w=b.dataset.pfrv;
  if(w===PFSW&&PFSIM)return pfSimReveal();chmOpen(w,chmFrom)});
 {const o=$("chmBack").onclick;$("chmBack").onclick=()=>chmFrom==="pfsim"?(show("admP"),pfSimOpen()):o()}
@@ -11430,21 +11504,22 @@ $("chmL").addEventListener("click",e=>{const b=e.target.closest("[data-pfrv]");i
 // --- révélations : barrage, adversaire du 1er, puis finale ---
 function pfFindM(w,M,mark){const cl=(M.m||[]).filter(x=>x.st==="closed");if(!cl.length)return null;
  if(mark)cl.slice(0,-1).forEach(x=>{if(!rvSeen(l3CK(w,x.i)))rvMark(l3CK(w,x.i))});const x=cl[cl.length-1];return rvSeen(l3CK(w,x.i))?null:x}
-function pfFind(w,d,mark){if(!ME||!d||d.pending||d.none||d.solo||!(d.nq===3&&d.b))return null;const B=d.b;
- if((B.me1||B.me2)&&B.m){const x=pfFindM(w,B,mark);if(x)return{kind:"b",x,M:B}}
- if(d.me1&&B.done&&d.p2&&!rvSeen(pfOK(w)))return{kind:"o"};return null}
+function pfFind(w,d,mark){if(!ME||!d||d.pending||d.none||d.solo||!(d.nq>=3&&d.b))return null;const B=d.b;
+ for(const M of pfSubs(d))if((M.me1||M.me2)&&M.m){const x=pfFindM(w,M,mark);if(x)return{kind:"b",x,M}}
+ if(d.nq===3&&d.me1&&B.done&&d.p2&&!rvSeen(pfOK(w)))return{kind:"o"};
+ if(d.nq===4&&pfAffHid(w,d))return{kind:"o4"};return null}
 l3ChScan=async function(only){if(!ME||!sb||!SESS)return null;try{await chmSendAll()}catch(e){}
  for(const w of only?[only]:l3ChWeeks()){let d=null;try{d=await rvTO(chmGet(w,!!only),4000)}catch(e){}
   const p=pfFind(w,d,1);if(p)return{w,d,...p};const x=l3ChFind(w,d,1);if(x)return{w,d,x,kind:"f"}}return null};
-l3ChShow=function(o,next){if(o.kind==="o")return pfOppShow(o,next);
- const{w,d,x}=o,M=o.M||d,bar=o.kind==="b",nq3=d.nq===3,i=x.i,li=i%10,mP=M.me1?1:2,oP=3-mP,opR=mP===1?M.p2:M.p1,op=esc(opR||"?"),num=wkNum(w),g=x.g;
+l3ChShow=function(o,next){if(o.kind==="o")return pfOppShow(o,next);if(o.kind==="o4")return pfAffShow(o,next);
+ const{w,d,x}=o,M=o.M||d,bar=o.kind==="b",nq3=d.nq>=3,sf=bar&&d.nq===4,i=x.i,li=i%10,mP=M.me1?1:2,oP=3-mP,opR=mP===1?M.p2:M.p1,op=esc(opR||"?"),num=wkNum(w),g=x.g;
  let a=0,b=0;const marks=[];M.m.forEach(z=>{if(z.st==="closed"&&z.i<=i){if(z.w===mP)a++;else if(z.w===oP)b++;marks.push(z.w===mP?"✓":z.w===oP?"✗":"–")}});
  const deci=!!M.done&&!M.m.some(z=>z.i>i&&z.st==="closed"),won=x.w===mP,lost=x.w===oP,rMe=mP===1?x.r1:x.r2,rOp=mP===1?x.r2:x.r1,fOp=won&&!rOp,fMe=lost&&!rMe;
  const line=(n,r,w2,cl)=>'<p class="'+cl+'"><span>'+(w2?"🏆 ":"")+n+"</span>"+(r?esc(chmVal(g,r)):t("chmForf"))+"</p>";
  const ep=x.w===0?"":'<div class="l3ep"><h4>'+(li+1)+". "+esc(pfGN(g))+"</h4>"+line(esc(t("chYou")),rMe,won,won?"w":"")+line(op,rOp,lost,lost?"w":"o")+
   (rMe&&rOp&&rMe.result===rOp.result?"<small>"+t("l3Tie")+"</small>":"")+"</div>";
  const sc='<div class="l3ms"><div class="me"><small>'+esc(t("chYou"))+"</small><b>"+a+"</b></div><i>–</i><div><small>"+op+"</small><b>"+b+"</b></div></div>";
- const chip=bar?t("pfBarC",num):nq3?t("pfFinC",num):t("l3ChC",num),head='<span class="chip2">'+chip+"</span>",rays='<div class="rays" style="top:220px"></div>';
+ const chip=sf?t("pfSfC",num):bar?t("pfBarC",num):nq3?t("pfFinC",num):t("l3ChC",num),head='<span class="chip2">'+chip+"</span>",rays='<div class="rays" style="top:220px"></div>';
  const when=z=>esc(t("l3When",(z.i%10+1)+". "+pfGN(z.g),fmtDayS(addDay(chmEnd(w,z.i),-1),true)));
  let fin,conf=false;
  if(deci&&M.champ===mP&&!bar){conf=true;
@@ -11452,7 +11527,10 @@ l3ChShow=function(o,next){if(o.kind==="o")return pfOppShow(o,next);
    l3Box("👑",t("l3Crown"),t("l3CrownS"),1)+l3Box("📜",t("l3Pal"),esc(t("l3PalS",marks.join(" · "))))}
  else if(deci&&M.champ===mP){conf=true;const f1=d.m&&d.m[0];
   fin=rays+head+sc+'<h2 class="ct" style="color:var(--ac)">'+t("pfMW")+'</h2><p class="cpl">'+t("pfQual")+(fOp?esc(t("l3ByF")):"")+"</p>"+ep+
-   (f1&&d.p1?l3Box("⚔️",esc(t("pfFinBox",d.p1)),when(f1),1):"")}
+   (sf?pfWinBox(w,d,M):f1&&d.p1?l3Box("⚔️",esc(t("pfFinBox",d.p1)),when(f1),1):"")}
+ else if(deci&&sf){const pl=pfPlace(d,M,mP),O=M===d.b?d.b2:d.b;
+  fin=rays+head+sc+'<h2 class="ct">'+(pl?t("pfPl",pfOrd(pl)):t("pfWell"))+'</h2><p class="cpl">'+t("pfOut")+(fMe?esc(t("l3ByFL")):"")+"</p>"+ep+
+   (pl?"":l3Box("📊",t("pfPlQ"),esc(t("pfPlQS",(O&&O.p1)||"?"))))}
  else if(deci){
   fin=rays+head+sc+'<h2 class="ct">'+t(bar?"pfWell":"pf2nd")+'</h2><p class="cpl">'+t("pfRetry")+(fMe?esc(t("l3ByFL")):"")+"</p>"+ep+
    (bar?"":l3Box("📜",t("l3FinPal"),t("l3FinPalS")))}
@@ -11463,7 +11541,7 @@ l3ChShow=function(o,next){if(o.kind==="o")return pfOppShow(o,next);
   let nx="";const z=M.m.find(y=>y.i===i+1);if(z&&z.st!=="skip")nx=l3Box("▶️",t("l3Next"),when(z));
   fin=rays+head+sc+'<h2 class="ct"'+(won?' style="color:var(--ac)"':"")+">"+ttl+"</h2>"+(sub?'<p class="cpl" style="font-size:15px">'+sub+"</p>":"")+'<p class="cpt"></p>'+ep+nx}
  fin+='<div class="rvBt"><button class="btn" id="l3M">'+t("l3SeeM")+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
- l3Run({k:o.sim?null:l3CK(w,i),chip,icon:bar?"⚔️":"🏆",l1:bar?t("pfBarEnd",li+1):nq3?t("pfFinEnd",li+1):t("l3ChEnd",li+1),fin,conf,bind:()=>{
+ l3Run({k:o.sim?null:l3CK(w,i),chip,icon:bar?"⚔️":"🏆",l1:sf?t("pfSfEnd",li+1):bar?t("pfBarEnd",li+1):nq3?t("pfFinEnd",li+1):t("l3ChEnd",li+1),fin,conf,bind:()=>{
   $("l3Go").onclick=()=>{rvClr();next()};$("l3M").onclick=()=>{rvClr();o.sim?next():chmOpen(w,"daily")}}})};
 function pfOppShow(o,next){const{w,d}=o,B=d.b,num=wkNum(w),c1=B.champ===1,win=c1?B.p1:B.p2,los=c1?B.p2:B.p1,sc=c1?B.s1+" – "+B.s2:B.s2+" – "+B.s1,f1=d.m&&d.m[0];
  let fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("pfOppC",num)+'</span><p class="cwk">'+esc(wkRange(w))+"</p>"+
@@ -11472,26 +11550,47 @@ function pfOppShow(o,next){const{w,d}=o,B=d.b,num=wkNum(w),c1=B.champ===1,win=c1
  fin+='<div class="rvBt"><button class="btn" id="l3M">'+t("l3SeeM")+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
  l3Run({k:o.sim?null:pfOK(w),chip:t("pfOppC",num),icon:"⚔️",l1:t("pfOppL1"),l2:t("pfOppL2"),fin,conf:false,bind:()=>{
   $("l3Go").onclick=()=>{rvClr();next()};$("l3M").onclick=()=>{rvClr();o.sim?next():chmOpen(w,"daily")}}})}
+// format à 4 : la case « finale » quand on vient de gagner sa demi-finale
+function pfWinBox(w,d,M){const f1=d.m&&d.m[0];
+ if(d.p1&&d.p2&&(d.me1||d.me2)&&f1){const op=d.me1?d.p2:d.p1;return l3Box("⚔️",esc(t("pfFinBox",op)),esc(t("l3When","1. "+pfGN(f1.g),fmtDayS(addDay(chmEnd(w,f1.i),-1),true))),1)+pfAdvBox(d)}
+ const O=M===d.b?d.b2:d.b;return l3Box("⚔️",esc(t("pfFinBoxW",(O&&O.p1)||"?",(O&&O.p2)||"?")),esc(t("pfFinBoxWS",chmWin(w,0).split(" – ")[0])),1)}
+// place d'un éliminé en demi-finale (0 tant qu'on ne la connaît pas)
+function pfPlace(d,M,mP){const sd=M===d.b?(mP===1?1:4):(mP===1?2:3);if(sd===1)return 3;if(sd===4)return 4;return d.p3?(d.me3?3:4):0}
+// l'affiche de la finale, pour les deux joueurs de la demi-finale terminée en premier
+function pfAffShow(o,next){const{w,d}=o,num=wkNum(w),F=pfFirst(d)||pfMine4(d)||d.b,O=F===d.b?d.b2:d.b,mP=F.me1?1:2,won=F.champ===mP,f1=d.m&&d.m[0];
+ const oc1=O.champ===1,ow=oc1?O.p1:O.p2,ol=oc1?O.p2:O.p1,osc=oc1?O.s1+" – "+O.s2:O.s2+" – "+O.s1,myL=mP===1?F.p2:F.p1;
+ let fin='<div class="rays" style="top:220px"></div><span class="chip2">'+t("pfOppC",num)+'</span><p class="cwk">'+esc(wkRange(w))+"</p>";
+ if(won)fin+='<p class="cpl">'+t("pfOppT")+'</p><h2 class="ct pfbig">'+esc(ow||"?")+'</h2><p class="cpl">'+esc(t("pfAffS",ol||"?",osc))+"</p>"+
+  (f1?l3Box("⚔️",esc(t("pfFinBox",ow||"?")),esc(t("l3When","1. "+pfGN(f1.g),fmtDayS(addDay(chmEnd(w,f1.i),-1),true))),1):"")+pfAdvBox(d);
+ else{const pl=d.me3?3:4;
+  fin+='<p class="cpl">'+t("pfAffT")+'</p><h2 class="ct pfbig" style="font-size:30px!important">'+esc((d.p1||"?")+" – "+(d.p2||"?"))+"</h2>"+l3Med(pl===3?"m3":"mn","<b>"+pl+"</b><sup>"+rvSuf(pl)+"</sup>")+
+   '<h2 class="ct">'+t("pfPl",pfOrd(pl))+'</h2><p class="cpl">'+esc(t(pl===3?"pf3rd":"pf4th",ol||"?"))+"</p>"+l3Box("💪",t("rvNew"),"")}
+ fin+='<div class="rvBt"><button class="btn" id="l3M">'+t("l3SeeM")+'</button><button class="btn p" id="l3Go">'+t("rvCont")+"</button></div>";
+ l3Run({k:o.sim?null:pfOK(w),chip:t("pfOppC",num),icon:"⚔️",l1:t("pfAffL1"),l2:t("pfAffL2"),fin,conf:false,bind:()=>{
+  $("l3Go").onclick=()=>{rvClr();next()};$("l3M").onclick=()=>{rvClr();o.sim?next():chmOpen(w,"daily")}}})}
 // la cloche : manche du barrage à jouer, résultats à découvrir
-bellItems=(o=>function(){const A=o.apply(this,arguments);try{if(ME)l3ChWeeks().forEach(w=>{const d=CHS[w]&&CHS[w].d;if(!d||!(d.nq===3&&d.b))return;const B=d.b;
- if(!B.done&&(B.me1||B.me2)&&B.m){const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);
-  if(x)A.push({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t("bellBar",x.i%10+1),s:t("bellChmS",(B.me1?B.p2:B.p1)||"?"),go:()=>chmOpen(w,"daily")})}
- const p=pfFind(w,d,0);if(p)A.push({sec:"r",k:p.kind==="o"?pfOK(w):"chr|"+w+"|"+p.x.i,e:"⚔️",t:p.kind==="o"?t("bellOppR"):t("bellBarR",p.x.i%10+1),s:t("bellChRS"),at:new Date().toISOString(),go:()=>chmOpen(w,"daily")})})}catch(e){}return A})(bellItems);
+// finale pas encore découverte par ce joueur (résultat de sa demie, du barrage ou son adversaire) : la cloche et le menu du jour ne la dévoilent pas
+function pfFinHid(w,d){if(!d||!d.b)return false;if(d.nq===4){const S=pfMine4(d);return!!(S&&pfScore(w,S)[2]||pfAffHid(w,d))}if(d.nq===3){const B=d.b;return!!((B.me1||B.me2)&&pfScore(w,B)[2]||pfOppHid(w,d))}return false}
+function pfMask(f){const sv=[];try{if(ME)l3ChWeeks().forEach(w=>{const c=CHS[w];if(c&&c.d&&pfFinHid(w,c.d)){sv.push([c,c.d]);c.d={...c.d,me1:false,me2:false}}})}catch(e){}try{return f()}finally{sv.forEach(([c,d])=>{c.d=d})}}
+bellItems=(o=>function(){const A=pfMask(()=>o.apply(this,arguments));try{if(ME)l3ChWeeks().forEach(w=>{const d=CHS[w]&&CHS[w].d;if(!d||!(d.nq>=3&&d.b))return;const sf=d.nq===4;
+ for(const B of pfSubs(d))if(!B.done&&(B.me1||B.me2)&&B.m){const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);
+  if(x)A.push({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t(sf?"bellSf":"bellBar",x.i%10+1),s:t("bellChmS",(B.me1?B.p2:B.p1)||"?"),go:()=>chmOpen(w,"daily")})}
+ const p=pfFind(w,d,0),ok=p&&(p.kind==="o"||p.kind==="o4");if(p)A.push({sec:"r",k:ok?pfOK(w):"chr|"+w+"|"+p.x.i,e:"⚔️",t:p.kind==="o"?t("bellOppR"):p.kind==="o4"?t("bellAffR"):t(sf?"bellSfR":"bellBarR",p.x.i%10+1),s:t("bellChRS"),at:new Date().toISOString(),go:()=>chmOpen(w,"daily")})})}catch(e){}return A})(bellItems);
 // menu La partie du jour : rappel quand une manche du barrage attend le joueur
-renderD=(o=>function(){const r=o.apply(this,arguments);try{if(!ME)return r;const w=addDay(wkMon(pToday()),-7),d=CHS[w]&&CHS[w].d;if(!d||!(d.nq===3&&d.b))return r;const B=d.b;
- if(B.done||!(B.me1||B.me2)||!B.m)return r;const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);if(!x)return r;
- const b=$("dList")&&$("dList").querySelector('[data-rk="wk"] .sub');if(b){b.innerHTML="<b>"+t("bellBar",x.i%10+1)+"</b>";b.style.color="var(--ac)"}}catch(e){}return r})(renderD);
+renderD=(o=>function(){const r=pfMask(()=>o.apply(this,arguments));try{if(!ME)return r;const w=addDay(wkMon(pToday()),-7),d=CHS[w]&&CHS[w].d;if(!d||!(d.nq>=3&&d.b))return r;const B=pfSubs(d).find(M=>M.me1||M.me2);
+ if(!B||B.done||!B.m)return r;const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);if(!x)return r;
+ const b=$("dList")&&$("dList").querySelector('[data-rk="wk"] .sub');if(b){b.innerHTML="<b>"+t(d.nq===4?"bellSf":"bellBar",x.i%10+1)+"</b>";b.style.color="var(--ac)"}}catch(e){}return r})(renderD);
 
 // --- admin : réglage du nombre de qualifiés + simulateur ---
 {const tb=$("admTabs");if(tb&&!tb.querySelector('[data-ad="ch"]')){const b=document.createElement("button");b.className="btn";b.dataset.ad="ch";b.setAttribute("data-t","pfAdmTab");b.textContent=t("pfAdmTab");b.onclick=()=>admTab("ch");tb.appendChild(b)}}
 admTab=(o=>function(k){if(k!=="ch")return o.apply(this,arguments);ADT=k;all("#admTabs .btn").forEach(b=>b.classList.toggle("on",b.dataset.ad===k));pfAdm()})(admTab);
 async function pfAdm(){const el=$("admC");admBusy(el);const cur=wkMon(pToday()),nx=addDay(cur,7);
- try{const[a,b]=await Promise.all([admRpc("champ_cfg_get",{p_week:cur}),admRpc("champ_cfg_get",{p_week:nx})]);if(ADT!=="ch")return;let sel=(b|0)===3?3:2;
+ try{const[a,b]=await Promise.all([admRpc("champ_cfg_get",{p_week:cur}),admRpc("champ_cfg_get",{p_week:nx})]);if(ADT!=="ch")return;const nq=v=>(v|0)===3||(v|0)===4?v|0:2;let sel=nq(b);
   const draw=()=>{el.innerHTML='<h3 class="mph">'+t("pfAdmT")+"</h3>"+
-   '<div class="palc"><p>🔒 <b>'+esc(t("pfAdmCur",wkLbl(cur)+" · "+wkRange(cur)))+"</b><br><small>"+t("pfAdmLock",(a|0)===3?3:2)+"</small></p></div>"+
+   '<div class="palc"><p>🔒 <b>'+esc(t("pfAdmCur",wkLbl(cur)+" · "+wkRange(cur)))+"</b><br><small>"+t("pfAdmLock",nq(a))+"</small></p></div>"+
    '<div class="palc"><p><b>'+esc(t("pfAdmNext",wkLbl(nx)+" · "+wkRange(nx)))+"</b><br><small>"+t("pfAdmUntil")+"</small></p>"+
-   '<div class="pfseg">'+[2,3].map(n=>'<button class="btn'+(n===sel?" p":"")+'" data-pfn="'+n+'">'+n+"</button>").join("")+'<button class="btn" disabled>'+t("pfAdm4")+"</button></div>"+
-   '<p class="dnote">'+t(sel===3?"pfAdmF3":"pfAdmF2")+'</p><p class="dnote">'+t("pfAdmGuard")+'</p><button class="btn p mb" id="pfSave">'+t("pfAdmSave")+'</button><p class="dnote" id="pfMsg"></p></div>'+
+   '<div class="pfseg">'+[2,3,4].map(n=>'<button class="btn'+(n===sel?" p":"")+'" data-pfn="'+n+'">'+n+"</button>").join("")+"</div>"+
+   '<p class="dnote">'+t(sel===4?"pfAdmF4":sel===3?"pfAdmF3":"pfAdmF2")+'</p><p class="dnote">'+t(sel===4?"pfAdmGuard4":"pfAdmGuard")+'</p><button class="btn p mb" id="pfSave">'+t("pfAdmSave")+'</button><p class="dnote" id="pfMsg"></p></div>'+
    '<p class="dnote">'+t("pfAdmKeep")+'</p><button class="btn bl mb" id="pfSim">'+t("pfAdmSim")+'</button><p class="dnote">'+t("pfAdmSimS")+"</p>";
    all("[data-pfn]").forEach(x=>x.onclick=()=>{sel=+x.dataset.pfn;draw()});
    $("pfSave").onclick=async()=>{const m=$("pfMsg");m.textContent=t("admLd");try{const r=await admRpc("admin_champ_cfg_set",{p_nq:sel});delete PFNQ[nx];m.textContent=t("pfAdmOk",sel,fmtDayS(r.week,true))}catch(e){m.textContent=t("admErr")}};
@@ -11519,15 +11618,50 @@ function pfSimD(sc){const w=PFSW,me=(ME&&mpNm&&mpNm())||"Toi",D=(k,h)=>new Date(
 const PFSC=[["b1","Barrage · manche 1 gagnée (1-0)"],["b20","Barrage · 2-0 : qualifié pour la finale"],["b11a","Barrage · 1-1 (gagné puis perdu)"],["b11b","Barrage · 1-1 (perdu puis gagné)"],
  ["b02","Barrage · 0-2 : bien joué"],["b21","Barrage · défi gagné 2-1"],["b12","Barrage · défi perdu 1-2"],["opp","1er · découvre ton adversaire en finale"],
  ["f11","Finale · égalisation 1-1"],["f21","Finale · gagnée 2-1 : champion"],["f12","Finale · perdue 1-2 : 2e de la semaine"],
- ["bwait","Écran du match · manche jouée, en attente"],["bhid","Écran du match · résultat pas encore découvert"],["spec","Écran du match · spectateur, tout est joué"]];
+ ["bwait","Écran du match · manche jouée, en attente"],["bhid","Écran du match · résultat pas encore découvert"],["spec","Écran du match · spectateur, tout est joué"],
+ ["-","pfSim4"],["q1","Demi · manche 1 gagnée (1-0)"],["q11","Demi · 1-1 : tout se joue au défi décisif"],["q20w","Demi · 2-0, l'autre demie en cours : qualifié"],
+ ["q20f","Demi · 2-0, l'autre demie finie : finale contre Panda"],["q02w","Demi · 0-2, l'autre demie en cours : place à venir"],["q02f","Demi · 0-2, l'autre demie finie : 3e de la semaine"],
+ ["q02s","Demi · 1er battu : 3e de la semaine"],["qaq","Affiche de la finale · côté qualifié"],["qae","Affiche de la finale · côté éliminé (4e)"],
+ ["qf21","Finale · gagnée 2-1 : champion"],["qf12","Finale · perdue 1-2 : 2e de la semaine"],
+ ["qma","Écran du match · mardi, demies en cours"],["qmb","Écran du match · une demie terminée"],["qmh","Écran du match · affiche pas encore découverte"],["qmc","Écran du match · terminé, classement 1 à 4"]];
+// format à 4 : me = ta place au championnat (1 à 4), b / b2 = manches des demies, first = la demie terminée en premier, f = finale, rv = manche révélée
+function pfSimD4(sc){const w=PFSW,me=(ME&&mpNm&&mpNm())||"Toi",D=(k,h)=>new Date(Date.parse(addDay(w,7+k)+"T00:00:00+01:00")+(h||0)*36e5).toISOString();
+ const R={lf:[{result:8,detail:"MAISONNEE",time_cs:2410},{result:7,detail:"MAISONS",time_cs:2890}],c:[{result:0,detail:"",time_cs:3120},{result:4,detail:"",time_cs:4010}],df:[{result:1,detail:"",time_cs:642},{result:1,detail:"",time_cs:985}]};
+ const mk=(base,st,en,L)=>L.map((q,k)=>{const g=CHG[k],o={i:base+k,g,t0:D(st[k]),en:D(en[k]),st:"future",w:null,f1:false,f2:false,r1:null,r2:null};
+   if(q==="future"||q==="skip"){o.st=q;return o}if(q==="open"){o.st="open";return o}if(q==="open1"){o.st="open";o.f1=true;o.r1=R[g][1];return o}if(q==="open2"){o.st="open";o.f2=true;o.r2=R[g][1];return o}
+   o.st="closed";o.w=q;if(q===0)return o;const wr=R[g][0],lr=R[g][1];o.f1=o.f2=true;o.r1=q===1?wr:lr;o.r2=q===1?lr:wr;return o});
+ const M=(p1,p2,me1,me2,base,st,en,L)=>{const m=mk(base,st,en,L);let s1=0,s2=0;m.forEach(z=>{if(z.st==="closed"){if(z.w===1)s1++;else if(z.w===2)s2++}});const done=s1>=2||s2>=2;return{p1,p2,me1,me2,s1,s2,done,champ:done?(s1>s2?1:2):null,m}};
+ const bS=[0,1,2],bE=[1,2,3],fS=[3,4,5],fE=[4,5,7];
+ const S={
+  q1:{me:4,b:[2,"future","future"],b2:[1,"open1","future"],rv:"b"},q11:{me:4,b:[1,2,"future"],b2:[1,"open1","future"],rv:"b"},
+  q20w:{me:4,b:[2,2,"skip"],b2:[1,"open1","future"],rv:"b"},q20f:{me:4,b:[2,2,"skip"],b2:[1,1,"skip"],first:"b2",f:["open","future","future"],rv:"b"},
+  q02w:{me:3,b:[1,"open1","future"],b2:[1,1,"skip"],rv:"b2"},q02f:{me:3,b:[1,1,"skip"],b2:[1,1,"skip"],first:"b",f:["open","future","future"],rv:"b2"},
+  q02s:{me:1,b:[2,2,"skip"],b2:[1,"open1","future"],rv:"b"},
+  qaq:{me:4,b:[2,2,"skip"],b2:[1,2,1],first:"b",f:["open","future","future"],aff:1},qae:{me:4,b:[1,1,"skip"],b2:[2,2,"skip"],first:"b",f:["open","future","future"],aff:1},
+  qf21:{me:4,b:[2,2,"skip"],b2:[1,1,"skip"],first:"b",f:[2,1,2],rv:"f"},qf12:{me:4,b:[2,2,"skip"],b2:[1,1,"skip"],first:"b",f:[1,2,1],rv:"f"},
+  qma:{me:4,b:[1,"open1","future"],b2:[2,"open1","future"],scr:1},qmb:{me:4,b:[2,1,2],b2:[2,1,"open1"],scr:1},
+  qmh:{me:4,b:[2,2,"skip"],b2:[1,2,1],first:"b",f:["open","future","future"],scr:1,hid:1},qmc:{me:4,b:[2,2,"skip"],b2:[1,1,"skip"],first:"b",f:[2,1,2],scr:1}}[sc];
+ const N={1:"Koala",2:"Panda",3:"Renard",4:"Lynx"};N[S.me]=me;
+ const b=M(N[1],N[4],S.me===1,S.me===4,10,bS,bE,S.b),b2=M(N[2],N[3],S.me===2,S.me===3,20,bS,bE,S.b2);
+ const lastK=X=>{let k=-1;X.m.forEach((z,j)=>{if(z.st==="closed")k=j});return k};
+ b.end=b.done?D(lastK(b)+1,-4+(S.first==="b2"?2:0)):null;b2.end=b2.done?D(lastK(b2)+1,-4+(S.first==="b"?2:0)):null;
+ if(b.done&&b2.done&&b.end===b2.end)b2.end=D(lastK(b2)+1,-2);
+ let d={week:w,n:3,nq:4,b,b2,p1:null,p2:null,p3:null,p4:null,me1:false,me2:false,me3:false,me4:false,s1:0,s2:0,done:false,champ:null,m:mk(0,fS,fE,["future","future","future"])};
+ if(b.done&&b2.done){const w1=b.champ===1?1:4,w2=b2.champ===1?2:3,l1=5-w1,l2=5-w2,fa=w1===1?w1:w2,fb=fa===w1?w2:w1,s3=l1===1?l1:l2,s4=s3===l1?l2:l1;
+  const F=M(N[fa],N[fb],S.me===fa,S.me===fb,0,fS,fE,(S.f||["future","future","future"]).map(q=>q==="open"?"future":q));
+  if(S.f&&S.f[0]==="open"){F.m[0].st="open";F.m[0].t0=Date.parse(b.end)>Date.parse(b2.end)?b.end:b2.end}
+  d={...d,p1:F.p1,p2:F.p2,me1:F.me1,me2:F.me2,p3:N[s3],p4:N[s4],me3:S.me===s3,me4:S.me===s4,s1:F.s1,s2:F.s2,done:F.done,champ:F.champ,m:F.m}}
+ return{d,S}}
 function pfSimOpen(){if(!admIs())return;PFSIM=null;show("admP");const el=$("admC");
- el.innerHTML='<h3 class="mph">'+t("pfSimH")+'</h3><p class="dnote">'+t("pfSimNote")+"</p>"+PFSC.map(([k,l])=>'<button class="btn mb" data-pfs="'+k+'" style="font-size:15px;text-align:left">'+esc(l)+"</button>").join("")+'<button class="btn mb" id="pfSimBk">'+t("back")+"</button>";
+ el.innerHTML='<h3 class="mph">'+t("pfSimH")+'</h3><p class="dnote">'+t("pfSimNote")+"</p>"+PFSC.map(([k,l])=>k==="-"?'<h3 class="mph pfsec">'+t(l)+"</h3>":'<button class="btn mb" data-pfs="'+k+'" style="font-size:15px;text-align:left">'+esc(l)+"</button>").join("")+'<button class="btn mb" id="pfSimBk">'+t("back")+"</button>";
  all("[data-pfs]").forEach(b=>b.onclick=()=>pfSimRun(b.dataset.pfs));$("pfSimBk").onclick=()=>admTab("ch")}
-function pfSimRun(k){const{d,S}=pfSimD(k),w=PFSW;CHS[w]={at:Date.now(),d};pfTimes(w,d);PFSIM={k,d,seen:false};const back=()=>{PFSIM=null;pfSimOpen()};
- if(k==="bwait"||k==="bhid"||k==="spec"){chmW=w;chmFrom="pfsim";show("chmP");$("chmSub").textContent=t("chmFin",wkLbl(w))+" · "+wkRange(w);PFSIM.seen=k!=="bhid";chmRender(w,d);return}
+function pfSimRun(k){const q=k.charAt(0)==="q",{d,S}=q?pfSimD4(k):pfSimD(k),w=PFSW;CHS[w]={at:Date.now(),d};pfTimes(w,d);PFSIM={k,d,S,seen:false};const back=()=>{PFSIM=null;pfSimOpen()};
+ if(k==="bwait"||k==="bhid"||k==="spec"||q&&S.scr){chmW=w;chmFrom="pfsim";show("chmP");$("chmSub").textContent=t("chmFin",wkLbl(w))+" · "+wkRange(w);PFSIM.seen=k!=="bhid"&&!(q&&S.hid);PFSIM.seenB=!!(q&&S.hid);chmRender(w,d);return}
  pfSimReveal(back)}
 function pfSimReveal(back){if(!PFSIM)return;const{k,d}=PFSIM,w=PFSW;back=back||(()=>{PFSIM=null;pfSimOpen()});
  if(k==="opp")return pfOppShow({w,d,sim:1},back);
+ if(k.charAt(0)==="q"){const S=PFSIM.S;if(S.aff||S.hid)return pfAffShow({w,d,sim:1},back);
+  const M=S.rv==="f"?d:d[S.rv],cl=M.m.filter(x=>x.st==="closed"),x=cl[cl.length-1];if(!x)return back();return l3ChShow({w,d,x,M,kind:S.rv==="f"?"f":"b",sim:1},back)}
  const isB=k.charAt(0)==="b",M=isB?d.b:d,cl=M.m.filter(x=>x.st==="closed"),x=cl[cl.length-1];if(!x)return back();
  l3ChShow({w,d,x,M,kind:isB?"b":"f",sim:1},back)}
 </script>
