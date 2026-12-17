@@ -10378,7 +10378,7 @@ tbCreate=(o=>async function(f,k,l,nm,msgId,fin){if(fin===undefined&&msgId==="tbN
  return say(x.status==="full"?t("tbFull"):x.status==="fullfr"?t("tbFullFr",nm):x.status==="notfriend"?t("tbNotFr",nm):x.status==="auth"?t("eAuth"):t("eGen"))})(tbCreate);
 
 // ===== 2) réactions emoji =====
-const RXE=["👏","🔥","🧠","😮","😂","🐢"],RXC={};let RXF=null,rxFAt=0;
+const RXE=["👏","👍","😅","😮","😂","🐢"],RXC={};let RXF=null,rxFAt=0;
 const rxSplit=s=>{const a=String(s).split("~");return{k:a[0],r:a[1],o:a.slice(2).join("~")}};
 const rxM=(x,o)=>o?(x.owner===o||x.pseudo===o):!!(ME&&x.owner!==ME.id);
 const rxRows=(k,r)=>RXC[k+"~"+r]||[];
@@ -11664,5 +11664,325 @@ function pfSimReveal(back){if(!PFSIM)return;const{k,d}=PFSIM,w=PFSW;back=back||(
   const M=S.rv==="f"?d:d[S.rv],cl=M.m.filter(x=>x.st==="closed"),x=cl[cl.length-1];if(!x)return back();return l3ChShow({w,d,x,M,kind:S.rv==="f"?"f":"b",sim:1},back)}
  const isB=k.charAt(0)==="b",M=isB?d.b:d,cl=M.m.filter(x=>x.st==="closed"),x=cl[cl.length-1];if(!x)return back();
  l3ChShow({w,d,x,M,kind:isB?"b":"f",sim:1},back)}
+</script>
+<script>
+// ===== (17/12/2026) Ajout de mots (Admin) · signalement des mots · palmarès des médailles · réactions 👍 😅 =====
+Object.assign(T.fr,{
+ wrB:"Signaler ce mot",wrH:"Tu penses que ce mot existe ? Signale-le, il sera vérifié.",wrSent:"✓ Mot signalé",
+ wrT:"Signaler « {n} »",wrP:"Le jeu a refusé ce mot. S'il existe vraiment, il sera ajouté au dictionnaire de Chasse aux mots pour tout le monde.",
+ wrFr:"Français",wrEn:"Anglais",wrNote:"Une précision ?",wrOpt:"(facultatif)",wrNoteP:"Ex. : adjectif, relatif au soleil",
+ wrInfD:"Si le mot est accepté <b>avant minuit</b>, ton score du jour sera recompté. Tu recevras la réponse dans la cloche.",
+ wrInf:"Tu recevras la réponse dans la cloche.",wrFoot:"Un seul signalement par mot · 5 signalements par jour maximum",
+ wrCancel:"Annuler",wrGo:"Envoyer",wrOk:"Merci ! Ton signalement est envoyé.",wrLim:"Tu as déjà envoyé 5 signalements aujourd'hui. Réessaie demain !",
+ wrKnown:"Bonne nouvelle : ce mot vient d'être accepté !",wrErr:"Impossible d'envoyer ton signalement. Vérifie ta connexion internet.",
+ wrSql:"Le signalement des mots n'est pas encore disponible.",
+ wrCxD:"Partie du jour {n}",wrCxC:"Match des champions",wrCxA:"Course des as",wrCxT:"Tour par tour",wrCxN:"Tournoi",wrCxG:"Grand Prix",
+ wrCxM:"Multijoueur",wrCxY:"Duel",wrCxO:"Partie classique",wrCxE:"Entraînement",wrCxL:"Partie rapide",
+ wrAccT:"Mot accepté",wrAccS:"{n} est maintenant accepté ({m})",wrRec:"score du jour recompté : 0 → {n} points",
+ wrRefT:"Mot non retenu",wrPenT:"Signalement envoyé",wrPenS:"{n} est en cours de vérification",
+ wrAccM:"<p><b>{n}</b> est maintenant accepté dans Chasse aux mots ({m}). Merci pour ton signalement !</p>",
+ wrRecM:"<p>Score du jour recompté : <b class=\"ok\">0 → {n} points</b></p>",
+ wrRefM:"<p><b>{n}</b> n'a pas été ajouté au dictionnaire.</p>",wrWhy:"<p>Raison : {n}</p>",
+ wrPenM:"<p><b>{n}</b> est en cours de vérification. Tu recevras la réponse ici, dans la cloche.</p>",wrSeeRk:"Voir le classement",
+ wdTab:"Mots",wdR:"Signalements ({n})",wdA:"Ajouter",wdL:"Mots ajoutés",wdNone:"Aucun signalement en attente. 👍",
+ wdRc:"Recompter l'épreuve du jour",wdDic:"Voir dans le dictionnaire",wdRef:"Refuser",wdAcc:"Accepter",
+ wdAccOk:"{n} ajouté au dictionnaire",wdAccOkR:"{n} ajouté · {m} score(s) du jour recompté(s)",wdRefOk:"{n} refusé : le joueur est prévenu dans la cloche",
+ wdRefT:"Refuser « {n} »",wdRefH:"La raison est envoyée au joueur dans la cloche.",wdRefO:"Autre raison",wdRefP:"Écris la raison",
+ wdR1:"les verbes conjugués ne sont pas acceptés",wdR2:"les noms propres ne sont pas acceptés",wdR3:"ce mot ne figure pas dans les dictionnaires",wdR4:"les mots étrangers ne sont pas acceptés",
+ wdNew:"Nouveau mot",wdFr:"Français",wdEn:"Anglais",wdFmt:"{n} lettres, sans accent ni tiret",wdFmtKo:"De 2 à 10 lettres, sans accent ni tiret",
+ wdOut:"Absent du dictionnaire actuel",wdIn:"Déjà dans le dictionnaire",wdAdded:"Déjà ajouté",wdChkLd:"Vérification…",
+ wdTd1:"Proposé aujourd'hui par 1 joueur (partie du jour)",wdTdN:"Proposé aujourd'hui par {n} joueurs (partie du jour)",wdTd0:"Personne ne l'a proposé aujourd'hui (partie du jour)",
+ wdRp:"Signalé par {n} joueur(s) : ils seront prévenus",wdGo:"Ajouter le mot",wdLast:"Derniers ajouts",wdCnt:"{n} FR · {m} EN",
+ wdRm:"Retirer",wdRmQ:"<p>Retirer <b>{n}</b> du dictionnaire ? Il sera de nouveau refusé.</p><p class=\"dnote\">Les scores déjà obtenus avec ce mot ne changent pas.</p>",
+ wdRmOk:"{n} retiré",wdSrcM:"manuel",wdSrcR:"signalé",wdEmpty:"Aucun mot ajouté pour l'instant.",
+ wdSql:"Impossible : as-tu lancé les scripts mots-1 à mots-5 dans Supabase ?",
+ pmH:"Médailles",pmFr:"Amis",pmAllS:"Tous",pm7:"7 jours",pm30:"30 jours",pmEver:"Depuis toujours",pmAll:"Toutes les épreuves",
+ pmNote:"Classement à l'or, puis à l'argent, puis au bronze · journées terminées",pmEverN:"depuis le 3 novembre 2026",pmPrev:"Épreuve précédente",pmNext:"Épreuve suivante"});
+Object.assign(T.en,{
+ wrB:"Report this word",wrH:"Think this word exists? Report it and it will be checked.",wrSent:"✓ Word reported",
+ wrT:"Report \"{n}\"",wrP:"The game rejected this word. If it really exists, it will be added to the Word Hunt dictionary for everyone.",
+ wrFr:"French",wrEn:"English",wrNote:"Anything to add?",wrOpt:"(optional)",wrNoteP:"E.g. adjective, to do with the sun",
+ wrInfD:"If the word is accepted <b>before midnight</b> (French time), your daily score will be recounted. You'll get the answer in the bell.",
+ wrInf:"You'll get the answer in the bell.",wrFoot:"One report per word · 5 reports a day at most",
+ wrCancel:"Cancel",wrGo:"Send",wrOk:"Thanks! Your report has been sent.",wrLim:"You've already sent 5 reports today. Try again tomorrow!",
+ wrKnown:"Good news: this word has just been accepted!",wrErr:"Couldn't send your report. Check your internet connection.",
+ wrSql:"Word reports aren't available yet.",
+ wrCxD:"Daily game {n}",wrCxC:"Champions' match",wrCxA:"Aces' Race",wrCxT:"Turn-based match",wrCxN:"Tournament",wrCxG:"Grand Prix",
+ wrCxM:"Multiplayer",wrCxY:"Duel",wrCxO:"Classic game",wrCxE:"Training",wrCxL:"Quick game",
+ wrAccT:"Word accepted",wrAccS:"{n} is now accepted ({m})",wrRec:"daily score recounted: 0 → {n} points",
+ wrRefT:"Word not accepted",wrPenT:"Report sent",wrPenS:"{n} is being checked",
+ wrAccM:"<p><b>{n}</b> is now accepted in Word Hunt ({m}). Thanks for your report!</p>",
+ wrRecM:"<p>Daily score recounted: <b class=\"ok\">0 → {n} points</b></p>",
+ wrRefM:"<p><b>{n}</b> hasn't been added to the dictionary.</p>",wrWhy:"<p>Reason: {n}</p>",
+ wrPenM:"<p><b>{n}</b> is being checked. You'll get the answer here, in the bell.</p>",wrSeeRk:"See the leaderboard",
+ wdTab:"Words",wdR:"Reports ({n})",wdA:"Add",wdL:"Added words",wdNone:"No reports waiting. 👍",
+ wdRc:"Recount today's round",wdDic:"Look it up in the dictionary",wdRef:"Refuse",wdAcc:"Accept",
+ wdAccOk:"{n} added to the dictionary",wdAccOkR:"{n} added · {m} daily score(s) recounted",wdRefOk:"{n} refused: the player is told in the bell",
+ wdRefT:"Refuse \"{n}\"",wdRefH:"The reason is sent to the player in the bell.",wdRefO:"Other reason",wdRefP:"Write the reason",
+ wdR1:"conjugated verbs aren't accepted",wdR2:"proper nouns aren't accepted",wdR3:"this word isn't in the dictionaries",wdR4:"foreign words aren't accepted",
+ wdNew:"New word",wdFr:"French",wdEn:"English",wdFmt:"{n} letters, no accents or hyphens",wdFmtKo:"2 to 10 letters, no accents or hyphens",
+ wdOut:"Not in the current dictionary",wdIn:"Already in the dictionary",wdAdded:"Already added",wdChkLd:"Checking…",
+ wdTd1:"Played today by 1 player (daily game)",wdTdN:"Played today by {n} players (daily game)",wdTd0:"Nobody played it today (daily game)",
+ wdRp:"Reported by {n} player(s): they'll be told",wdGo:"Add the word",wdLast:"Latest additions",wdCnt:"{n} FR · {m} EN",
+ wdRm:"Remove",wdRmQ:"<p>Remove <b>{n}</b> from the dictionary? It will be rejected again.</p><p class=\"dnote\">Scores already earned with this word don't change.</p>",
+ wdRmOk:"{n} removed",wdSrcM:"manual",wdSrcR:"reported",wdEmpty:"No words added yet.",
+ wdSql:"Not possible: did you run the scripts mots-1 to mots-5 in Supabase?",
+ pmH:"Medals",pmFr:"Friends",pmAllS:"Everyone",pm7:"7 days",pm30:"30 days",pmEver:"All time",pmAll:"All rounds",
+ pmNote:"Ranked by gold, then silver, then bronze · finished days only",pmEverN:"since 3 November 2026",pmPrev:"Previous round",pmNext:"Next round"});
+(function(){const st=document.createElement("style");st.textContent=
+ ".wrBx{text-align:center;margin:10px 0 14px}.wrB{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;padding:0 14px;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 2px #ff9494;color:#ff9494;font-size:15px;font-weight:900}"+
+ ".wrB:disabled{opacity:1;box-shadow:inset 0 0 0 2px #3a5687;color:var(--mut)}.wrH{margin:6px 0 0;font-size:13px;color:var(--mut)}"+
+ ".wrP{margin:0 0 10px}.wrCh{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.wrCh span{background:#0e1a30;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;color:#c9d6ee}"+
+ ".wrL{display:block;font-size:14px;font-weight:800;margin:0 0 2px;text-align:left}.wrL small{color:var(--mut);font-weight:700}"+
+ ".wrI{display:flex;gap:10px;align-items:flex-start;background:rgba(76,214,138,.1);border-radius:12px;padding:10px 12px;margin:2px 0 8px;font-size:14px;text-align:left}.wrI svg{flex:0 0 auto;margin-top:1px}"+
+ ".wrF{font-size:12px;color:var(--mut);text-align:center;margin:4px 0 0}"+
+ "#admB[data-wn]{position:relative}#admB[data-wn]::after,#admTabs [data-wn]::after{content:attr(data-wn);position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ko);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-sizing:border-box}"+
+ "#admTabs{flex-wrap:wrap}#admTabs [data-ad=wd]{position:relative;overflow:visible}#admTabs [data-wn]::after{top:-4px;right:-2px;min-width:18px;height:18px;line-height:18px;font-size:11px}"+
+ ".row.tabs.wdTabs{grid-auto-columns:auto;grid-template-columns:1.5fr 1fr 1.2fr}.wdTabs .btn{font-size:13px}.wdC{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px}"+
+ ".wdT{display:flex;align-items:center;justify-content:space-between;gap:8px}.wdT b{font-size:22px;letter-spacing:1.5px;word-break:break-all}"+
+ ".wdT span{display:flex;gap:5px;flex:0 0 auto}.wdT span i{font-style:normal;background:#0e1a30;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;color:#c9d6ee}.wdT span i.l{color:var(--ac)}"+
+ ".wdM{color:var(--mut);font-size:13px;margin:6px 0 8px;line-height:1.45}.wdM q{color:#c9d6ee;font-style:italic}"+
+ ".wdSw{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#0e1a30;border:0;border-radius:10px;padding:9px 12px;margin:0 0 10px;color:var(--tx);font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:left}"+
+ ".wdSw i{flex:0 0 auto;width:42px;height:24px;border-radius:12px;background:#3a5687;position:relative;transition:background .15s}.wdSw i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}"+
+ ".wdSw.on i{background:var(--ok)}.wdSw.on i::after{left:21px}"+
+ ".wdBt{display:flex;gap:8px}.wdBt .btn{flex:1;height:44px;padding:0 8px;font-size:15px;font-weight:900}.wdBt .wdD{flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:#0e1a30}"+
+ ".wdBt .wdX{background:#0e1a30;color:#ff9494}.wdBt .wdOk{background:var(--ok);color:#0f1a31}"+
+ ".wdF label{display:block;font-size:14px;font-weight:800;margin:0 0 2px}.wdF .wdIn{text-transform:uppercase;letter-spacing:2px;font-size:20px}"+
+ ".wdK{background:#0e1a30;border-radius:12px;padding:8px 12px;margin:0 0 10px;min-height:20px}.wdK p{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px;font-weight:700}.wdK p i{font-style:normal;font-weight:900;width:18px;text-align:center}"+
+ ".wdK .y i{color:var(--ok)}.wdK .n{color:#ff9494}.wdK .w i{color:var(--ac)}.wdK .m{color:var(--mut)}"+
+ ".wdLh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}.wdLh b{color:var(--ac);font-size:16px}.wdLh span{color:var(--mut);font-size:13px;font-weight:800}"+
+ ".wdW{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:8px 8px 8px 12px;margin:0 0 6px}.wdW b{font-size:16px;letter-spacing:1px}.wdW span{flex:1;min-width:0;color:var(--mut);font-size:12px;font-weight:700}"+
+ ".wdW .btn{height:36px;padding:0 12px;font-size:13px;background:#0e1a30;color:#ff9494}"+
+ ".wdRs{display:flex;flex-direction:column;gap:6px;margin:8px 0}.wdRs button{text-align:left;background:#0e1a30;border:0;border-radius:10px;padding:10px 12px;color:var(--tx);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.wdRs button.on{box-shadow:inset 0 0 0 2px var(--ac)}"+
+ ".pmw h3{margin:4px 0 10px}.pmw .seg.pmPer{grid-auto-columns:auto;grid-template-columns:1fr 1fr 1.45fr}.pmPer .btn{font-size:13.5px}.pmP .m{gap:4px!important;flex-wrap:nowrap!important}.pmP .pmM{font-size:12px;gap:2px}.pmP .pmM i{width:11px;height:11px}.pmw .seg{margin:0 0 8px}.pmS .btn.on{background:var(--card);color:#fff}"+
+ ".pmNv{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.pmNv button{flex:0 0 44px;height:44px;border:0;border-radius:12px;background:var(--card);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}"+
+ ".pmNv div{flex:1;min-width:0;text-align:center}.pmNv b{display:block;font-size:17px;font-weight:900}.pmNv small{font-size:12px;color:var(--mut)}"+
+ ".pmNo{font-size:12px;color:var(--mut);text-align:center;margin:2px 0 6px}"+
+ ".pmP{display:flex;align-items:flex-end;gap:8px;margin:14px 0 12px}.pmP>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}"+
+ ".pmP .n{font-size:15px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmP .me .n{color:var(--ac)}"+
+ ".pmP .k{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#14233f}"+
+ ".pmP .k1{height:104px;background:#ffd24a;box-shadow:0 4px 0 #c99a1e}.pmP .k2{height:78px;background:#c9d6ee;box-shadow:0 4px 0 #8a9cc0}.pmP .k3{height:60px;background:#e0a066;box-shadow:0 4px 0 #a8683a}"+
+ ".pmM{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:800;white-space:nowrap}.pmM i{width:14px;height:14px;border-radius:50%;display:inline-block}.pmM i.g{background:#ffd24a}.pmM i.s{background:#c9d6ee}.pmM i.b{background:#e0a066}"+
+ ".pmP .m{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}"+
+ ".pmR{background:var(--card);border-radius:12px;min-height:46px;padding:0 12px;display:flex;align-items:center;gap:10px;margin:0 0 6px}.pmR.me{box-shadow:inset 0 0 0 2px var(--ac)}"+
+ ".pmR>span:first-child{width:22px;font-size:16px;font-weight:900;color:var(--mut)}.pmR b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmR .pmM{font-size:14px}";
+ document.head.appendChild(st)})();
+const WRIC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
+
+// ===== 1) mots ajoutés : lus au lancement, fusionnés avec le dictionnaire de Chasse aux mots (tous les modes), gardés pour le hors connexion =====
+const WAK="nmWords";let WA=null,waAt=0,waBusy=null;
+function waGet(){if(WA)return WA;try{WA=JSON.parse(localStorage.getItem(WAK)||"null")}catch(e){WA=null}if(!WA||!Array.isArray(WA.fr)||!Array.isArray(WA.en))WA={fr:[],en:[]};return WA}
+// d.wa = les mots que l'on a nous-mêmes ajoutés à ce dictionnaire (pour pouvoir les retirer ensuite)
+function waTo(d,l){if(!d||!d.set||(l!=="fr"&&l!=="en"))return;const A=new Set(waGet()[l]||[]);if(!d.wa)d.wa=new Set();let ch=false;
+ for(const w of [...d.wa])if(!A.has(w)){d.set.delete(w);d.wa.delete(w);ch=true}
+ for(const w of A)if(/^[a-z]{2,10}$/.test(w)&&!d.set.has(w)){d.set.add(w);d.wa.add(w);ch=true}
+ if(ch)d.list=[...d.set]}
+const waBase=(d,w)=>!!(d&&d.set&&d.set.has(w)&&!(d.wa&&d.wa.has(w)));
+function waApplyAll(){["fr","en"].forEach(l=>{try{waTo(D[l],l)}catch(e){}})}
+async function waLoad(force){if(!sb)return;if(!force&&Date.now()-waAt<300000)return;if(waBusy)return waBusy;waAt=Date.now();
+ waBusy=(async()=>{try{const r=await sb.rpc("words_added");if(r.error)throw r.error;const o={fr:[],en:[]};
+   (r.data||[]).forEach(x=>{if(x&&o[x.lang]&&/^[a-z]{2,10}$/.test(x.word))o[x.lang].push(x.word)});
+   WA=o;try{localStorage.setItem(WAK,JSON.stringify(o))}catch(e){}waApplyAll()}catch(e){waAt=Date.now()-240000}finally{waBusy=null}})();return waBusy}
+loadDict=(o=>async function(l){const d=await o.apply(this,arguments);try{waTo(d,l)}catch(e){}try{waLoad()}catch(e){}return d})(loadDict);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home")waLoad()}catch(e){}return r})(onShow);
+setTimeout(()=>{try{waLoad()}catch(e){}},2500);
+
+// ===== 2) signaler un mot refusé (tous les modes) =====
+const WRK="nmWrep",WRQ={};let wrN=0,wrAt=0,WRF=null,wrFAt=0;
+function wrSt(){let o=null;try{o=JSON.parse(localStorage.getItem(WRK)||"null")}catch(e){}const u=ME?ME.id:"";if(!o||o.u!==u||!Array.isArray(o.k))o={u,k:[]};return o}
+const wrDone=(w,l)=>wrSt().k.includes(l+"|"+w);
+function wrMark(w,l){const o=wrSt();if(o.k.includes(l+"|"+w))return;o.k.push(l+"|"+w);o.k=o.k.slice(-300);try{localStorage.setItem(WRK,JSON.stringify(o))}catch(e){}}
+function wrFits(w,l){const c={};(l||[]).forEach(x=>c[x]=(c[x]||0)+1);for(const x of w){if(!c[x])return false;c[x]--}return true}
+// moment de la proposition (partie du jour : sert au recomptage)
+tryL=(o=>function(a){try{const k=daily||mpr||chl||tbx||cmx;wrAt=k&&k.t0?dEl():0}catch(e){wrAt=0}return o.apply(this,arguments)})(tryL);
+// l'épreuve : c = texte du joueur, f = texte en français (pour l'Admin)
+function wrCtx(){const C=(k,n)=>({c:t(k,n),f:String(T.fr[k]||"").replace("{n}",n)});const dd=s=>{const a=String(s||"").split("-");return a[2]+"/"+a[1]};
+ if(daily){if(daily.champ)return{m:"c",...C("wrCxC")};const ok=DGM[daily.g]==="l"&&!daily.ss&&daily.day===pToday()&&(daily.g==="lf"||daily.g==="le");
+  return{m:"d",...C("wrCxD",dd(daily.day)),g:ok?daily.g:null,day:ok?daily.day:null}}
+ if(cmx)return{m:"a",...C("wrCxA")};
+ if(tbx)return{m:tbx.tn?"n":"t",...C(tbx.tn?"wrCxN":"wrCxT")};
+ if(mpr)return{m:"m",...C(isGP()?"wrCxG":"wrCxM")};
+ if(chl)return{m:"y",...C("wrCxY")};
+ if(party)return{m:"o",...C("wrCxO")};
+ if(trn)return{m:"e",...C("wrCxE")};
+ return{m:"l",...C("wrCxL")}}
+function wrBtnH(w,l,c){w=String(w||"").toLowerCase();if(!ME||!sb||!/^[a-z]{2,10}$/.test(w)||(l!=="fr"&&l!=="en"))return"";
+ if(wrDone(w,l))return'<div class="wrBx"><button class="btn wrB" disabled>'+t("wrSent")+"</button></div>";
+ const id="w"+(++wrN);WRQ[id]={w,l,c:c||wrCtx(),tm:wrAt};
+ return'<div class="wrBx"><button class="btn wrB" data-wrep="'+id+'">'+WRIC+esc(t("wrB"))+'</button><p class="wrH">'+esc(t("wrH"))+"</p></div>"}
+// Chasse aux mots : sous le mot refusé (solo, partie du jour, multijoueur, tour par tour, tournoi, duels…)
+xL=(o=>function(){let h=o.apply(this,arguments);try{const r=rounds&&rounds[0];if(tried&&!best&&r&&wrFits(tried,r.l)){const b=wrBtnH(tried,dl);
+ if(b){const i=h.indexOf('class="ecap'),j=i<0?-1:h.indexOf("</span></div>",i);h=j<0?b+h:h.slice(0,j+13)+b+h.slice(j+13)}}}catch(e){}return h})(xL);
+// Course des as : le mot refusé de l'épreuve de lettres
+cmEnd=(o=>function(){const x=cmx,c=x?wrCtx():null,r=o.apply(this,arguments);try{const rd=rounds&&rounds[0];if(x&&x.g==="a"&&x.bad&&!(rd&&rd.done)&&(!rd||wrFits(String(x.bad),rd.l))){const b=wrBtnH(x.bad,x.lg,c);if(b)$("extra").insertAdjacentHTML("beforeend",b)}}catch(e){}return r})(cmEnd);
+// Grand Prix : le mot refusé de la manche de lettres
+gpBadW=function(a){if(!mpr||over)return;mpr.bad=a;lock(true);clearInterval(timer);stopM();pending=null;
+ let b="";try{b=wrBtnH(a,dl)}catch(e){}
+ results(t("gpBad"),'<p style="text-align:center">'+t("dfYour")+' <b class="ko">'+esc(a.toUpperCase())+"</b></p>"+b+xW())};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wrep]");if(b&&!b.disabled){e.preventDefault();wrOpen(b.dataset.wrep)}});
+function wrOpen(id){const q=WRQ[id];if(!q||!ME)return;const W=q.w.toUpperCase(),d=!!q.c.g;
+ const h='<p class="wrP">'+esc(t("wrP"))+'</p><div class="wrCh"><span>'+esc(t(q.l==="fr"?"wrFr":"wrEn"))+"</span><span>"+esc(t("nLetters",q.w.length))+"</span><span>"+esc(q.c.c)+"</span></div>"+
+  '<label class="wrL" for="wrNote">'+esc(t("wrNote"))+" <small>"+esc(t("wrOpt"))+'</small></label><input class="fi" id="wrNote" maxlength="120" autocomplete="off" placeholder="'+esc(t("wrNoteP"))+'">'+
+  '<div class="wrI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4cd68a" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><div>'+t(d?"wrInfD":"wrInf")+"</div></div>"+
+  '<p class="wrF">'+esc(t("wrFoot"))+"</p>";
+ modal(t("wrT",W),h,[{l:t("wrCancel"),f:closeModal},{l:t("wrGo"),c:"p",f:()=>wrSend(id)}])}
+function wrDoneUI(w,l){wrMark(w,l);all("[data-wrep]").forEach(b=>{const q=WRQ[b.dataset.wrep];if(q&&q.w===w&&q.l===l){b.disabled=true;b.textContent=t("wrSent");b.removeAttribute("data-wrep");const p=b.nextElementSibling;if(p&&p.classList.contains("wrH"))p.remove()}})}
+async function wrSend(id){const q=WRQ[id];if(!q)return;const bt=[...$("mbtn").querySelectorAll("button")];bt.forEach(b=>b.disabled=true);
+ const note=String(($("wrNote")||{}).value||"").trim().slice(0,120);let r;
+ try{r=await sb.rpc("word_report",{p_word:q.w,p_lang:q.l,p_mode:q.c.m,p_ctx:q.c.f,p_note:note,p_game:q.c.g||null,p_day:q.c.day||null,p_time_cs:q.c.g&&q.tm?Math.max(0,Math.min(3000,Math.round(q.tm/10))):null})}catch(e){r={error:e}}
+ const say=m=>modal(t("wrT",q.w.toUpperCase()),"<p>"+esc(m)+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
+ if(!r||r.error){const m=String((r&&r.error&&(r.error.message||r.error.code))||"");return say(/word_report|function|schema|PGRST202/i.test(m)?t("wrSql"):t("wrErr"))}
+ const s=r.data;
+ if(s==="ok"||s==="okd"||s==="dup"){closeModal();wrDoneUI(q.w,q.l);toast(t("wrOk"));wrFeed(true).then(()=>{try{bellBadge()}catch(e){}});return}
+ if(s==="known"){closeModal();wrDoneUI(q.w,q.l);toast(t("wrKnown"));waLoad(true);return}
+ if(s==="limit")return say(t("wrLim"));
+ if(s==="auth")return say(t("eAuth"));
+ say(t("wrErr"))}
+
+// --- la cloche : la réponse à mes signalements (7 jours) ---
+async function wrFeed(force){if(!ME||!sb||!SESS)return;if(!force&&WRF&&WRF.id===ME.id&&Date.now()-wrFAt<180000)return;wrFAt=Date.now();
+ try{const r=await sb.rpc("word_my_reports");if(!r.error){WRF={id:ME.id,rows:r.data||[]};wrSync()}}catch(e){}}
+function wrSync(){if(!WRF)return;const pen=[];
+ WRF.rows.forEach(x=>{try{wrMark(x.word,x.lang);if(x.status==="pending")pen.push("wr|"+x.id+"|p");
+  // score recompté : le résultat gardé sur ce téléphone suit le classement
+  if(x.status==="accepted"&&x.recounted&&x.game&&x.day&&x.new_score>0){const day=String(x.day).slice(0,10),e=myD(day,x.game);
+   if(e&&e.done&&!(+e.r>0))setMy(day,x.game,{...e,r:x.new_score,x:x.word,t:(x.time_cs!=null?x.time_cs:3000)*10,sent:1})}}catch(e){}});
+ try{if(pen.length)blMark(pen)}catch(e){}}
+function wrShow(x){const W=String(x.word).toUpperCase(),lg=x.lang==="en"?"EN":"FR";let h,b=[{l:t("ok"),c:"p",f:closeModal}];
+ if(x.status==="accepted"){h=t("wrAccM",esc(W),lg)+(x.recounted?t("wrRecM",x.new_score):"");
+  if(x.recounted&&x.game&&x.day){const off=Math.max(0,Math.round(cmDays(String(x.day).slice(0,10),pToday())));if(off<RKN)b=[{l:t("ok"),f:closeModal},{l:t("wrSeeRk"),c:"p",f:()=>{closeModal();rank(x.game,off)}}]}}
+ else if(x.status==="refused")h=t("wrRefM",esc(W))+(x.reason?t("wrWhy",esc(x.reason)):"");
+ else h=t("wrPenM",esc(W));
+ modal(t(x.status==="accepted"?"wrAccT":x.status==="refused"?"wrRefT":"wrPenT"),h,b)}
+bellItems=(o=>function(){const A=o.apply(this,arguments);try{if(ME&&WRF&&WRF.id===ME.id){const lim=Date.now()-7*86400000;
+ WRF.rows.forEach(x=>{const at=x.decided_at||x.created_at;if(!at||Date.parse(at)<lim)return;const W=String(x.word).toUpperCase(),lg=x.lang==="en"?"EN":"FR",go=()=>wrShow(x);
+  if(x.status==="accepted")A.push({sec:"r",k:"wr|"+x.id+"|a",e:"✅",t:t("wrAccT"),s:t("wrAccS",W,lg)+(x.recounted?" · "+t("wrRec",x.new_score):"")+" · "+blAgo(at),at,go});
+  else if(x.status==="refused")A.push({sec:"r",k:"wr|"+x.id+"|r",e:"🚫",t:t("wrRefT"),s:W+(x.reason?" : "+x.reason:"")+" · "+blAgo(at),at,go});
+  else A.push({sec:"r",k:"wr|"+x.id+"|p",e:"🚩",t:t("wrPenT"),s:t("wrPenS",W)+" · "+blAgo(at),at,go})})}}catch(e){}return A})(bellItems);
+openBell=(o=>async function(){const r=o.apply(this,arguments);try{await wrFeed(true);if(!$("bellP").classList.contains("hide")){const prev=blSnap;blSnap=new Set([...(prev||[]),...bellItems().filter(x=>!blSeen(x.k)).map(x=>x.k)]);bellRender()}}catch(e){}return r})(openBell);
+openBell.tok=0;
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"&&ME)wrFeed().then(()=>{try{bellBadge()}catch(e){}})}catch(e){}return r})(onShow);
+
+// ===== 3) Admin › Mots : signalements, ajout, mots ajoutés =====
+let WD=null,wdSub="r",wdLg="fr",wdRc={},wdChkTok=0,wdChkT=0,wdNAt=0;
+const wdErr=e=>{const m=String((e&&(e.message||e.code))||e||"");return/adm_word|function|schema|PGRST202/i.test(m)?t("wdSql"):t("admErr")};
+function wdBadge(){const n=WD&&WD.reports?WD.reports.length:0,v=n?(n>9?"9+":String(n)):null;
+ const tb=document.querySelector('#admTabs [data-ad="wd"]'),hb=$("admB");[tb,hb].forEach(el=>{if(!el)return;if(v)el.setAttribute("data-wn",v);else el.removeAttribute("data-wn")})}
+async function wdCount(force){if(!admIs()||!sb||!SESS)return;if(!force&&Date.now()-wdNAt<120000)return;wdNAt=Date.now();try{WD=await admRpc("adm_words");wdBadge()}catch(e){}}
+(()=>{const tb=$("admTabs");if(!tb||tb.querySelector('[data-ad="wd"]'))return;const b=document.createElement("button");b.className="btn";b.dataset.ad="wd";b.textContent=t("wdTab");b.onclick=()=>admTab("wd");tb.appendChild(b)})();
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{const b=document.querySelector('#admTabs [data-ad="wd"]');if(b)b.textContent=t("wdTab")}catch(e){}return r})(applyLang);
+admTab=(o=>function(k){if(k!=="wd")return o.apply(this,arguments);ADT=k;all("#admTabs .btn").forEach(b=>b.classList.toggle("on",b.dataset.ad===k));admWd()})(admTab);
+openAdm=(o=>function(){const r=o.apply(this,arguments);try{wdCount(true)}catch(e){}return r})(openAdm);
+$("admB").onclick=openAdm;
+admUI=(o=>function(){const r=o.apply(this,arguments);try{if(admIs())wdCount();else wdBadge()}catch(e){}return r})(admUI);
+async function admWd(keep){const el=$("admC"),k=++ADTOK;if(!keep||!WD)admBusy(el);
+ try{WD=await admRpc("adm_words")}catch(e){if(k===ADTOK)el.innerHTML='<p class="dnote">'+esc(wdErr(e))+"</p>";return}
+ if(k!==ADTOK)return;wdNAt=Date.now();wdBadge();wdDraw()}
+const wdDate=iso=>{try{return new Date(iso).toLocaleDateString(L==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"2-digit",timeZone:"Europe/Paris"})}catch(e){return""}};
+function wdDraw(){const el=$("admC");if(!el||ADT!=="wd"||!WD)return;const R=WD.reports||[];
+ let h='<div class="row tabs wdTabs"><button class="btn'+(wdSub==="r"?" on":"")+'" data-wds="r">'+esc(t("wdR",R.length))+'</button><button class="btn'+(wdSub==="a"?" on":"")+'" data-wds="a">'+esc(t("wdA"))+'</button><button class="btn'+(wdSub==="l"?" on":"")+'" data-wds="l">'+esc(t("wdL"))+"</button></div>";
+ h+=wdSub==="r"?wdRepH(R):wdSub==="a"?wdAddH():wdListH(WD.words||[],0);
+ el.innerHTML=h;
+ all("[data-wds]").forEach(b=>b.onclick=()=>{wdSub=b.dataset.wds;wdDraw()});
+ if(wdSub==="a")wdAddBind()}
+const DICIC='<span aria-hidden="true" style="font-size:20px">📖</span>';
+function wdRepH(R){if(!R.length)return'<p class="dnote" style="text-align:center;margin-top:18px">'+esc(t("wdNone"))+"</p>";
+ return R.map((x,i)=>{const key=x.lang+"|"+x.word;if(wdRc[key]==null)wdRc[key]=true;
+  const notes=(x.notes||[]).map(n=>"<q>"+esc(n)+"</q>").join("<br>");
+  return'<div class="wdC"><div class="wdT"><b>'+esc(String(x.word).toUpperCase())+'</b><span><i class="l">'+(x.lang==="en"?"EN":"FR")+"</i><i>×"+(x.n|0)+"</i></span></div>"+
+   '<div class="wdM">'+esc(x.ctx||"—")+" · "+esc(x.who||"?")+" · "+esc(wdDate(x.first))+(notes?"<br>"+notes:"")+"</div>"+
+   (x.daily?'<button class="wdSw'+(wdRc[key]?" on":"")+'" data-wdsw="'+i+'" role="switch" aria-checked="'+(wdRc[key]?"true":"false")+'"><span>'+esc(t("wdRc"))+"</span><i></i></button>":"")+
+   '<div class="wdBt"><button class="btn wdD" data-wdd="'+i+'" aria-label="'+esc(t("wdDic"))+'">'+DICIC+'</button><button class="btn wdX" data-wdx="'+i+'">'+esc(t("wdRef"))+'</button><button class="btn wdOk" data-wdo="'+i+'">'+esc(t("wdAcc"))+"</button></div></div>"}).join("")}
+$("admC").addEventListener("click",ev=>{if(ADT!=="wd"||!WD)return;const R=WD.reports||[],gt=a=>{const b=ev.target.closest("["+a+"]");return b?R[+b.getAttribute(a)]:null};
+ let x;
+ if((x=gt("data-wdsw"))){const key=x.lang+"|"+x.word;wdRc[key]=!wdRc[key];const b=ev.target.closest("[data-wdsw]");b.classList.toggle("on",wdRc[key]);b.setAttribute("aria-checked",wdRc[key]?"true":"false");return}
+ if((x=gt("data-wdd")))return showDef(x.word,x.lang);
+ if((x=gt("data-wdo")))return wdAccept(x.word,x.lang,!!(x.daily&&wdRc[x.lang+"|"+x.word]),ev.target.closest("button"));
+ if((x=gt("data-wdx")))return wdRefuse(x.word,x.lang);
+ const rm=ev.target.closest("[data-wdrm]");if(rm){const a=rm.dataset.wdrm.split("|");return wdRemove(a[1],a[0])}});
+async function wdAccept(w,l,rc,btn){if(btn)btn.disabled=true;let r;
+ try{r=await admRpc("adm_word_add",{p_word:w,p_lang:l,p_recount:!!rc})}catch(e){if(btn)btn.disabled=false;return modal(t("admT"),"<p>"+esc(wdErr(e))+"</p>",[{l:t("ok"),c:"p",f:closeModal}])}
+ const W=String(w).toUpperCase(),n=r&&r.recounted|0;toast(n?t("wdAccOkR",W,n):t("wdAccOk",W));
+ waLoad(true);admWd(true)}
+function wdRefuse(w,l){const W=String(w).toUpperCase(),RS=["wdR1","wdR2","wdR3","wdR4"].map(k=>t(k));let cur=0;
+ const draw=()=>'<p class="dnote" style="margin-top:0">'+esc(t("wdRefH"))+'</p><div class="wdRs">'+RS.map((s,i)=>'<button class="'+(cur===i?"on":"")+'" data-wdrs="'+i+'">'+esc(s)+"</button>").join("")+
+  '<button class="'+(cur===-1?"on":"")+'" data-wdrs="-1">'+esc(t("wdRefO"))+'</button></div><input class="fi'+(cur===-1?"":" hide")+'" id="wdRsT" maxlength="140" autocomplete="off" placeholder="'+esc(t("wdRefP"))+'">';
+ const bind=()=>all("[data-wdrs]").forEach(b=>b.onclick=()=>{const v=$("wdRsT")?$("wdRsT").value:"";cur=+b.dataset.wdrs;$("mb").innerHTML=draw();bind();const i=$("wdRsT");if(i){i.value=v;if(cur===-1)i.focus()}});
+ modal(t("wdRefT",W),draw(),[{l:t("wrCancel"),f:closeModal},{l:t("wdRef"),c:"p",f:async()=>{const reason=cur===-1?String(($("wdRsT")||{}).value||"").trim():RS[cur];if(!reason){const i=$("wdRsT");if(i)i.focus();return}
+  const bt=[...$("mbtn").querySelectorAll("button")];bt.forEach(b=>b.disabled=true);
+  try{await admRpc("adm_word_refuse",{p_word:w,p_lang:l,p_reason:reason})}catch(e){bt.forEach(b=>b.disabled=false);return toast(wdErr(e))}
+  closeModal();toast(t("wdRefOk",W));admWd(true)}}]);bind()}
+function wdListH(Wl,max){const fr=Wl.filter(x=>x.lang==="fr").length,en=Wl.length-fr,L2=max?Wl.slice(0,max):Wl;
+ let h='<div class="wdLh"><b>'+esc(t(max?"wdLast":"wdL"))+"</b><span>"+esc(t("wdCnt",fr,en))+"</span></div>";
+ if(!Wl.length)return h+'<p class="dnote">'+esc(t("wdEmpty"))+"</p>";
+ return h+L2.map(x=>'<div class="wdW"><b>'+esc(String(x.word).toUpperCase())+"</b><span>"+(x.lang==="en"?"EN":"FR")+" · "+esc(t(x.source==="report"?"wdSrcR":"wdSrcM"))+" · "+esc(wdDate(x.at))+'</span><button class="btn" data-wdrm="'+esc(x.lang+"|"+x.word)+'">'+esc(t("wdRm"))+"</button></div>").join("")}
+function wdRemove(w,l){const W=String(w).toUpperCase();
+ modal(t("wdRm")+" "+W,t("wdRmQ",esc(W)),[{l:t("wrCancel"),f:closeModal},{l:t("wdRm"),c:"p",f:async()=>{
+  try{await admRpc("adm_word_remove",{p_word:w,p_lang:l})}catch(e){closeModal();return toast(wdErr(e))}
+  closeModal();toast(t("wdRmOk",W));waLoad(true);admWd(true)}}])}
+// --- ajouter un mot à la main ---
+function wdAddH(){return'<div class="wdF"><label for="wdW">'+esc(t("wdNew"))+'</label><input class="fi wdIn" id="wdW" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
+ '<div class="seg"><button class="btn'+(wdLg==="fr"?" on":"")+'" data-wdl="fr">'+esc(t("wdFr"))+'</button><button class="btn'+(wdLg==="en"?" on":"")+'" data-wdl="en">'+esc(t("wdEn"))+"</button></div>"+
+ '<div class="wdK" id="wdK"></div><div id="wdRcB"></div><button class="btn p mb" id="wdGo" disabled>'+esc(t("wdGo"))+"</button></div>"+wdListH(WD.words||[],5)}
+let wdCk=null;
+function wdAddBind(){const i=$("wdW");if(!i)return;i.value=wdCk&&wdCk.raw||"";
+ i.oninput=()=>{clearTimeout(wdChkT);wdChkT=setTimeout(wdCheck,300)};
+ all("[data-wdl]").forEach(b=>b.onclick=()=>{wdLg=b.dataset.wdl;all("[data-wdl]").forEach(x=>x.classList.toggle("on",x===b));wdCheck()});
+ $("wdGo").onclick=async()=>{const c=wdCk;if(!c||!c.can)return;const g=$("wdGo");g.disabled=true;let r;
+  try{r=await admRpc("adm_word_add",{p_word:c.w,p_lang:c.l,p_recount:!!(c.fit&&c.today>0&&c.rc)})}catch(e){g.disabled=false;return modal(t("admT"),"<p>"+esc(wdErr(e))+"</p>",[{l:t("ok"),c:"p",f:closeModal}])}
+  const W=c.w.toUpperCase(),n=r&&r.recounted|0;toast(r&&r.status==="exists"?t("wdAdded"):n?t("wdAccOkR",W,n):t("wdAccOk",W));wdCk=null;waLoad(true);admWd(true)};
+ wdCheck()}
+async function wdCheck(){const i=$("wdW"),K=$("wdK");if(!i||!K)return;const tok=++wdChkTok,raw=i.value,w=raw.trim().toLowerCase(),l=wdLg;
+ const P=(c,ic,s)=>'<p class="'+c+'"><i>'+ic+"</i>"+esc(s)+"</p>";const go=$("wdGo"),RB=$("wdRcB");
+ wdCk={raw,w,l,can:false};go.disabled=true;RB.innerHTML="";
+ if(!w){K.innerHTML="";return}
+ if(!/^[a-z]{2,10}$/.test(w)){K.innerHTML=P("n","✗",t("wdFmtKo"));return}
+ K.innerHTML=P("y","✓",t("wdFmt",w.length))+P("m","…",t("wdChkLd"));
+ let d=null,ck=null;try{d=await loadDict(l)}catch(e){}
+ try{ck=await admRpc("adm_word_check",{p_word:w,p_lang:l})}catch(e){ck={err:wdErr(e)}}
+ if(tok!==wdChkTok)return;
+ let h=P("y","✓",t("wdFmt",w.length));const inB=waBase(d,w),added=!!(ck&&ck.added)||(waGet()[l]||[]).includes(w);
+ h+=inB?P("n","✗",t("wdIn")):added?P("n","✗",t("wdAdded")):P("y","✓",t("wdOut"));
+ const today=ck&&!ck.err?ck.today|0:0;let fit=false;
+ if(ck&&ck.err)h+=P("n","!",ck.err);
+ else{h+=today?P("w","!",today>1?t("wdTdN",today):t("wdTd1")):P("m","·",t("wdTd0"));if(ck.reports|0)h+=P("w","!",t("wdRp",ck.reports|0))}
+ try{const dg=genDaily(pToday(),l==="fr"?"lf":"le");fit=!!(dg&&dg.l&&wrFits(w,dg.l))}catch(e){}
+ K.innerHTML=h;wdCk={raw,w,l,can:!inB&&!added&&!(ck&&ck.err),today,fit,rc:true};go.disabled=!wdCk.can;
+ if(wdCk.can&&today&&fit){RB.innerHTML='<button class="wdSw on" id="wdRcS" role="switch" aria-checked="true"><span>'+esc(t("wdRc"))+"</span><i></i></button>";
+  $("wdRcS").onclick=()=>{wdCk.rc=!wdCk.rc;const s=$("wdRcS");s.classList.toggle("on",wdCk.rc);s.setAttribute("aria-checked",wdCk.rc?"true":"false")}}}
+
+// ===== 4) Statistiques › Palmarès › Médailles : palmarès général sous « Ma semaine » =====
+let pqSc="all",pqN=30,pqI=0,pqTok=0;const PQC={},PQ0="2026-11-03";
+async function pqFetch(from,to,sc){const k=[from,to,sc,ME?ME.id:""].join("|"),c=PQC[k];if(c&&Date.now()-c.at<90000)return c.v;
+ const r=await sb.rpc("palm_medals",{p_from:from,p_to:to,p_scope:sc});if(r.error)throw r.error;const v=r.data||[];PQC[k]={at:Date.now(),v};return v}
+palLoad=(o=>async function(){if(palK!=="m")return o.apply(this,arguments);const r=await o.apply(this,arguments);try{pqMount()}catch(e){}return r})(palLoad);
+function pqMount(){const L2=$("palL");if(!L2||palK!=="m")return;L2.querySelectorAll(":scope>[data-mdg]").forEach(b=>b.remove());
+ [...L2.children].forEach(c=>{if(c.tagName==="P"&&c.classList.contains("dnote")&&c.textContent===t("mdPick"))c.remove()});
+ let w=$("pmW");if(!w){w=document.createElement("div");w.id="pmW";w.className="palc pmw";L2.appendChild(w)}pqLoad()}
+const pqMd=(c,n)=>'<span class="pmM"><i class="'+c+'"></i>'+n+"</span>";
+async function pqLoad(){const el=$("pmW");if(!el)return;const tok=++pqTok,to=addDay(pToday(),-1),from=pqN?addDay(to,-(pqN-1)):PQ0,G=DG,gi=((pqI%8)+8)%8,g=gi?G[gi-1]:null;
+ const CHL='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',CHR=CHL.replace('d="M15 6l-6 6 6 6"','d="M9 6l6 6-6 6"');
+ let h="<h3>"+esc(t("pmH"))+'</h3><div class="seg pmS"><button class="btn'+(pqSc==="friends"?" on":"")+'" data-pms="friends">'+esc(t("pmFr"))+'</button><button class="btn'+(pqSc==="all"?" on":"")+'" data-pms="all">'+esc(t("pmAllS"))+"</button></div>"+
+  '<div class="seg pmPer"><button class="btn'+(pqN===7?" on":"")+'" data-pmn="7">'+esc(t("pm7"))+'</button><button class="btn'+(pqN===30?" on":"")+'" data-pmn="30">'+esc(t("pm30"))+'</button><button class="btn'+(!pqN?" on":"")+'" data-pmn="0">'+esc(t("pmEver"))+"</button></div>"+
+  '<div class="pmNv"><button data-pmg="-1" aria-label="'+esc(t("pmPrev"))+'">'+CHL+"</button><div><b>"+esc(g?nameOf(g):t("pmAll"))+"</b><small>"+(gi+1)+' / 8</small></div><button data-pmg="1" aria-label="'+esc(t("pmNext"))+'">'+CHR+"</button></div>"+
+  '<p class="pmNo">'+esc(t("pmNote"))+(pqN?"":" · "+esc(t("pmEverN")))+'</p><div id="pmB"><p class="dnote">'+esc(t("rkLoad"))+"</p></div>";
+ el.innerHTML=h;
+ el.querySelectorAll("[data-pms]").forEach(b=>b.onclick=()=>{pqSc=b.dataset.pms;pqLoad()});
+ el.querySelectorAll("[data-pmn]").forEach(b=>b.onclick=()=>{pqN=+b.dataset.pmn;pqLoad()});
+ el.querySelectorAll("[data-pmg]").forEach(b=>b.onclick=()=>{pqI=(gi+(+b.dataset.pmg)+8)%8;pqLoad()});
+ const B=$("pmB");
+ if(pqSc==="friends"&&!ME){B.innerHTML='<p class="dnote">'+t("rkFrG")+'</p><button class="btn p mb" id="pmSu">'+t("signup")+"</button>";$("pmSu").onclick=()=>goAuth("signupP","palP");return}
+ if(!sb||from>to){B.innerHTML='<p class="dnote">'+esc(t(from>to?"mdNone":"mdErr"))+"</p>";return}
+ let rows;try{rows=await pqFetch(from,to,pqSc==="friends"?"friends":"all")}catch(e){if(tok===pqTok&&$("pmB"))$("pmB").innerHTML='<p class="dnote">'+esc(t("mdErr"))+"</p>";return}
+ if(tok!==pqTok||!$("pmB"))return;
+ const m={};rows.forEach(x=>{if(g&&x.game!==g)return;const k=x.pseudo,o=m[k]||(m[k]={p:x.pseudo,g:0,s:0,b:0,me:false});o.g+=x.g|0;o.s+=x.s|0;o.b+=x.b|0;if(x.me)o.me=true});
+ const A=Object.values(m).filter(x=>x.g+x.s+x.b>0).sort((x,y)=>y.g-x.g||y.s-x.s||y.b-x.b||x.p.localeCompare(y.p));
+ A.forEach((x,i)=>{x.pos=i&&x.g===A[i-1].g&&x.s===A[i-1].s&&x.b===A[i-1].b?A[i-1].pos:i+1});
+ if(!A.length){$("pmB").innerHTML='<p class="dnote" style="text-align:center">'+esc(t("mdNone"))+"</p>";return}
+ const P3=A.slice(0,3),ord=[P3[1],P3[0],P3[2]].filter(Boolean),M=x=>pqMd("g",x.g)+pqMd("s",x.s)+pqMd("b",x.b);
+ let b='<div class="pmP">'+ord.map(x=>{const k=Math.min(3,x.pos);return'<div class="'+(x.me?"me":"")+'"><div class="n">'+esc(x.p)+'</div><div class="m">'+M(x)+'</div><div class="k k'+k+'">'+x.pos+"</div></div>"}).join("")+"</div>";
+ b+=A.slice(3).map(x=>'<div class="pmR'+(x.me?" me":"")+'"><span>'+x.pos+"</span><b>"+esc(x.p)+"</b>"+M(x)+"</div>").join("");
+ $("pmB").innerHTML=b}
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{if($("pmW")&&palK==="m"&&!$("palP").classList.contains("hide"))pqLoad()}catch(e){}return r})(applyLang);
 </script>
 </body></html>
