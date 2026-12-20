@@ -957,6 +957,7 @@ $("again").onclick=replay;$("next").onclick=()=>{if(tbx)return tbGoNext();if(cmx
 const DU={fr:"https://cdn.jsdelivr.net/npm/an-array-of-french-words@2/index.json",en:"https://cdn.jsdelivr.net/npm/an-array-of-english-words@2/index.json"};
 const ALL=new Set(Object.values(W).flat()),D={};
 async function loadDict(l){if(D[l])return D[l];let ok=true,set=new Set(l==="fr"?Object.values(F).flat():ALL);
+ // ordre des fichiers assets/dict-*.txt (20/12/2026) : mots courants par fréquence, puis mots rares de A à Z, puis mots grossiers ; cet ordre sert aux exemples des résultats
  // français (v20) : la liste du jeu (assets/dict-fr.txt) ne contient plus les verbes conjugués ;
  // la grande liste en ligne ne sert plus qu'à retrouver les accents des mots
  if(l==="fr"){const big=fetch(DU.fr).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{splB(a);return a}).catch(()=>null);
@@ -1004,7 +1005,7 @@ function bestWords(l,list){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);let m=0,out
 // résultats du Mot le plus long (v20) : meilleur(s) mot(s) puis 3 exemples par nombre de lettres, jusqu'à 5 lettres
 function exL(l,list,lg){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);const by={};
  for(const w of list){if(w.length<3)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
- const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat())),pick=n=>(by[n]||[]).sort((a,b)=>(CM.has(b)-CM.has(a))||a.localeCompare(b));
+ const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat())),pick=n=>(by[n]||[]).sort((a,b)=>CM.has(b)-CM.has(a));
  let m=0;for(const n in by)m=Math.max(m,+n);if(!m)return{b:[],h:""};const b=pick(m).slice(0,5);
  let h='<p style="text-align:center">'+t("bestOf")+" <b>"+b.map(w=>wdH(w,lg)).join(", ")+"</b> ("+m+")</p>";
  for(let n=m-1;n>=3;n--){const a=pick(n).slice(0,3);if(a.length)h+='<p style="text-align:center;margin:2px 0">'+t("lets",n)+" : "+a.map(w=>wdH(w,lg)).join(", ")+"</p>"}
@@ -1186,7 +1187,7 @@ async function solL(day,g,tok){const d=genDaily(day,g),lg=DGL[g],dc=await loadDi
  const c={};d.l.forEach(x=>c[x]=(c[x]||0)+1);const fits=w=>{const k={...c};for(const ch of w){if(!k[ch])return false;k[ch]--}return true};
  const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat())),by={};
  for(const w of new Set(dc.list.concat(d.w))){if(w.length>=5&&fits(w))(by[w.length]=by[w.length]||[]).push(w)}
- const pick=n=>(by[n]||[]).sort((a,b)=>(CM.has(b)-CM.has(a))||a.localeCompare(b));
+ const pick=n=>(by[n]||[]).sort((a,b)=>CM.has(b)-CM.has(a));
  const top=[d.w].concat(pick(10).filter(w=>w!==d.w)).slice(0,5);
  let h="<p>"+t("longest")+'</p><div class="wl">'+top.map(w=>wdH(w,lg,"c")).join("")+"</div><p>"+t("examples")+"</p>";
  for(let n=9;n>=5;n--){const a=pick(n).slice(0,6);if(a.length)h+='<p style="margin:6px 0 2px">'+t("lets",n)+'</p><div class="wl">'+a.map(w=>wdH(w,lg)).join("")+"</div>"}
@@ -7107,7 +7108,7 @@ Object.assign(T.en,{mV:"Translation challenge",nV:"Translation challenge",dfVHfr
 // IMPORTANT pour les prochaines versions : si un fichier de assets/ est ajouté ou modifié,
 // mettre à jour sa ligne ici (empreinte = 8 premiers caractères du sha1 du fichier).
 // sw.js, lui, n'a pas besoin d'être modifié.
-const OFFL=[["assets/son-bonne-reponse.mp3","56bfb1a8",16345],["assets/son-cible.mp3","091f2f31",32018],["assets/son-tirage.mp3","4c852725",2552],["assets/dict-en.txt","af5b2c02",1705221],["assets/dict-fr.txt","ae1bea7c",759786]];
+const OFFL=[["assets/son-bonne-reponse.mp3","56bfb1a8",16345],["assets/son-cible.mp3","091f2f31",32018],["assets/son-tirage.mp3","4c852725",2552],["assets/dict-en.txt","626e34b0",1705221],["assets/dict-fr.txt","fe9c3d94",925511]];
 const OFFX=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
 Object.assign(T.fr,{offNet:"📴 Connexion internet requise",netOff:"📴 Hors connexion : les modes solo restent jouables.",netQ1:"⏳ 1 partie en attente d'envoi",netQn:"⏳ {n} parties en attente d'envoi",netQh:"(envoi automatique au retour d'internet)",netSent:"✅ Parties hors connexion envoyées",
  ofProg:"⬇️ Préparation du mode hors connexion… {n} %",ofOk:"✅ Jouable hors connexion",ofKo:"⚠️ Mode hors connexion incomplet (nouvel essai à la prochaine ouverture)",copy:"© 2026 NumériMots – Tous droits réservés",reload:"🔄 Recharger le jeu",reloadGo:"Recharger",
@@ -7844,7 +7845,7 @@ Object.assign(T.fr,{legL:"⚖️ Mentions légales",legT:"Mentions légales et c
 <p><b>GitHub, Inc.</b> (service GitHub Pages)<br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>github.com</p>
 <p>Comptes et résultats : <b>Supabase, Inc.</b> (supabase.com)</p>
 <h3>📚 Crédits</h3>
-<p><b>Listes de mots</b> : an-array-of-french-words et an-array-of-english-words, © Zeke Sikelianos, sous licence MIT, dérivées de la liste de mots de Letterpress. Texte de la licence : fichier assets/lisezmoi.txt.</p>
+<p><b>Listes de mots</b> : an-array-of-french-words et an-array-of-english-words, © Zeke Sikelianos, sous licence MIT, dérivées de la liste de mots de Letterpress. Texte de la licence : fichier assets/lisezmoi.txt. Compléments et vérifications : dictionnaire orthographique Grammalecte (Olivier R., licence MPL 2.0) et Wiktionnaire (CC BY-SA). Ordre de fréquence : FrequencyWords (Hermit Dave, CC BY-SA 4.0).</p>
 <p><b>Définitions</b> : Wiktionnaire et Wiktionary, sous licence CC BY-SA ; la source est indiquée avec chaque définition.</p>
 <p><b>Bibliothèque</b> : supabase-js (licence MIT), chargée depuis jsDelivr.</p>
 <h3>©️ Propriété</h3>
@@ -7858,7 +7859,7 @@ Object.assign(T.en,{legL:"⚖️ Legal notice",legT:"Legal notice and credits",
 <p><b>GitHub, Inc.</b> (GitHub Pages service)<br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA<br>github.com</p>
 <p>Accounts and results: <b>Supabase, Inc.</b> (supabase.com)</p>
 <h3>📚 Credits</h3>
-<p><b>Word lists</b>: an-array-of-french-words and an-array-of-english-words, © Zeke Sikelianos, MIT licence, derived from the Letterpress word list. Licence text: file assets/lisezmoi.txt.</p>
+<p><b>Word lists</b>: an-array-of-french-words and an-array-of-english-words, © Zeke Sikelianos, MIT licence, derived from the Letterpress word list. Licence text: file assets/lisezmoi.txt. Additions and checks: Grammalecte spelling dictionary (Olivier R., MPL 2.0) and French Wiktionary (CC BY-SA). Frequency order: FrequencyWords (Hermit Dave, CC BY-SA 4.0).</p>
 <p><b>Definitions</b>: Wiktionnaire and Wiktionary, CC BY-SA licence; the source is shown with each definition.</p>
 <p><b>Library</b>: supabase-js (MIT licence), loaded from jsDelivr.</p>
 <h3>©️ Ownership</h3>
@@ -7994,10 +7995,11 @@ gAns=(o=>function(){o.apply(this,arguments);const r=rounds&&rounds[queue[cur]];i
 applyLang=(f=>function(){f.apply(this,arguments);lyUI()})(applyLang);
 
 // --- écrans de résultats ---
+// exemples (20/12/2026) : mots du Sprint final d'abord, puis dans l'ordre des fichiers dict-fr.txt et dict-en.txt, où les mots les plus courants sont en tête
 const a3T=(w,c)=>'<div class="ewt'+(c?" "+c:"")+'">'+String(w).toUpperCase().split("").map(x=>"<i>"+esc(x)+"</i>").join("")+"</div>";
 function a3Ex(l,list,lg){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);const by={};
  for(const w of list){if(w.length<3)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok)(by[w.length]=by[w.length]||[]).push(w)}
- const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat()));for(const n in by)by[n].sort((a,b)=>(CM.has(b)-CM.has(a))||a.localeCompare(b));return by}
+ const CM=CMN[lg]||(CMN[lg]=new Set(Object.values(lg==="fr"?F:W).flat()));for(const n in by)by[n].sort((a,b)=>CM.has(b)-CM.has(a));return by}
 function a3ExH(by,mine,lg){const ks=Object.keys(by).map(Number).sort((a,b)=>b-a);if(!ks.length)return'<p class="dnote">'+t("a3NoEx")+"</p>";
  return'<div class="exh"><b>'+t("a3Ex")+"</b><small>"+t("a3ExH")+"</small></div>"+ks.map((n,i)=>{const mx=i?3:4;let a=by[n].slice(0,mx);if(mine&&mine.length===n)a=[mine].concat(by[n].filter(w=>w!==mine)).slice(0,mx);
   return'<div class="exr"><span class="exn'+(i===0?" b":mine&&mine.length===n?" y":"")+'">'+n+'</span><span class="exw">'+a.map(w=>wdH(w,lg,w===mine?"me":"")).join("")+"</span></div>"}).join("")}
