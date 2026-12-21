@@ -8690,7 +8690,7 @@ Object.assign(T.fr,{wkProv:"⏳ = points d'aujourd'hui : les bonus de podium peu
 Object.assign(T.en,{wkProv:"⏳ = today's points: podium bonuses can still change until midnight.",wkProvD:"⏳ provisional until midnight"});
 applyLang=(o=>function(){const r=o.apply(this,arguments);const c=$("clr");if(c)c.setAttribute("aria-label",t("clrW"));return r})(applyLang);
 {const c=$("clr");if(c)c.setAttribute("aria-label",t("clrW"))}
-const wkTi=()=>WKL&&WKL.cur?cmDays(WKL.mon,pToday()):-1;
+const wkTi=()=>WKL&&WKL.cur&&WKL.mon<"2026-12-21"?cmDays(WKL.mon,pToday()):-1;
 function wkProv(){const L=$("rkL"),ti=wkTi();if(rkG!=="wk"||!L||!WKL||ti<0||ti>6||!L.querySelector(".wkr")||L.querySelector(".wkpv"))return;
  const h=L.querySelector(".wkh");if(h)h.insertAdjacentHTML("afterend",'<p class="dnote wkpv">'+t("wkProv")+"</p>");
  L.querySelectorAll("[data-wi]").forEach(r=>{const x=WKL.list[+r.dataset.wi],b=r.querySelector("small b");if(x&&b&&((x.days||[])[ti]|0)>0)b.insertAdjacentText("beforeend"," ⏳")})}
@@ -12058,5 +12058,44 @@ async function rvSrv(){if(rvSrvB)return;try{if(!ME||!sb||!SESS)return;const w=ad
 rvMark=(f=>function(k){const r=f.apply(this,arguments);try{if(String(k).startsWith("w|"))setTimeout(rvSrv,300)}catch(e){}return r})(rvMark);
 renderD=(o=>function(){const r=o.apply(this,arguments);try{rvSrv()}catch(e){}return r})(renderD);
 setTimeout(rvSrv,8000);
+
+// ===== Barème à 30 points (championnat n°6, dès le lundi 21/12/2026, lundi compris) : textes, fenêtre d'annonce, nouveauté =====
+{const fr0="<p>Chaque épreuve jouée rapporte <b>1 point</b>, plus un bonus pour le podium (avec une réponse valable) : <b>+3</b> au 1er, <b>+2</b> au 2e, <b>+1</b> au 3e.</p><p>Égalité de points : le plus de 1res places, puis de 2es, puis de 3es.</p>",
+ fr1="<p>Chaque épreuve jouée rapporte <b>1 point</b>, plus ton score : <b>1 point par lettre</b> en Chasse aux mots, <b>10 points</b> au Nombre cible si le compte est bon (<b>7</b> jusqu'à 5 d'écart, <b>5</b> jusqu'à 15), <b>7 points</b> pour un défi réussi. Soit <b>30 points</b> par jour au maximum.</p><p>Égalité de points : le plus de 1res places, puis de 2es, puis de 3es. La vitesse ne sert qu'à ça.</p><p>Ce barème compte depuis le championnat n°6 (21 décembre). Avant, chaque épreuve rapportait 1 point, plus +3, +2 ou +1 pour le podium.</p>",
+ en0="<p>Every round you play earns <b>1 point</b>, plus a podium bonus (with a valid answer): <b>+3</b> for 1st, <b>+2</b> for 2nd, <b>+1</b> for 3rd.</p><p>Tie on points: most 1st places, then 2nd, then 3rd.</p>",
+ en1="<p>Every round you play earns <b>1 point</b>, plus your score: <b>1 point per letter</b> in Word Hunt, <b>10 points</b> in Target Number if you hit it (<b>7</b> within 5, <b>5</b> within 15), <b>7 points</b> for a solved challenge. That's <b>30 points</b> a day at most.</p><p>Tie on points: most 1st places, then 2nd, then 3rd. That's all speed is used for.</p><p>This scoring applies since championship #6 (21 December). Before, each round earned 1 point, plus +3, +2 or +1 for the podium.</p>",
+ frR0="Chacune, jouée le jour même, rapporte <b>1 point</b>, plus un bonus pour le podium : <b>+3</b> au 1er, <b>+2</b> au 2e, <b>+1</b> au 3e. À égalité de points, le plus de 1res places l'emporte, puis de 2es, puis de 3es.",
+ frR1="Chacune, jouée le jour même, rapporte <b>1 point</b>, plus ton score : <b>1 point par lettre</b> en Chasse aux mots, <b>10, 7 ou 5 points</b> au Nombre cible (compte bon, jusqu'à 5 d'écart, jusqu'à 15), <b>7 points</b> pour un défi réussi, soit <b>30 points</b> par jour au maximum (depuis le championnat n°6, le 21 décembre). À égalité de points, le plus de 1res places l'emporte, puis de 2es, puis de 3es.",
+ enR0="Each one, played on the day itself, earns <b>1 point</b>, plus a podium bonus: <b>+3</b> for 1st, <b>+2</b> for 2nd, <b>+1</b> for 3rd. On a tie, most 1st places wins, then 2nd, then 3rd.",
+ enR1="Each one, played on the day itself, earns <b>1 point</b>, plus your score: <b>1 point per letter</b> in Word Hunt, <b>10, 7 or 5 points</b> in Target Number (hit, within 5, within 15), <b>7 points</b> for a solved challenge, so <b>30 points</b> a day at most (since championship #6, on 21 December). On a tie, most 1st places wins, then 2nd, then 3rd.";
+ T.fr.wkHow3=T.fr.wkHow3.replace(fr0,fr1);T.en.wkHow3=T.en.wkHow3.replace(en0,en1);
+ T.fr.rD=T.fr.rD.replace(frR0,frR1);T.en.rD=T.en.rD.replace(enR0,enR1)}
+Object.assign(T.fr,{bmT:"🏆 Nouveau barème du championnat",bmI:"Dès cette semaine, au championnat, <b>c'est ta performance qui compte</b>, plus ta vitesse : ton score à chaque épreuve devient tes points.",
+ bmL:"Chasse aux mots 🇫🇷",bmLv:"1 pt par lettre",bmC:"Nombre cible",bmCv:"10 · 7 · 5 pts",bmCs:"compte bon · jusqu'à 5 d'écart · jusqu'à 15",bmD:"Défi 🇫🇷",bmDv:"7 pts si réussi",bmP:"Épreuve jouée",bmPv:"+1 pt",bmM:"Maximum",bmMv:"30 pts par jour",
+ bmEx:"Exemple : un mot de 8 lettres, le compte bon et le défi réussi = 9 + 11 + 8 = <b>28 points</b>.",
+ bmS:"⏱️ La vitesse ne sert plus qu'à départager les égalités : le plus de 1res places, puis de 2es, puis de 3es.",
+ bmN:"Le nouveau barème compte depuis lundi 21 décembre : les points de lundi ont été recalculés.",bmOk:"OK",bmGo:"Voir le classement"});
+Object.assign(T.en,{bmT:"🏆 New championship scoring",bmI:"From this week, in the championship, <b>your performance counts</b>, not your speed: your score in each round becomes your points.",
+ bmL:"Word Hunt 🇫🇷",bmLv:"1 pt per letter",bmC:"Target Number",bmCv:"10 · 7 · 5 pts",bmCs:"hit · within 5 · within 15",bmD:"Challenge 🇫🇷",bmDv:"7 pts if solved",bmP:"Round played",bmPv:"+1 pt",bmM:"Maximum",bmMv:"30 pts a day",
+ bmEx:"Example: an 8-letter word, Target Number hit and the challenge solved = 9 + 11 + 8 = <b>28 points</b>.",
+ bmS:"⏱️ Speed is now only used to break ties: most 1st places, then 2nd, then 3rd.",
+ bmN:"The new scoring applies since Monday 21 December: Monday's points have been recalculated.",bmOk:"OK",bmGo:"See the standings"});
+const BM_K="nmBar30";
+NW0.push({d:"2026-12-21",e:"🏆",t:"Nouveau barème du championnat",b:"Dès cette semaine, au championnat, **c'est ta performance qui compte**, plus ta vitesse : ton score à chaque épreuve devient tes points.\n\n• Chasse aux mots 🇫🇷 : 1 point par lettre\n• Nombre cible : 10 points si le compte est bon, 7 jusqu'à 5 d'écart, 5 jusqu'à 15\n• Défi 🇫🇷 : 7 points si réussi\n• Chaque épreuve jouée : +1 point\n\nSoit 30 points par jour au maximum. La vitesse ne sert plus qu'à départager les égalités : le plus de 1res places, puis de 2es, puis de 3es.\n\nLe nouveau barème compte depuis lundi 21 décembre : les points de lundi ont été recalculés."});
+const BM_ID="h"+(NW0.length-1);
+const bmSeen=()=>{try{return !!localStorage.getItem(BM_K)}catch(e){return true}};
+nwUnread=(o=>function(){const a=o.apply(this,arguments);return bmSeen()?a:a.filter(x=>x.id!==BM_ID)})(nwUnread);
+function bmRow(a,b,s){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1)"><span>'+a+(s?'<br><small style="opacity:.7">'+s+"</small>":"")+'</span><b style="white-space:nowrap;color:#ffd84d">'+b+"</b></div>"}
+let bmT0=null;
+function bmPop(n){clearTimeout(bmT0);n=n|0;if(bmSeen()||pToday()>="2027-01-11")return;
+ if($("home").classList.contains("hide")||!$("modal").classList.contains("hide")){if(n<60)bmT0=setTimeout(()=>bmPop(n+1),1500);return}
+ try{localStorage.setItem(BM_K,"1")}catch(e){}
+ try{const x=nwAll().find(y=>y.id===BM_ID);if(x)nwRead(x)}catch(e){}
+ modal(t("bmT"),'<div class="nwE">🏆</div><p style="text-align:center;line-height:1.5;margin:0 0 10px">'+t("bmI")+"</p>"+
+  '<div style="margin:0 0 10px">'+bmRow(t("bmL"),t("bmLv"))+bmRow(t("bmC"),t("bmCv"),t("bmCs"))+bmRow(t("bmD"),t("bmDv"))+bmRow(t("bmP"),t("bmPv"))+bmRow("<b>"+t("bmM")+"</b>",t("bmMv"))+"</div>"+
+  '<p style="line-height:1.5;margin:0 0 8px">'+t("bmEx")+'</p><p style="line-height:1.5;margin:0 0 8px">'+t("bmS")+'</p><p class="dnote" style="margin:4px 0 0">'+t("bmN")+"</p>",
+  [{l:t("bmOk"),f:closeModal},{l:t("bmGo"),c:"p",f:()=>{closeModal();try{wkO=0}catch(e){}wkRank()}}])}
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){clearTimeout(bmT0);bmT0=setTimeout(()=>bmPop(0),1200)}}catch(e){}return r})(onShow);
+try{if(!$("home").classList.contains("hide"))bmT0=setTimeout(()=>bmPop(0),1200)}catch(e){}
 </script>
 </body></html>
