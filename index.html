@@ -8373,7 +8373,7 @@ $("rkL").addEventListener("click",e=>{const b=e.target.closest("[data-chw]");if(
 let chmMenuAt=0;
 renderD=(o=>function(){const r=o.apply(this,arguments);try{if(!ME)return r;const w=addDay(wkMon(pToday()),-7);if(w<WK0)return r;
  if(Date.now()-chmMenuAt>120000){chmMenuAt=Date.now();chmGet(w,true).then(()=>{if(!$("dailyP").classList.contains("hide"))renderD()})}
- const d=CHS[w]&&CHS[w].d,loc=chLoc();if(!d||d.done||!(d.me1||d.me2)||!d.m)return r;
+ const d=CHS[w]&&CHS[w].d,loc=chLoc();if(rvWkHid(w)||!d||d.done||!(d.me1||d.me2)||!d.m)return r;
  const k=d.me1?"f1":"f2",x=d.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);if(!x)return r;
  const b=$("dList")&&$("dList").querySelector('[data-rk="wk"] .sub');if(b){b.innerHTML="<b>"+t("chmYour")+"</b>";b.style.color="var(--ac)"}}catch(e){}return r})(renderD);
 // (v40) la touche Classement de la semaine ouvre toujours le classement de la semaine en cours : la carte du match des champions y est en haut
@@ -8713,6 +8713,8 @@ let whatFrom=null;
 const RVK="nmReveal";let rvBusy=false,rvTm=[];
 function rvSeen(k){try{return!!JSON.parse(localStorage.getItem(RVK)||"{}")[k]}catch(e){return false}}
 function rvMark(k){try{const o=JSON.parse(localStorage.getItem(RVK)||"{}");o[k]=1;localStorage.setItem(RVK,JSON.stringify(o))}catch(e){}}
+// (21/12/2026) rien sur la phase finale de la semaine passée tant que le joueur n'a pas découvert son classement
+function rvWkHid(w){try{return!!ME&&w===addDay(wkMon(pToday()),-7)&&!rvSeen("w|"+ME.id+"|"+w)}catch(e){return false}}
 const rvTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const rvSuf=n=>L==="fr"?(n===1?"re":"e"):(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const rvOrd=n=>n+"<sup>"+rvSuf(n)+"</sup>",rvOrdT=n=>n+rvSuf(n);
@@ -10069,7 +10071,7 @@ function bellItems(){const A=[],day=pToday(),add=o=>A.push(o);
  try{const n=ME.pending|0;if(n)add({sec:"t",k:"fr|"+n,e:"👥",t:n>1?t("bellFrN",n):t("bellFr1"),s:t("bellFrS"),go:()=>openFr()})}catch(e){}
  try{const w=addDay(wkMon(day),-7);if(w>=WK0){const d=CHS[w]&&CHS[w].d;
   if(d&&!d.done&&(d.me1||d.me2)&&d.m){const k=d.me1?"f1":"f2",loc=chLoc(),x=d.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);
-   if(x)add({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t("bellChm",(x.i|0)+1),s:t("bellChmS",(d.me1?d.p2:d.p1)||"?"),go:()=>chmOpen(w,"daily")})}
+   if(x&&!rvWkHid(w))add({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t("bellChm",(x.i|0)+1),s:t("bellChmS",(d.me1?d.p2:d.p1)||"?"),go:()=>chmOpen(w,"daily")})}
   const lw=["lf","c","df"].some(g=>{for(let i=0;i<7;i++)if(myD(addDay(w,i),g))return true;return false});
   if(lw&&!rvSeen("w|"+ME.id+"|"+w))add({sec:"r",k:"wk|"+w,e:"🏆",t:t("bellWk",wkNum(w)),s:t("bellWkS")+" · "+blAgo(addDay(w,7)),at:addDay(w,7)+"T07:00:00",go:()=>openDaily()})}}catch(e){}
  return A}
@@ -11576,10 +11578,10 @@ function pfFinHid(w,d){if(!d||!d.b)return false;if(d.nq===4){const S=pfMine4(d);
 function pfMask(f){const sv=[];try{if(ME)l3ChWeeks().forEach(w=>{const c=CHS[w];if(c&&c.d&&pfFinHid(w,c.d)){sv.push([c,c.d]);c.d={...c.d,me1:false,me2:false}}})}catch(e){}try{return f()}finally{sv.forEach(([c,d])=>{c.d=d})}}
 bellItems=(o=>function(){const A=pfMask(()=>o.apply(this,arguments));try{if(ME)l3ChWeeks().forEach(w=>{const d=CHS[w]&&CHS[w].d;if(!d||!(d.nq>=3&&d.b))return;const sf=d.nq===4;
  for(const B of pfSubs(d))if(!B.done&&(B.me1||B.me2)&&B.m){const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);
-  if(x)A.push({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t(sf?"bellSf":"bellBar",x.i%10+1),s:t("bellChmS",(B.me1?B.p2:B.p1)||"?"),go:()=>chmOpen(w,"daily")})}
+  if(x&&!rvWkHid(w))A.push({sec:"t",k:"chm|"+w+"|"+x.i,e:"⚔️",t:t(sf?"bellSf":"bellBar",x.i%10+1),s:t("bellChmS",(B.me1?B.p2:B.p1)||"?"),go:()=>chmOpen(w,"daily")})}
  const p=pfFind(w,d,0),ok=p&&(p.kind==="o"||p.kind==="o4");if(p)A.push({sec:"r",k:ok?pfOK(w):"chr|"+w+"|"+p.x.i,e:"⚔️",t:p.kind==="o"?t("bellOppR"):p.kind==="o4"?t("bellAffR"):t(sf?"bellSfR":"bellBarR",p.x.i%10+1),s:t("bellChRS"),at:new Date().toISOString(),go:()=>chmOpen(w,"daily")})})}catch(e){}return A})(bellItems);
 // menu La partie du jour : rappel quand une manche du barrage attend le joueur
-renderD=(o=>function(){const r=pfMask(()=>o.apply(this,arguments));try{if(!ME)return r;const w=addDay(wkMon(pToday()),-7),d=CHS[w]&&CHS[w].d;if(!d||!(d.nq>=3&&d.b))return r;const B=pfSubs(d).find(M=>M.me1||M.me2);
+renderD=(o=>function(){const r=pfMask(()=>o.apply(this,arguments));try{if(!ME)return r;const w=addDay(wkMon(pToday()),-7),d=CHS[w]&&CHS[w].d;if(rvWkHid(w)||!d||!(d.nq>=3&&d.b))return r;const B=pfSubs(d).find(M=>M.me1||M.me2);
  if(!B||B.done||!B.m)return r;const k=B.me1?"f1":"f2",loc=chLoc(),x=B.m.find(z=>z.st==="open"&&!z[k]&&!loc[w+"|"+z.i]);if(!x)return r;
  const b=$("dList")&&$("dList").querySelector('[data-rk="wk"] .sub');if(b){b.innerHTML="<b>"+t(d.nq===4?"bellSf":"bellBar",x.i%10+1)+"</b>";b.style.color="var(--ac)"}}catch(e){}return r})(renderD);
 
@@ -11986,5 +11988,75 @@ async function pqLoad(){const el=$("pmW");if(!el)return;const tok=++pqTok,to=add
  b+=A.slice(3).map(x=>'<div class="pmR'+(x.me?" me":"")+'"><span>'+x.pos+"</span><b>"+esc(x.p)+"</b>"+M(x)+"</div>").join("");
  $("pmB").innerHTML=b}
 applyLang=(o=>function(){const r=o.apply(this,arguments);try{if($("pmW")&&palK==="m"&&!$("palP").classList.contains("hide"))pqLoad()}catch(e){}return r})(applyLang);
+// ===== (21/12/2026) Moyennes des épreuves du jour + « Faire découvrir NumériMots » (QR code) =====
+// Chasse aux mots : longueur moyenne du mot (mot refusé = 0) · Nombre cible : écart moyen (sans les parties sans réponse)
+// Défis : pourcentage de réussite · Sprint final : nombre moyen de mots trouvés.
+// Sources : résultats du jour gardés sur l'appareil (31 jours, avec les mots ajoutés après signalement), puis journal des parties du compte.
+Object.assign(T.fr,{pmL:"Longueur moyenne",pmC:"Écart moyen",pmJ:"Taux de réussite",pmW:"Mots trouvés en moyenne",pm30:"30 derniers jours",pmNone:"—",
+ pmLet:"{n} lettres",pmOn8:"{n} / 8",pmT:"Tes moyennes",pmH7:"7 j",pmH30:"30 j",pmHAll:"Toujours",
+ pmLeg:"Chasse aux mots : longueur moyenne du mot · Nombre cible : écart moyen avec la cible · Défis : réussite · Sprint final : mots trouvés sur 8",
+ discT:"📣 Faire découvrir NumériMots",discH:"Fais scanner ce QR code avec l'appareil photo, ou envoie le lien.",discShare:"📤 Partager le lien",discCopy:"📋 Copier le lien",discCopied:"Lien copié !",
+ discTxt:"Viens jouer à NumériMots 🔤🔢 : un jeu de mots et de nombres, chaque jour, en solo ou entre amis !"});
+Object.assign(T.en,{pmL:"Average length",pmC:"Average gap",pmJ:"Success rate",pmW:"Average words found",pm30:"last 30 days",pmNone:"—",
+ pmLet:"{n} letters",pmOn8:"{n} / 8",pmT:"Your averages",pmH7:"7 d",pmH30:"30 d",pmHAll:"All time",
+ pmLeg:"Word Hunt: average word length · Target Number: average gap to the target · Challenges: success rate · Final Sprint: words found out of 8",
+ discT:"📣 Share NumériMots",discH:"Let someone scan this QR code with their camera, or send the link.",discShare:"📤 Share the link",discCopy:"📋 Copy the link",discCopied:"Link copied!",
+ discTxt:"Come and play NumériMots 🔤🔢: a daily game of words and numbers, solo or with friends!"});
+const PM_DF="tkusvhz";
+// { lf:{jour:valeur}, le:…, c:…, df:…, de:…, wf:…, we:… } ; valeur null = Nombre cible sans réponse
+function pmData(){const O={};DG.forEach(g=>O[g]={});
+ try{const D=getD();for(const day in D){const o=D[day]||{};DG.forEach(g=>{const e=o[g];if(!e||!e.done)return;const m=DGM[g],r=+e.r||0;O[g][day]=m==="c"?(r>=9999?null:r):m==="j"?(r>0?1:0):r})}}catch(e){}
+ try{const td=pToday();plGet().filter(e=>e.m==="d").sort((a,b)=>a.a-b.a).forEach(e=>{const day=pDay(e.a);if(day>td)return;let g=null;
+  if(e.g==="l")g=e.l==="en"?"le":"lf";else if(e.g==="c")g="c";else if(e.g==="w")g=e.l==="en"?"we":"wf";
+  else if(PM_DF.includes(e.g)){if(e.l)g=e.l==="en"?"de":"df";else g=["df","de"].find(x=>!(day in O[x])&&day>=DY0&&dyType(day,x)===e.g)||null}
+  if(!g||(day in O[g]))return;
+  O[g][day]=e.g==="c"?(e.v==null?null:+e.v):PM_DF.includes(e.g)?(e.v>0?1:0):(+e.v||0)})}catch(e){}
+ return O}
+// moyenne d'une épreuve sur n jours (0 = depuis toujours) ; null si aucune partie
+function pmAvg(O,g,n){const from=n?addDay(pToday(),-(n-1)):"",v=[];for(const d in O[g])if(d>=from&&O[g][d]!=null)v.push(O[g][d]);return v.length?avg(v):null}
+function pmFmt(g,x,long){if(x==null)return t("pmNone");const m=DGM[g];
+ if(m==="j")return pc(Math.round(x*1000),1000);
+ if(m==="l")return long?t("pmLet",nf(x)):nf(x);
+ if(m==="w")return long?t("pmOn8",nf(x)):nf(x);
+ return nf(x)}
+const pmLab=g=>t({l:"pmL",c:"pmC",j:"pmJ",w:"pmW"}[DGM[g]]);
+// carte sous la série, dans le classement de chaque épreuve
+function pmCard(){const el=$("rkSer");if(!el)return;const old=$("rkPm");if(old)old.remove();const g=rkG;if(!g||!DGM[g])return;
+ const v=pmAvg(pmData(),g,30);
+ el.insertAdjacentHTML("beforeend",'<div class="serB pmB" id="rkPm"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="pmT"><b>'+esc(pmLab(g))+"</b><small>"+t("pm30")+'</small></span><em class="pmV">'+pmFmt(g,v,true)+"</em></div>")}
+rank=(o=>function(g){const r=o.apply(this,arguments);try{pmCard()}catch(e){}return r})(rank);
+// Statistiques › La partie du jour : tableau 7 jours / 30 jours / depuis toujours
+renderMy=(o=>function(){const r=o.apply(this,arguments);try{const S=$("myS");if(!S)return r;const hs=[...S.querySelectorAll("h3")].filter(h=>h.textContent===t("pD"));if(!hs.length)return r;
+ const O=pmData();if(!DG.some(g=>Object.keys(O[g]).length))return r;const N=T[L].msR||T.fr.msR;
+ const tb=stb(["",t("pmH7"),t("pmH30"),t("pmHAll")],DG.map((g,i)=>[esc(N[i]),pmFmt(g,pmAvg(O,g,7)),pmFmt(g,pmAvg(O,g,30)),pmFmt(g,pmAvg(O,g,0))]));
+ let at=hs[hs.length-1];if(at.nextElementSibling&&at.nextElementSibling.classList.contains("sg"))at=at.nextElementSibling;
+ at.insertAdjacentHTML("afterend",'<div class="pmS"><h4>'+t("pmT")+"</h4>"+tb+'<p class="dnote">'+t("pmLeg")+"</p></div>")}catch(e){}return r})(renderMy);
+// menu général : Faire découvrir NumériMots (QR code + lien)
+const NM_URL="https://numerimots.github.io/NumeriMots/";
+{const st=document.createElement("style");st.textContent="#discB{background:transparent;border:2px dashed var(--ac);box-shadow:none;color:var(--ac)}"+
+ ".qrl{text-align:center;font-weight:800;color:var(--ac);margin:8px 0 14px;word-break:break-all}"+
+ ".pmB svg{color:#6fb3ff}.pmB .pmT{flex:1;display:flex;flex-direction:column;min-width:0}.pmB .pmT b{font-size:15px}.pmB .pmT small{white-space:normal}.pmB .pmV{font-style:normal;font-size:17px;font-weight:900;color:var(--ac);white-space:nowrap}"+
+ ".pmS{margin-top:14px}.pmS h4{margin:0 0 6px;font-size:15px;font-weight:900;color:var(--mut)}.pmS .stb td:first-child{text-align:left}.pmS .dnote{font-size:12px;margin-top:6px}";document.head.appendChild(st)}
+{const ib=$("instB");if(ib&&!$("discB")){const b=document.createElement("button");b.className="btn mb";b.id="discB";b.style.cssText="font-size:16px;padding:12px";ib.parentNode.insertBefore(b,ib)}}
+function discTx(){const b=$("discB");if(b)b.textContent=t("discT")}
+async function discShare(){const txt=t("discTxt");if(navigator.share){try{await navigator.share({title:"NumériMots",text:txt,url:NM_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(txt+"\n"+NM_URL);toast(t("discCopied"))}catch(e){modal(t("discT"),"<p>"+esc(txt)+'</p><p style="word-break:break-all">'+esc(NM_URL)+"</p>",[{l:t("close"),c:"p",f:closeModal}])}}
+function openDisc(){modal(t("discT"),"<p>"+t("discH")+"</p>"+qrSvg(NM_URL)+'<p class="qrl">'+NM_URL.replace(/^https:\/\//,"").replace(/\/$/,"")+"</p>"+
+ '<button class="btn p mb" id="discSh" style="font-size:17px;padding:14px">'+t("discShare")+'</button><button class="btn mb" id="discCp" style="font-size:17px;padding:14px">'+t("discCopy")+"</button>",[{l:t("close"),f:closeModal}]);
+ $("discSh").onclick=discShare;
+ $("discCp").onclick=async()=>{try{await navigator.clipboard.writeText(NM_URL);toast(t("discCopied"))}catch(e){modal(t("discT"),'<input class="fi" readonly value="'+NM_URL+'" onfocus="this.select()">',[{l:t("close"),c:"p",f:closeModal}])}}}
+if($("discB"))$("discB").onclick=openDisc;
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{discTx()}catch(e){}return r})(applyLang);
+discTx();
+// (21/12/2026) le serveur apprend que le joueur a découvert son classement de la semaine :
+// les rappels « ta manche t'attend » du match des champions (et du barrage / des demi-finales) n'arrivent qu'après
+const RVSK="nmRvSrv";let rvSrvB=false;
+async function rvSrv(){if(rvSrvB)return;try{if(!ME||!sb||!SESS)return;const w=addDay(wkMon(pToday()),-7),k="w|"+ME.id+"|"+w;if(!rvSeen(k))return;
+ let o={};try{o=JSON.parse(localStorage.getItem(RVSK)||"{}")}catch(e){}if(o[k])return;
+ rvSrvB=true;const r=await sb.rpc("champ_seen_mark",{p_week:w});if(r.error||(r.data!=="ok"&&r.data!=="bad"))return;
+ o={};o[k]=1;try{localStorage.setItem(RVSK,JSON.stringify(o))}catch(e){}}catch(e){}finally{rvSrvB=false}}
+rvMark=(f=>function(k){const r=f.apply(this,arguments);try{if(String(k).startsWith("w|"))setTimeout(rvSrv,300)}catch(e){}return r})(rvMark);
+renderD=(o=>function(){const r=o.apply(this,arguments);try{rvSrv()}catch(e){}return r})(renderD);
+setTimeout(rvSrv,8000);
 </script>
 </body></html>
