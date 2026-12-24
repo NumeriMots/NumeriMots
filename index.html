@@ -8037,7 +8037,9 @@ plRecN=(o=>function(pp,pe){o.apply(this,arguments);try{for(const e of[pp,pe]){if
 // --- classements du jour : podium, onglets Top 10 / Amis, flèches entre les jeux, série en bas ---
 const FLM='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3 0-3-.5-6 .5-9z"/></svg>';
 function a3Ser(){const o=serGet(),d=n=>t(n===1?"a3D1":"a3DN",n),c=o.cur||0;return'<div class="serB">'+FLM+"<b>"+t("a3Ser",d(c))+"</b><small>"+t("a3SerR",d(Math.max(o.best||0,c)))+"</small></div>"}
-function a3Rk(list,m,open){const top=list.filter(x=>x.pos<=3).slice(0,3),rest=list.slice(top.length),v=x=>open?rkVal(m,x,open):"🔒",tm=x=>!open||rkNo(m,x)?"":fmtT(x.time_cs*10),dk=x=>open&&dtHas(m,x.detail)?' data-rd="'+list.indexOf(x)+'"':"";let h="";
+// 24/12/2026 : échecs ex aequo (mauvaise réponse = pas de réponse) et jamais sur le podium
+function rkFail(l,m){const ok=l.filter(x=>!rkNo(m,x)),ko=l.filter(x=>rkNo(m,x));if(!ko.length)return l;let p=Math.min(...ko.map(x=>x.pos));if(ok.length)p=Math.max(p,Math.max(...ok.map(x=>x.pos))+1);ko.sort((a,b)=>String(a.pseudo||"").localeCompare(String(b.pseudo||""),"fr"));return ok.concat(ko.map(x=>({...x,pos:p})))}
+function a3Rk(list,m,open){const top=list.filter(x=>x.pos<=3&&!rkNo(m,x)).slice(0,3),rest=list.filter(x=>!top.includes(x)),v=x=>open?rkVal(m,x,open):"🔒",tm=x=>!open||rkNo(m,x)?"":fmtT(x.time_cs*10),dk=x=>open&&dtHas(m,x.detail)?' data-rd="'+list.indexOf(x)+'"':"";let h="";
  if(top.length)h='<div class="pod">'+[top[1],top[0],top[2]].map((x,k)=>x?'<div class="p'+[2,1,3][k]+(x.me?" me":"")+(dk(x)?" dt":"")+'"'+dk(x)+'><span class="pn">'+esc(x.pseudo)+'</span><div class="pb"><b>'+x.pos+"</b><small>"+v(x)+"</small>"+(tm(x)?"<i>"+tm(x)+"</i>":"")+"</div></div>":"<div></div>").join("")+"</div>";
  let prev=top.length?top[top.length-1].pos:0;
  h+=rest.map(x=>{const s=(x.pos>prev+1?'<div class="rksep">⋯</div>':"")+'<div class="rkr'+(x.me?" me":"")+(dk(x)?" dt":"")+'"'+dk(x)+'><b>'+x.pos+"</b><span>"+esc(x.pseudo)+"</span><small><b>"+v(x)+"</b>"+(tm(x)?" · "+tm(x):"")+"</small></div>";prev=x.pos;return s}).join("");return h+(open?"":'<p class="dnote" style="margin-top:12px">'+t("rkHid")+"</p>")+(list.some(x=>dk(x))?'<p class="dnote dtH">'+t("dtHint")+"</p>":"")}
@@ -8053,7 +8055,7 @@ rank=async function(g,off){syncD();off=Math.max(0,Math.min(RKN-1,off|0));rkG=g;r
  if(tok!==rkTok)return;
  if(!list){$("rkL").innerHTML='<p class="dnote">'+t("rkErr")+"</p>";return}
  if(!ME)list=list.filter(x=>x.pos<=10).map(x=>({...x,me:false}));
- RKD={day,g,m,list};let h=list.length?a3Rk(list,m,open):'<p class="dnote">'+t(off?"rkNoneP":"rkNone")+"</p>";
+ list=rkFail(list,m);RKD={day,g,m,list};let h=list.length?a3Rk(list,m,open):'<p class="dnote">'+t(off?"rkNoneP":"rkNone")+"</p>";
  if(rkScope==="friends"&&list.length<=1)h+='<p class="dnote" style="margin-top:10px">'+t("rkFr0")+"</p>";
  if(!ME&&me&&me.done){const x={result:me.r,detail:me.x,time_cs:Math.round(me.t/10)};h+='<p class="dnote" style="margin-top:10px">'+t("rkGuest",rkVal(m,x,true)+(rkNo(m,x)?"":" · "+fmtT(me.t)))+"</p>"}
  $("rkL").innerHTML=h};
