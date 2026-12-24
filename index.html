@@ -998,7 +998,7 @@ $("ok").onclick=()=>{const r=rounds[queue[cur]],a=$("ans").value.trim().toLowerC
 function tryL(a){tried=a;const c={};rounds[0].l.forEach(x=>c[x]=(c[x]||0)+1);for(const x of a){if(!c[x])return false;c[x]--}
  if(!dict.set.has(a))return false;
  if(a.length>best.length){best=a;score=a.length;RTL=dur.l?Math.min(performance.now()-RT0,dur.l*1000):performance.now()-RT0;{const k=daily||mpr||chl||tbx||cmx;if(k)k.lt=dur.l?Math.min(dEl(),dur.l*1000):dEl()}}return true}
-function endL(){if(over)return;clearInterval(timer);lock(true);stopM();pending=null;results(tried?t(best?"wAccT":"wRefT"):t("ended"),xL())}
+function endL(){if(over)return;clearInterval(timer);lock(true);mpr||stopM();pending=null;results(tried?t(best?"wAccT":"wRefT"):t("ended"),xL())}
 const key=w=>w.split("").sort().join("");
 function timeUp(){if(mode==="l"){const a=$("ans").value.trim();if(a)tryL(a)}lock(true);msg(t("timeUp"),"ko");afterMusic(()=>results(t("timeUp"),mode==="w"?xW():xL()))}
 const xW=()=>(rounds.length>1?'<div class="exh"><b>'+t("a3Words")+"</b><small>"+t("a3ExH")+"</small></div>":"")+'<div class="ewl">'+rounds.map(r=>'<div class="ewr'+(r.done?" d":"")+'"><span class="exn'+(r.done?" y":"")+'">'+r.w.length+"</span>"+wdH(r.w,dl)+"<small>"+(r.done?"✓":esc(r.l.join("").toUpperCase()))+"</small></div>").join("")+"</div>"+(rounds.length>1?"":wdHint());
@@ -2373,7 +2373,7 @@ function mpRender(prev){if(!MP||!MP.R)return;const R=MP.R,ph=R.ph,pp=prev&&prev.
  if(ph==="setup"){const was=!!mpr;mpAbortLocal();if(!MP.host&&(was||LIVE.includes(pp)))modal(t("pM"),"<p>"+t("mpStopped")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);return mpSetup()}
  if(ph==="draw")return mpDraw();if(ph==="pick")return mpResShow();
  if(ph==="play"){if(MP.rid!==R.rid){if(R.ids.includes(MID))mpStartLocal();else mpWaitShow()}else if(R.d&&dfIs(R.d.g)&&mpr&&mpr.rid===R.rid)dfSync();else if(!mpr||mpr.done||mpr.ld)mpWaitShow();mpSpChk();return}
- if(mpr){if(!mpr.done)mpAbortLocal();else mpr=null}
+ if(mpr){if(!mpr.done)mpAbortLocal();else{mpMusEnd();mpr=null}}
  mpResShow();if(ph==="end")mpSave()}
 // préparation de la partie (les invités voient le même écran, sans pouvoir toucher)
 function mpTitle(){const R=MP.R;return t(R.mo==="o"?"mpO":R.mo==="g"?"gpT":R.mo==="p"?"mpP":"mpQ")}
@@ -2441,9 +2441,13 @@ async function mpStartLocal(){const R=MP.R,rid=R.rid,g=R.d.g;MP.rid=rid;MP.playe
  if(!D[dl]){mpr.ld=1;mpWaitShow()}dict=await preDict(dl);
  if(!mpr||mpr.rid!==rid||!MP||MP.R.rid!==rid||MP.R.ph!=="play")return;mpr.ld=0;mode=g;
  if(g==="w"||g==="a"){mode="w";startW()}else{ld=R.d.l.slice();setStage();beginL()}}
-function mpAbortLocal(){if(!mpr)return;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;mpr=null;if(MP)clearInterval(MP.rs)}
+function mpAbortLocal(){if(mpTl){mpTl=0;stopM()}if(!mpr)return;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;mpr=null;if(MP)clearInterval(MP.rs)}
 // fin de la manche pour ce joueur : envoi du résultat à l'hôte
-function mpEnd(why,html){over=true;clearInterval(timer);pending=null;stopM();closeModal();const g=mpr.g;let a;
+// salon (24/12/2026) : après « Valider », la musique de l'épreuve continue sur l'écran d'attente ; elle s'arrête
+// quand tout le monde a répondu (écran des résultats), sauf s'il en reste 5 s ou moins : on la laisse alors finir
+let mpTl=0;
+function mpMusEnd(){const a=music;if(a&&hasS(a)&&!a.paused&&!a.ended&&!a.loop&&isFinite(a.duration)&&a.duration-a.currentTime<=5)mpTl=1;else stopM()}
+function mpEnd(why,html){over=true;clearInterval(timer);pending=null;if(music)music.onended=null;closeModal();const g=mpr.g;let a;
  if(isGP())a=gpAns(g);else if(g==="l")a={p:score,r:best?best.length:0,x:best||refX(),t:best?Math.round(mpr.lt||(dur.l||3600)*1000):(dur.l||3600)*1000};
  else if(g==="c")a=bv===null?{p:0,r:9999,x:"",t:(dur.c||3600)*1000}:{p:score,r:Math.abs(tgt-bv),x:cDet(),t:Math.round(bt)};
  else{const n=rounds.filter(x=>x.done).length;a={p:score,r:n,x:wDet(n),t:n?Math.round(mpr.lt):120000}}
@@ -2994,7 +2998,7 @@ function dfSubmit(auto){const x=dfx;if(!x||over||x.sent||x.end||(!auto&&!x.inp))
   else if((x.g==="h"||x.g==="z")){if(!a)return msg(t("dfSE"),"ko","dfmsg");if(a.length<6)return msg(t(x.g==="z"?"dfZ6":"dfH6"),"ko","dfmsg")}
   else if(!a)return msg(t(x.g==="s"||x.g==="v"?"dfSE":"dfNumE"),"ko","dfmsg")}
  x.sent=1;if(dfBzM()){dfSendAns(a);dfCtl();return}
- const ok=dfCheck(x.d,a);if(cmx&&!cmx.xp&&!cmx.dd&&!ok){x.sent=0;msg(t("cmWrong"),"ko","dfmsg");if(x.g==="k"){x.num="";dfNum()}return}x.end=1;x.ok=ok;x.a=a;x.t=performance.now()-x.r0;dfStop();if(ok){score=7;ding()}stopM();results(t(ok?"dfOk":"dfKo"),dfSolHTML(x.d,a,ok))}
+ const ok=dfCheck(x.d,a);if(cmx&&!cmx.xp&&!cmx.dd&&!ok){x.sent=0;msg(t("cmWrong"),"ko","dfmsg");if(x.g==="k"){x.num="";dfNum()}return}x.end=1;x.ok=ok;x.a=a;x.t=performance.now()-x.r0;dfStop();if(ok){score=7;ding()}mpr||stopM();results(t(ok?"dfOk":"dfKo"),dfSolHTML(x.d,a,ok))}
 // saisie
 document.addEventListener("click",e=>{if(!dfx||$("dfP").classList.contains("hide"))return;const x=dfx;
  const ti=e.target.closest("[data-ti]");if(ti){if(!x.inp||ti.dataset.u)return;const el=$("dfA"+x.ai),mx=x.g==="u"?10:(x.g==="h"||x.g==="z")?9:7;if(el.value.length<mx){if(!x.pk)x.pk=[[],[]];x.pk[x.ai]=x.pk[x.ai].slice(0,el.value.length);x.pk[x.ai].push(+ti.dataset.ti);el.value+=x.l[+ti.dataset.ti];dfRT()}return}
@@ -11829,7 +11833,7 @@ xL=(o=>function(){let h=o.apply(this,arguments);try{const r=rounds&&rounds[0];if
 // Course des as : le mot refusé de l'épreuve de lettres
 cmEnd=(o=>function(){const x=cmx,c=x?wrCtx():null,r=o.apply(this,arguments);try{const rd=rounds&&rounds[0];if(x&&x.g==="a"&&x.bad&&!(rd&&rd.done)&&(!rd||wrFits(String(x.bad),rd.l))){const b=wrBtnH(x.bad,x.lg,c);if(b)$("extra").insertAdjacentHTML("beforeend",b)}}catch(e){}return r})(cmEnd);
 // Grand Prix : le mot refusé de la manche de lettres
-gpBadW=function(a){if(!mpr||over)return;mpr.bad=a;lock(true);clearInterval(timer);stopM();pending=null;
+gpBadW=function(a){if(!mpr||over)return;mpr.bad=a;lock(true);clearInterval(timer);pending=null;
  let b="";try{b=wrBtnH(a,dl)}catch(e){}
  results(t("gpBad"),'<p style="text-align:center">'+t("dfYour")+' <b class="ko">'+esc(a.toUpperCase())+"</b></p>"+b+xW())};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wrep]");if(b&&!b.disabled){e.preventDefault();wrOpen(b.dataset.wrep)}});
@@ -12451,7 +12455,7 @@ draw=(o=>function(){const r=o.apply(this,arguments),K=ssCur();if(K&&!over&&queue
   if(a&&a.length===r.w.length&&(key(a)!==key(r.w)||(a!==r.w&&!dict.set.has(a)))){r.sk=1;
    if(queue.length>1){cur=(cur+1)%queue.length;draw();msg(t("sprNext"),"ko")}else{$("ans").value="";gPk=[];rt();msg(t("sprAgain"),"ko")}return}}
  return o.call(this,e)}}
-{const o=$("lend").onclick;$("lend").onclick=function(e){if(!ssCur())return o.call(this,e);if(over)return;clearInterval(timer);lock(true);stopM();pending=null;results(t("ended"),xW())}}
+{const o=$("lend").onclick;$("lend").onclick=function(e){if(!ssCur())return o.call(this,e);if(over)return;clearInterval(timer);lock(true);mpr||stopM();pending=null;results(t("ended"),xW())}}
 hdr=ssWrap(hdr,ssCur);setStage=ssWrap(setStage,ssCur);
 gMode=(o=>function(){const r=o.apply(this,arguments),K=ssCur();if(K&&r)r.tx+=" · "+ssL(K.y);return r})(gMode);
 results=(o=>function(why,html){const K=ssCur();if(!K)return party&&party.y&&!over&&party.steps[party.i+1]==="w"?ssNm(true,()=>o.call(this,why,html)):o.apply(this,arguments);if(over)return;
