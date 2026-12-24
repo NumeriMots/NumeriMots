@@ -837,10 +837,9 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 <section id="tnRP" class="pg hide"><h2 id="tnRT"></h2><div id="tnRB"></div><button class="btn p mb" id="tnRBack" data-t="tnSeeT" style="margin-top:12px"></button></section>
 <section id="tbAnn" class="pg hide"><div class="stg" id="tbAS"></div><h2 data-t="tbAnnT"></h2><div class="win" id="tbAG" style="font-size:30px;margin:4px 0 10px"></div><div id="tbAH" class="rt"></div>
 <button class="btn mb dfrb" id="tbARul"></button><button class="btn p mb" id="tbAGo" data-t="next"></button><button class="btn mb" id="tbABack" data-t="tbLater"></button></section>
-<section id="cmP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmInfo"></p>
-<div class="row tabs" id="cmLg"><button class="btn" data-cml="fr">🇫🇷 Français</button><button class="btn" data-cml="en">🇬🇧 English</button></div>
+<section id="cmP" class="pg hide"><h2 id="cmTi"></h2><p class="dnote" id="cmInfo"></p>
 <div id="cmB0"></div><button class="btn mb" id="cmBk" data-t="back"></button></section>
-<section id="cmLvP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmLvI"></p><p class="mph" data-lv="cmLvQ" style="margin:14px 0 2px"></p><button class="btn lvC" id="cmLvN"><span class="lvT"><span data-lv="cmLvN"></span></span><small data-lv="cmLvNS"></small></button><button class="btn p lvC" id="cmLvX"><span class="lvT"><span data-lv="cmLvX"></span></span><small data-lv="cmLvXS"></small><small class="lvS" data-lv="cmLvXT"></small></button><button class="btn lvC lvD" id="cmLvD"><span class="lvT"><span data-lv="cmLvD"></span><span class="lvNew" data-lv="cmLvNew"></span></span><small data-lv="cmLvDS"></small><small class="lvS" data-lv="cmLvDT"></small></button><button class="btn mb" id="cmLvRk" data-net style="margin-top:6px"><span data-lv="cmLvRk"></span></button><button class="btn mb" data-back data-t="back"></button></section>
+<section id="cmLvP" class="pg hide"><h2 data-t="cmT"></h2><div id="cgB"></div><button class="btn mb" id="cmLvBk" data-back data-t="back"></button></section>
 <section id="cmAn" class="pg hide"><div class="stg" id="cmAS"></div><h2 id="cmAT"></h2><div class="win" id="cmAG" style="font-size:28px;margin:4px 0 10px"></div><div id="cmAH" class="rt"></div>
 <p class="mpw" data-t="cmWarn"></p><button class="btn p mb" id="cmAGo" data-t="cmGo" data-net></button><button class="btn mb" id="cmABack" data-t="tbLater"></button></section>
 <section id="cmRkP" class="pg hide"><h2 data-t="cmRkT"></h2><div class="row tabs" id="cmRkLv"><button class="btn" data-cmrv="n"></button><button class="btn" data-cmrv="x"></button><button class="btn" data-cmrv="d"></button></div><div class="row" id="cmRkNav"><button class="btn rkA" id="cmRkPrev" aria-label="-1">‹</button><select id="cmRkSel"></select><button class="btn rkA" id="cmRkNext" aria-label="+1">›</button></div>
@@ -7397,21 +7396,24 @@ async function cmLoad(){if(!ME||!sb||!SESS){CM.st=null;return renderCm()}const t
 function openCm(){CM.s=CM.s||cmCur();renderCm();show("cmP");if(ME)cmLoad()}
 // ----- page du contre-la-montre -----
 function renderCm(){const s=CM.st&&CM.st.lg===cmLg()?CM.s:cmCur(),lf=cmLeftS(s),lg=cmLg();
- $("cmInfo").innerHTML=(CM.lv!=="n"?'<b style="color:var(--ac)">'+t(CM.lv==="d"?"cmLvD":"cmLvX")+"</b> · ":"")+"<b>"+t("cmSeason",s)+"</b> · "+esc(t("cmUntil",cmDayL(cmLast(s))))+(lf?"<br>"+esc(t("cmLeft",lf)):"");
- all("#cmLg [data-cml]").forEach(b=>b.classList.toggle("on",b.dataset.cml===lg));
+ $("cmTi").textContent=t("cgN"+CM.lv)+" · "+cgLn(lg);$("cmInfo").innerHTML="<b>"+t("cmSeason",s)+"</b> · "+esc(lf?t("cgArr",lf):t("cgOver"));
  const B=$("cmB0"),rul='<button class="btn mb" id="cmRul">'+t("cmRul")+"</button>";
  if(!ME){B.innerHTML='<div class="dnote">'+t("cmGuest")+"</div>"+'<button class="btn p mb" id="cmLi">'+t("login")+'</button><button class="btn p mb" id="cmSu">'+t("signup")+"</button>"+rul;
   $("cmLi").onclick=()=>goAuth("loginP","cmP");$("cmSu").onclick=()=>goAuth("signupP","cmP");$("cmRul").onclick=cmRules;return}
  if(!CM.st||CM.st.lg!==lg||CM.st.lv!==CM.lv){B.innerHTML='<p class="dnote">'+t(CM.err?"cmNet":"frLoad")+"</p>"+(CM.err?'<button class="btn p mb" id="cmRe">'+t("cmRetry")+"</button>":"")+rul;
   if($("cmRe"))$("cmRe").onclick=cmLoad;$("cmRul").onclick=cmRules;return}
  const pl=cmPlays(),by={};pl.forEach(p=>by[p.idx]=p);const n=pl.length,tot=pl.reduce((a,p)=>a+(p.done&&p.ok?p.ms:cmMax(p.idx)),0),df=cmDf(s,lg);
- let h='<div class="pcard"><div class="pn">'+(n?fmtCM(tot):"—")+'</div><div class="pm">'+(n>=cmN()?t("cmDoneT"):t("cmProg",n,cmN()))+"</div></div>";
+ // grand chrono, temps à battre, étapes de la course et bouton Jouer, puis la liste des épreuves
+ const ld=cgOrd(CM.lv,lg).filter(x=>x.pos),me=n>=cmN()?ld.find(x=>x.me):null,L1=ld[0];
+ let h='<div class="cgM"><small>'+t("cgMy")+"</small><b>"+(n?fmtCM(tot):L==="fr"?"0:00,00":"0:00.00")+"</b>"+(me?'<p class="ld">'+(me.pos===1?t("cgLead"):t("cgPos",ordN(me.pos),me.nfin||ld.length))+"</p>":n>=cmN()?'<p class="ld">'+t("cmDoneT")+"</p>":"")+
+  (L1&&!L1.me?"<p>"+t("cgBeat",fmtCM(L1.total_ms),esc(L1.pseudo))+"</p>":!L1&&n<cmN()&&cgOk()?"<p>"+t("cgFree")+"</p>":"")+"</div>"+
+  '<div class="cgE" role="img" aria-label="'+esc(t("cmProg",n,cmN()))+'">'+CMST.map((_,i)=>{const p=by[i];return'<i class="'+(p?p.done&&p.ok?"o":"x":i===n?"c":"")+'">'+(i+1)+"</i>"}).join("")+'</div><div class="cgDm"></div>'+
+  (n<cmN()?'<button class="btn p mb" id="cmGoB" data-net>'+t("cgPlay",n+1)+"<small>"+esc(t("cgMax",cmLbl(n,null),fmtCM(cmMax(n)).replace(",00","").replace(".00","")))+"</small></button>":"")+'<h3 class="cgHd">'+t("cgList")+"</h3>";
  for(let i=0;i<cmN();i++){const p=by[i],k=CMST[i],nm=cmLbl(i,p?p.g||(k==="d"?df[cmDi(i)]:null):null),cur=!p&&i===n;let v;
   if(p){const it=!p.done||p.auto;v=p.done&&p.ok?'<span class="ok">✓ '+fmtCM(p.ms)+"</span>":'<span class="ko">✗ '+fmtCM(cmMax(i))+"</span>"+(it&&!p.ok?"<small> · "+t("cmInt")+"</small>":"")}
   else v=cur?"▶ "+t("cmPlay"):"🔒";
   h+='<button class="tbt'+(cur?" on cur":"")+(!p&&!cur?" fut":"")+'"'+(cur?' data-cmgo="'+i+'"':" disabled")+"><span>"+(i+1)+". "+esc(nm)+"<small>"+t("cmMaxS",fmtCM(cmMax(i)).replace(",00","").replace(".00",""))+"</small></span><b>"+v+"</b></button>"}
- h+=n<cmN()?'<button class="btn p mb" id="cmGoB" style="margin-top:12px" data-net>'+esc(t("cmNext",(n+1)+"/"+cmN(),cmLbl(n,null)))+"</button>":"";
- h+='<button class="btn p mb" id="cmRkB" style="margin-top:'+(n<cmN()?0:12)+'px" data-net>'+t("cmRkB")+"</button>"+rul;
+ h+='<button class="btn mb bl" id="cmRkB" style="margin-top:14px" data-net>'+t("cmRkB")+"</button>"+rul;
  B.innerHTML=h;if($("cmGoB"))$("cmGoB").onclick=()=>cmAnnShow(n);$("cmRkB").onclick=()=>cmRank(s,lg);$("cmRul").onclick=cmRules;
  B.querySelectorAll("[data-cmgo]").forEach(b=>b.onclick=()=>cmAnnShow(+b.dataset.cmgo))}
 function cmRules(){modal(t("cmT"),t("iCM"),[{l:t("close"),c:"p",f:closeModal}])}
@@ -9329,10 +9331,7 @@ Object.assign(T.en,{cmLvX:"Expert level",cmLvXs:"Expert",cmLvN:"Normal level",cm
  T.fr.iCM+=A.fr;T.en.iCM+=A.en;T.fr.rCM=T.fr.iCM;T.en.rCM=T.en.iCM}
 
 // ----- écran de choix du niveau -----
-function openCmLv(){const s=cmCur(),lf=cmLeftS(s);$("cmLvI").innerHTML="<b>"+t("cmSeason",s)+"</b> · "+esc(t("cmUntil",cmDayL(cmLast(s))))+(lf?"<br>"+esc(t("cmLeft",lf)):"");
- all("#cmLvP [data-lv]").forEach(e=>e.textContent=t(e.dataset.lv));show("cmLvP")}
-$("cmLvN").onclick=()=>{cmSetLv("n");CM.st=null;openCm()};
-$("cmLvX").onclick=()=>{cmSetLv("x");CM.st=null;openCm()};
+// (24/12/2026 : menu en pistes, voir openCmLv en fin de fichier)
 $("cmBk").onclick=()=>openCmLv();
 try{rvCm=(o=>function(){cmSetLv("n");return o.apply(this,arguments)})(rvCm)}catch(e){}
 
@@ -9541,7 +9540,6 @@ all("#cmRkLv [data-cmrv]").forEach(b=>b.onclick=()=>{if(CM.lv===b.dataset.cmrv)r
 // ouverts depuis le choix du niveau : le retour y ramène
 let cmRkLvGo=0;
 cmRank=(o=>function(){if($("cmRkP").classList.contains("hide"))cmR.lv0=cmRkLvGo;cmRkLvGo=0;return o.apply(this,arguments)})(cmRank);
-$("cmLvRk").onclick=()=>{cmRkLvGo=1;cmRank(cmCur(),cmLg())};
 $("cmRkBack").onclick=()=>cmR.lv0?openCmLv():openCm();
 // ===== v39 : touche Menu de fin de jeu → menu du mode (Partie rapide / Entraînement) ; Chasse aux mots en entraînement : langue et durée sur un seul écran =====
 Object.assign(T.fr,{durLgQ:"Choisis la langue"});Object.assign(T.en,{durLgQ:"Choose the language"});
@@ -9883,7 +9881,6 @@ function cmPLv(p){return p&&p.lv?p.lv:p&&p.x?"x":"n"}
 function cmRpcR(p){const v=cmPLv(p);return v==="d"?"cmd_result":v==="x"?"cmx_result":"cm_result"}
 
 // ----- choix de la course -----
-$("cmLvD").onclick=()=>{cmSetLv("d");CM.st=null;openCm()};
 // pas de Super Sprint final dans la Course des défis
 sprCard=(o=>function(){if(CM.lv==="d")return"";return o.apply(this,arguments)})(sprCard);
 gMode=(o=>function(){const r=o.apply(this,arguments);if(cmx&&cmx.dd&&r)r.tx=gNoEm(t("cmT"))+" · "+t("cmLvD");return r})(gMode);
@@ -12637,5 +12634,122 @@ onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="origP")ssPf
 applyLang=(o=>function(){const r=o.apply(this,arguments);try{ssPfD()}catch(e){}return r})(applyLang);
 ssUI=(o=>function(){const r=o.apply(this,arguments);try{ssPfD()}catch(e){}return r})(ssUI);
 ssUI();
+</script>
+<script>
+// ===== (24/12/2026) La Course des as : menu en pistes, classements intégrés, écran de course au grand chrono, ligne sur l'accueil =====
+// Présentation seulement : épreuves, règles, temps, classements et résultats inchangés. Aucun nouveau script Supabase
+// (mêmes lectures qu'avant : cm_rank / cmx_rank / cmd_rank et cm_state / cmx_state / cmd_state).
+Object.assign(T.fr,{cgNn:"Normale",cgNx:"Expert",cgNd:"Défis",cgSn:"10 épreuves · essais illimités",cgSx:"12 épreuves · un seul essai",cgSd:"14 défis · un seul essai",
+ cgFr:"Français",cgEn:"Anglais",cgArr:"arrivée dans {n}",cgOver:"arrivée imminente",cgSac:"👑 Un titre de champion à gagner par course",cgGo:"Départ",cgCont:"Continuer",cgFin:"Terminée",
+ cgRk:"Classement",cgFree:"La place de leader est libre !",cgLd:"Chargement…",cgKo:"Classement indisponible",cgEpN:"{n}/{m} épreuves",cgFull:"Classement complet ›",
+ cgPal:"🏆 Palmarès",cgRul:"📖 Règles",cgH0:"{n}/6 terminée",cgHN:"{n}/6 terminées",
+ cgMy:"Mon chrono",cgBeat:"Temps à battre : <b>{n}</b> · {m}",cgLead:"👑 Tu es en tête !",cgPos:"{n} sur {m} à l'arrivée",cgPlay:"▶ Jouer l'épreuve {n}",cgMax:"{n} · {m} max",cgList:"Les épreuves"});
+Object.assign(T.en,{cgNn:"Normal",cgNx:"Expert",cgNd:"Challenges",cgSn:"10 rounds · unlimited attempts",cgSx:"12 rounds · one attempt only",cgSd:"14 challenges · one attempt only",
+ cgFr:"French",cgEn:"English",cgArr:"finish line in {n}",cgOver:"finish line any moment now",cgSac:"👑 One champion's title to win per race",cgGo:"Start",cgCont:"Continue",cgFin:"Finished",
+ cgRk:"Leaderboard",cgFree:"The lead is up for grabs!",cgLd:"Loading…",cgKo:"Leaderboard unavailable",cgEpN:"{n}/{m} rounds",cgFull:"Full leaderboard ›",
+ cgPal:"🏆 Roll of honour",cgRul:"📖 Rules",cgH0:"{n}/6 finished",cgHN:"{n}/6 finished",
+ cgMy:"My time",cgBeat:"Time to beat: <b>{n}</b> · {m}",cgLead:"👑 You're in the lead!",cgPos:"{n} of {m} finishers",cgPlay:"▶ Play round {n}",cgMax:"{n} · {m} max",cgList:"The rounds"});
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ ".cgDm{height:16px;border-radius:4px;background:conic-gradient(#fff 25%,#0e1a30 0 50%,#fff 0 75%,#0e1a30 0) 0 0/16px 16px}"+
+ ".cgS{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 2px 2px;font-size:19px;font-weight:900}.cgS span:last-child{color:var(--ac);font-size:16px;text-align:right}"+
+ ".cgU{margin:0 2px;color:var(--mut);font-size:13px;font-weight:700;line-height:1.5}.cgU+.cgU{margin-bottom:14px}"+
+ ".cgC{background:var(--card);border-radius:16px;box-shadow:0 4px 0 #0e1a30;padding:12px 14px 2px;margin:0 0 16px}"+
+ ".cgT{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 2px}.cgT b{font-size:20px;font-weight:900}.cgT small{color:var(--mut);font-size:12.5px;font-weight:700;text-align:right}"+
+ ".cgL{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.cgL:active{opacity:.7}"+
+ ".cgL .lg{flex:0 0 24px;font-size:15px;font-weight:900}.cgK{position:relative;flex:1;height:8px;border-radius:4px;background:#0e1a30;margin-right:14px}"+
+ ".cgK i{position:absolute;left:0;top:0;height:8px;border-radius:4px;background:var(--ac)}.cgK u{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;box-sizing:border-box;border-radius:50%;background:var(--ac);border:3px solid var(--card)}"+
+ ".cgK em{position:absolute;right:-12px;top:-6px;width:20px;height:20px;border-radius:4px;background:conic-gradient(#fff 25%,#0e1a30 0 50%,#fff 0 75%,#0e1a30 0) 0 0/10px 10px}"+
+ ".cgL .cgSt{flex:0 0 84px;text-align:right;color:var(--ac);font-size:15px;font-weight:900;line-height:1.2}.cgL .cgSt small{display:block;color:var(--mut);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}"+
+ ".cgL.ok .cgK i{background:var(--ok)}.cgL.ok .cgSt{color:var(--ok)}"+
+ ".cgR{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:6px 0;background:none;border:0;border-top:1.5px solid #2a4675;color:var(--tx);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
+ ".cgR>svg{flex:0 0 auto;color:var(--ac)}.cgR .nm{flex:1;min-width:0}.cgR small{display:block;color:var(--mut);font-size:12px;font-weight:700;line-height:1.35}.cgR .nm b{display:block;font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"+
+ ".cgR .tm{flex:0 0 auto;text-align:right}.cgR .tm b{display:block;font-size:15px;font-weight:900;color:var(--ac);font-variant-numeric:tabular-nums}.cgR .ch{transition:transform .2s}.cgR[aria-expanded=true] .ch{transform:rotate(180deg)}"+
+ ".cgP{background:#0e1a30;border-radius:14px;padding:10px;margin:2px 0 12px}.cgG{display:flex;gap:6px;margin:0 0 8px}.cgG .btn{flex:1;font-size:15px;font-weight:900;padding:11px 4px;color:var(--mut);box-shadow:none}.cgG .btn.on{background:var(--ac);color:#14233f}"+
+ ".cgW{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;font-weight:700}.cgW.me{box-shadow:inset 0 0 0 2px var(--ac)}.cgW .n{flex:0 0 24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#14233f;background:#9fb3d9}"+
+ ".cgW .n.p1{background:#ffd24a}.cgW .n.p2{background:#c9d3e3}.cgW .n.p3{background:#e0975a}.cgW .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgW .v{flex:0 0 auto;font-weight:900;font-variant-numeric:tabular-nums}.cgW .v small{color:var(--mut);font-size:12px;font-weight:700}"+
+ ".cgP>p{margin:12px 4px;text-align:center;color:var(--mut);font-size:14px;font-weight:700}.cgF{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--ac);font:inherit;font-size:15px;font-weight:900;cursor:pointer}"+
+ ".cgB{display:flex;gap:10px;margin:0 0 14px}.cgB .btn{flex:1;font-size:16px;font-weight:900;padding:14px 6px}"+
+ ".cgM{text-align:center;margin:0 0 12px}.cgM small{display:block;color:var(--mut);font-size:14px;font-weight:700}.cgM>b{display:block;color:var(--ac);font-size:54px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.cgM p{margin:6px 0 0;font-size:15px;font-weight:700;color:var(--mut)}.cgM p b{color:var(--tx)}.cgM p.ld{color:var(--ac);font-weight:900}"+
+ ".cgE{display:flex;justify-content:center;gap:4px;margin:0 0 10px}.cgE i{flex:1 1 0;max-width:28px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--mut);font-style:normal;font-size:12px;font-weight:900}"+
+ ".cgE .o{background:var(--ok);color:#14233f}.cgE .x{background:var(--ko);color:#14233f}.cgE .c{background:var(--ac);color:#14233f}"+
+ "#cmGoB{margin-top:14px;font-size:21px;font-weight:900}#cmGoB small{display:block;font-size:14px;font-weight:700;opacity:.8;margin-top:2px}#cmP .cgDm{height:10px;background-size:10px 10px}#cmB0 h3.cgHd{margin:18px 2px 6px}"+
+ ".cgH{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;background:var(--card);border:0;border-radius:16px;box-shadow:0 4px 0 #0e1a30;padding:9px 14px;margin:0 0 18px;color:var(--tx);font:inherit;text-align:left;cursor:pointer}"+
+ ".cgH .fl{flex:0 0 26px;height:26px;border-radius:6px;background:conic-gradient(#fff 25%,#0e1a30 0 50%,#fff 0 75%,#0e1a30 0) 0 0/13px 13px}.cgH .tx{flex:1;min-width:0}.cgH b{display:block;font-size:16px;font-weight:900}.cgH small{display:block;color:var(--mut);font-size:13px;font-weight:700}.cgH svg{flex:0 0 auto;color:var(--ac)}"+
+ ".pg.pin>.cgH{animation:nmUp .38s ease-out both}@media (prefers-reduced-motion:reduce){.cgR .ch{transition:none}}"+
+ "</style>");
+const CGV=["n","x","d"],CGST={n:CMST_N,x:CMST_X,d:CMST_D},CGRP={n:"cm_",x:"cmx_",d:"cmd_"},CGLG=["fr","en"];
+const cgSvg=(p,n,c)=>'<svg aria-hidden="true"'+(c?' class="'+c+'"':"")+' width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
+const cgFl=lg=>lg==="fr"?"🇫🇷":"🇬🇧",cgLn=lg=>t(lg==="fr"?"cgFr":"cgEn");
+// ----- données : les 6 classements de la saison et mon avancement -----
+let CGD=null,cgBusy=null,cgAt=0,cgErr=0,cgVer=0,cgOpen="",cgFrom="soloP",cgPalM=false;
+const cgOk=()=>!!(CGD&&ME&&CGD.id===ME.id&&CGD.s===cmCur());
+function cgLoad(ttl){if(!ME||!sb||!SESS||!NET)return Promise.resolve();if(cgBusy)return cgBusy;if(cgOk()&&Date.now()-cgAt<ttl)return Promise.resolve();
+ const id=ME.id,s=cmCur(),t0=Date.now(),ver=cgVer;
+ return cgBusy=(async()=>{try{try{await cmFlush()}catch(e){}const R={};
+   await Promise.all(CGV.flatMap(v=>CGLG.map(async lg=>{const r=await sb.rpc(CGRP[v]+"rank",{p_season:s,p_lang:lg,p_scope:"top"});if(r.error)throw r.error;
+    const list=r.data||[],o=R[v+lg]={list,n:0,ms:0,pos:null},me=list.find(x=>x.me);
+    if(me){o.n=me.pos?CGST[v].length:me.n|0;o.ms=+me.total_ms||0;o.pos=me.pos||null}
+    else{const q=await sb.rpc(CGRP[v]+"state",{p_season:s,p_lang:lg});if(q.error)throw q.error;const pl=(q.data&&q.data.plays)||[];o.n=pl.length;o.ms=pl.reduce((a,p)=>a+(p.done&&p.ok?+p.ms:CGST[v][p.idx]==="c"?45000:30000),0)}})));
+   if(ME&&ME.id===id){CGD={id,s,R};cgErr=0;cgAt=ver===cgVer?t0:0;try{localStorage.setItem("fwcgn",JSON.stringify({id,s,n:cgDone()}))}catch(e){}}}
+  catch(e){cgErr=1}finally{cgBusy=null;cgPaint();if(ver!==cgVer)cgLoad(0)}})()}
+const cgGet=(v,lg)=>cgOk()?CGD.R[v+lg]:null;
+// mon avancement, avec les épreuves pas encore envoyées (elles se jouent dans l'ordre)
+function cgMe(v,lg){const o=cgGet(v,lg),r=o?{n:o.n,ms:o.ms,pos:o.pos}:{n:0,ms:0,pos:null};
+ if(ME)cmPendGet().filter(p=>p.u===ME.id&&p.s===cmCur()&&p.lg===lg&&cmPLv(p)===v).sort((a,b)=>a.i-b.i).forEach(p=>{if(p.i===r.n){r.n++;r.ms+=p.ok?p.ms:CGST[v][p.i]==="c"?45000:30000}});return r}
+const cgDone=()=>CGV.reduce((a,v)=>a+CGLG.filter(lg=>cgMe(v,lg).n>=CGST[v].length).length,0);
+// ordre du classement : à l'arrivée d'abord, puis les courses en cours, de la plus avancée à la moins avancée
+function cgOrd(v,lg){const o=cgGet(v,lg);if(!o)return[];return o.list.filter(x=>x.pos).sort((a,b)=>a.pos-b.pos).concat(o.list.filter(x=>!x.pos&&x.n>0).sort((a,b)=>b.n-a.n||a.total_ms-b.total_ms))}
+const cgN=(v,x)=>x.pos?CGST[v].length:x.n|0;
+function cgPaint(){try{if(vis("cmLvP"))cgMenu()}catch(e){}try{if(vis("cmP"))renderCm()}catch(e){}try{cgHome()}catch(e){}}
+// ----- menu : une piste par langue, du départ au damier d'arrivée -----
+function cgLane(v,lg){const m=cgMe(v,lg),N=CGST[v].length,ok=m.n>=N,p=Math.min(100,Math.round(100*m.n/N));
+ const s=ok?(m.pos?ordN(m.pos):t("cgFin")):m.n?t("cgCont"):t("cgGo"),sub=ok?fmtCM(m.ms):m.n?m.n+"/"+N:"";
+ return'<button class="cgL'+(ok?" ok":"")+'" data-cgl="'+v+lg+'" data-net aria-label="'+esc(t("cgN"+v)+", "+cgLn(lg)+" : "+s+(sub?", "+sub:""))+'"><span class="lg">'+lg.toUpperCase()+'</span><span class="cgK"><i style="width:'+p+'%"></i>'+(ok?"":'<u style="left:'+(m.n?p+"%":"9px")+'"></u>')+'<em></em></span><span class="cgSt">'+s+(sub?"<small>"+sub+"</small>":"")+"</span></button>"}
+function cgRow(v,lg){const x=cgOrd(v,lg)[0],on=cgOpen===v;
+ return'<button class="cgR" data-cgo="'+v+'" aria-expanded="'+on+'">'+cgSvg("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3",20)+'<span class="nm"><small>'+t("cgRk")+" "+cgFl(lg)+"</small><b>"+(x?"<span>"+esc(x.pseudo)+"</span>":t(cgOk()?"cgFree":cgErr||!NET?"cgKo":"cgLd"))+"</b></span>"+
+  (x?'<span class="tm"><b>'+fmtCM(x.total_ms)+"</b><small>"+t("cgEpN",cgN(v,x),CGST[v].length)+"</small></span>":"")+cgSvg("M6 9l6 6 6-6",20,"ch")+"</button>"}
+function cgPan(v,lg){const L=cgOrd(v,lg),N=CGST[v].length,top=L.slice(0,3),me=L.find(x=>x.me);if(me&&!top.includes(me))top.push(me);
+ return'<div class="cgP"><div class="cgG">'+CGLG.map(g=>'<button class="btn'+(g===lg?" on":"")+'" data-cgg="'+g+'" aria-pressed="'+(g===lg)+'">'+cgFl(g)+" "+cgLn(g)+"</button>").join("")+"</div>"+
+  (top.length?top.map(x=>'<div class="cgW'+(x.me?" me":"")+'"><span class="n'+(x.pos&&x.pos<4?" p"+x.pos:"")+'">'+(x.pos||"–")+'</span><span class="w"><span>'+esc(x.pseudo)+'</span></span><span class="v">'+fmtCM(x.total_ms)+(x.pos?"":" <small>· "+x.n+"/"+N+"</small>")+"</span></div>").join(""):"<p>"+t(cgOk()?"cgFree":cgErr||!NET?"cgKo":"cgLd")+"</p>")+
+  '<button class="cgF" data-cgf="'+v+'" data-net>'+t("cgFull")+"</button></div>"}
+function cgHead(){const lf=cmLeftS(cmCur());return'<div class="cgS"><span>'+t("cmSeason",cmCur())+"</span><span>"+esc(lf?t("cgArr",lf):t("cgOver"))+"</span></div>"}
+function cgMenu(){const lg=cmLg();
+ $("cgB").innerHTML='<div class="cgDm"></div><div id="cgHd">'+cgHead()+'</div><p class="cgU">'+esc(t("cmUntil",cmDayL(cmLast(cmCur()))))+'</p><p class="cgU">'+t("cgSac")+"</p>"+(ME?"":'<div class="dnote">'+t("cmGuest")+"</div>")+
+  CGV.map(v=>'<div class="cgC"><div class="cgT"><b>'+t("cgN"+v)+"</b><small>"+t("cgS"+v)+"</small></div>"+CGLG.map(g=>cgLane(v,g)).join("")+(ME?cgRow(v,lg)+(cgOpen===v?cgPan(v,lg):""):"")+"</div>").join("")+
+  '<div class="cgB"><button class="btn bl" data-cgx="pal" data-net>'+t("cgPal")+'</button><button class="btn" data-cgx="rul">'+t("cgRul")+"</button></div>";
+ cgCrown()}
+function openCmLv(keep){if(keep!==true)cgOpen="";cgMenu();show("cmLvP");cgLoad(30000)}
+function cgSetLg(lg){CM.lg=lg;try{localStorage.setItem("fwcmlg",lg)}catch(e){}CM.st=null}
+$("cgB").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.cgl){cgSetLg(d.cgl.slice(1));cmSetLv(d.cgl[0]);CM.st=null;return openCm()}
+ if(d.cgf){cmSetLv(d.cgf);CM.st=null;cmRkLvGo=1;return cmRank(cmCur(),cmLg())}
+ if(d.cgx==="rul")return cmRules();
+ if(d.cgx==="pal"){cgPalM=true;palK="c";show("palP");return palLoad()}
+ let q="";if(d.cgo){cgOpen=cgOpen===d.cgo?"":d.cgo;q='[data-cgo="'+d.cgo+'"]'}else if(d.cgg){cgSetLg(d.cgg);q='[data-cgg="'+d.cgg+'"]'}else return;
+ cgMenu();const n=$("cgB").querySelector(q);if(n)n.focus({preventScroll:true})};
+$("cmLvBk").onclick=()=>show(cgFrom);
+$("cmRkBack").onclick=()=>cmR.lv0?openCmLv(true):openCm();
+// palmarès ouvert depuis ce menu : le retour y ramène
+{const o=$("palBack").onclick;$("palBack").onclick=function(e){if(cgPalM){cgPalM=false;return openCmLv()}return o.call(this,e)};
+ const p=$("stPal").onclick;$("stPal").onclick=function(e){cgPalM=false;return p.call(this,e)}}
+// couronne 👑 des tenants du titre, comme dans le classement complet
+function cgCrown(){if(!ME||!vis("cmLvP"))return;const C={n:CRW.c,x:CRW.cx,d:CRW.cd},lg=cmLg();
+ $("cgB").querySelectorAll(".cgC").forEach((c,i)=>{const nm=(C[CGV[i]]||{})[lg];if(nm)c.querySelectorAll(".cgR .nm b,.cgW .w").forEach(x=>crMark(x,nm))})}
+crDeco=(o=>function(){const r=o.apply(this,arguments);try{cgCrown()}catch(e){}return r})(crDeco);
+// ----- branchements -----
+cmLoad=(o=>async function(){const r=await o.apply(this,arguments);cgLoad(60000);return r})(cmLoad);
+cmPend=(o=>function(){cgVer++;cgAt=0;return o.apply(this,arguments)})(cmPend);
+cmLang=(o=>function(){const r=o.apply(this,arguments);try{if(vis("cmLvP"))cgMenu();cgHome()}catch(e){}return r})(cmLang);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){cgPalM=false;cgHome();cgLoad(300000)}else if(id==="cmLvP"){cgCrown();if(ME&&sb&&SESS&&NET){crLoad();crxLoad();crdLoad()}}}catch(e){}return r})(onShow);
+setInterval(()=>{try{if(vis("cmLvP"))$("cgHd").innerHTML=cgHead();if(vis("home"))cgHome()}catch(e){}},30000);
+// ----- accueil : ligne sous le bandeau de La partie du jour -----
+$("daily").insertAdjacentHTML("afterend",'<button class="cgH" id="cgHm" data-net></button>');
+function cgHome(){let n=null;if(cgOk())n=cgDone();else if(ME)try{const o=JSON.parse(localStorage.getItem("fwcgn")||"null");if(o&&o.id===ME.id&&o.s===cmCur())n=o.n}catch(e){}
+ const lf=cmLeftS(cmCur()),a=n===null?t("cmSeason",cmCur()):t(n>1?"cgHN":"cgH0",n);
+ $("cgHm").innerHTML='<span class="fl"></span><span class="tx"><b>'+esc(gNoEm(t("cmT")))+"</b><small>"+esc(a+" · "+(lf?t("cgArr",lf):t("cgOver")))+"</small></span>"+cgSvg("M9 6l6 6-6 6",20)}
+// même chemin que la touche du menu Solo (écran de fin de saison compris) ; le retour ramène d'où l'on vient
+{const o=$("cmHome").onclick;$("cmHome").onclick=function(e){cgFrom="soloP";return o.call(this,e)};
+ $("cgHm").onclick=e=>{cgFrom="home";return o.call($("cmHome"),e)}}
+cgHome();
 </script>
 </body></html>
