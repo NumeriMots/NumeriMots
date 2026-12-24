@@ -740,6 +740,7 @@ body.kb0 #ans{pointer-events:none;caret-color:transparent}
 <section id="recP" class="pg hide"><h2 id="recHd" class="rkH"><button class="rkG" id="rcGP" aria-label="‹">‹</button><span id="recT"></span><button class="rkG" id="rcGN" aria-label="›">›</button></h2>
 <div class="row tabs" id="recSc"><button class="btn" data-rs="me" data-t="rcMe"></button><button class="btn" data-rs="fr" data-t="frTab"></button><button class="btn" data-rs="all" data-t="rcAll"></button></div>
 <div class="row tabs" id="recLg"><button class="btn" data-rl="fr">🇫🇷 Français</button><button class="btn" data-rl="en">🇬🇧 English</button></div>
+<div class="row tabs hide" id="recFn"><button class="btn" data-rf="w"></button><button class="btn" data-rf="s"></button></div>
 <div id="recL"></div><p class="dnote" id="recH" style="margin-top:12px"></p><button class="btn mb" data-st="recsP" data-t="back"></button></section>
 <section id="myStP" class="pg hide"><h2 data-t="stMine"></h2><p class="dnote" id="myN"></p><div id="myS"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section>
 <section id="cmStP" class="pg hide"><h2 data-t="cmT"></h2><p class="dnote" id="cmStN"></p><div class="row tabs" id="cmStLv"><button class="btn" data-cmsv="n"></button><button class="btn" data-cmsv="x"></button><button class="btn" data-cmsv="d"></button></div><div id="cmStS"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section> <section id="mpStP" class="pg hide"><h2 data-t="stMulti"></h2><p class="dnote" id="mpN"></p><div id="mpS"></div><div id="rMulti"></div><button class="btn mb" data-st="statsP" data-t="back" style="margin-top:12px"></button></section>
@@ -932,7 +933,7 @@ $("free").onclick=()=>show("freeP");
 $("rules").onclick=()=>show("rulesP");$("records").onclick=()=>show("statsP");
 function showRule(k){rk=k;$("rt").textContent=t("m"+k);$("rtext").innerHTML=t("r"+k);show("ruleT")}
 all("[data-r]").forEach(b=>b.onclick=()=>showRule(b.dataset.r));$("rback").onclick=()=>show("rulesP");
-all("[data-p]").forEach(b=>b.onclick=()=>{const ty=b.dataset.p;{const go=()=>{closeModal();trn=null;chNav=false;dfNav=false;dur={l:30,c:45};party={type:ty,steps:ty==="n"?mkNS():mkQS(),i:0,total:0};clrS(ty);$("dst").textContent="";show("dictP")};getS()[ty]?modal(t("pO"),"<p>"+t("over")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:go}]):go()}});
+all("[data-p]").forEach(b=>b.onclick=()=>{const ty=b.dataset.p;{const go=()=>{closeModal();trn=null;chNav=false;dfNav=false;dur={l:30,c:45};party={type:ty,steps:ty==="n"?mkNS():mkQS(),i:0,total:0,y:ssPY()};clrS(ty);$("dst").textContent="";show("dictP")};getS()[ty]?modal(t("pO"),"<p>"+t("over")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:go}]):go()}});
 all("[data-m]").forEach(b=>b.onclick=()=>{party=null;trn=null;chNav=false;dfNav=false;dur={l:30,c:45};mode=b.dataset.m;if(mode==="c")startC();else{$("dst").textContent="";show("dictP")}});
 all("[data-tm]").forEach(b=>b.onclick=()=>{const g=b.dataset.tm;durDf=false;party=null;trn=g;chNav=false;dfNav=false;$("durT").textContent=t("m"+g.toUpperCase());if(g==="w"){dur={l:30,c:45};mode="w";$("dst").textContent="";show("dictP");return}
  $("durLgW").classList.toggle("hide",g!=="l");$("durSt").textContent="";if(g==="l")durLgUI();
@@ -945,7 +946,7 @@ function getS(){try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){r
 function putS(o){try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
 function clrS(ty){const o=getS();delete o[ty];putS(o)}
 function rsv(){const o=getS();["n","q"].forEach(ty=>{const b=$("res"+ty),x=o[ty];b.classList.toggle("hide",!x);if(x)b.textContent=t("resume",x.i+1,(x.st||(ty==="n"?NS0:QS0)).length).replace("{p}",x.total)})}
-["n","q"].forEach(ty=>$("res"+ty).onclick=()=>{const x=getS()[ty];if(!x)return;trn=null;dur={l:30,c:45};party={type:ty,steps:x.st||(ty==="n"?NS0:QS0),i:x.i,total:x.total,sec:x.sec||0};$("dst").textContent="";show("dictP");goDict(x.dl)});
+["n","q"].forEach(ty=>$("res"+ty).onclick=()=>{const x=getS()[ty];if(!x)return;trn=null;dur={l:30,c:45};party={type:ty,steps:x.st||(ty==="n"?NS0:QS0),i:x.i,total:x.total,sec:x.sec||0,y:x.y||null};$("dst").textContent="";show("dictP");goDict(x.dl)});
 all("[data-d]").forEach(b=>b.onclick=()=>goDict(b.dataset.d));
 function quitGame(){if(tbx)return tbLeave();if(cmx)return cmLeave();if(daily&&!daily.done)dFinish();const wasD=daily,wc=chl&&chl.opp&&!chl.fin?chl.opp.i:null;if(wc){const e=chFind(wc);if(e){e.st="done";chSave(e)}}chl=null;ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();over=true;party=null;daily=null;closeModal();setStage();if(wasD)openDaily();else if(wc)chOpenId(wc);else if(chNav)openChMenu();else if(dfNav)show("dfMenu");else show(lastHub==="freeP"||lastHub==="trainP"?lastHub:"soloP")}
 all("[data-quit]").forEach(b=>b.onclick=()=>tbx?tbQuitAsk():cmx?cmQuitAsk():MP?(MP.host?mpStopAsk():mpLeaveAsk()):chl&&chl.opp&&!chl.fin?modal(t("quit"),"<p>"+t("chQuitQ")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:()=>{closeModal();over?quitGame():chEndNow()}}]):daily&&!daily.done?modal(t("quit"),"<p>"+t("quitD")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:()=>{dFinish();quitGame()}}]):party?modal(t("quit"),"<p>"+t(party.i>0?"quitS":"quitQ")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:quitGame}]):quitGame());
@@ -1078,7 +1079,7 @@ function cEnd(){if(over)return;cl=true;const d=bv===null?Infinity:Math.abs(tgt-b
 function results(why,html){if(over)return;if(mpr)return mpEnd(why,html);if(tbx)return tbEnd(why,html);if(cmx)return cmEnd(why,html);over=true;clearInterval(timer);pending=null;stopM();closeModal();show("end");
  $("why").textContent=why;$("final").textContent=score+" "+t("pts");$("extra").innerHTML=html;
  let last=true;const pe=plMk();
- if(party){party.total+=score;party.sec=(party.sec||0)+(pe&&pe.s||0);last=party.i>=party.steps.length-1;{const o=getS();if(last)delete o[party.type];else o[party.type]={i:party.i+1,total:party.total,dl,st:party.steps,sec:party.sec};putS(o)}$("ptot").textContent=(last?t("partyEnd")+" ":"")+t("total")+" : "+party.total+" "+t("pts")}
+ if(party){party.total+=score;party.sec=(party.sec||0)+(pe&&pe.s||0);last=party.i>=party.steps.length-1;{const o=getS();if(last)delete o[party.type];else o[party.type]={i:party.i+1,total:party.total,dl,st:party.steps,sec:party.sec,y:party.y||null};putS(o)}$("ptot").textContent=(last?t("partyEnd")+" ":"")+t("total")+" : "+party.total+" "+t("pts")}
  $("ptot").classList.toggle("hide",!party);$("next").classList.toggle("hide",!(party&&!last));if(party&&!last)$("next").textContent=t("next").replace(" ▶"," : "+t("n"+party.steps[party.i+1].toUpperCase())+" ▶");$("again").classList.toggle("hide",!!(party&&!last));
  plRecN(party&&last?plParty():null,pe);
  wRulB(!!(party&&!last&&party.steps[party.i+1]==="w"));
@@ -3183,7 +3184,7 @@ function plMk(){const g=mode;if(!g||mpr)return null;const now=performance.now(),
  if(m==="f"||m==="e")e.r=0; // records : Partie rapide et Entraînement ne comptent plus
  return plAdd(e)}
 // une partie complète ou courte terminée
-function plParty(){return plAdd({c:plUid(),g:party.type,m:"o",l:dl||null,d:null,p:plN(party.total,0,9999)||0,v:null,t:null,x:"",r:1,s:plN(party.sec||0,0,36000),a:Date.now()})}
+function plParty(){return plAdd({c:plUid(),g:party.type,m:"o",l:dl||null,d:null,p:plN(party.total,0,9999)||0,v:null,t:null,x:party.y?"ss:"+party.y:"",r:party.y?0:1,s:plN(party.sec||0,0,36000),a:Date.now()})}
 // défi par lien : s = envoyé, i = défi reçu joué, o = réponse reçue à mon défi ; c > 0 gagné, 0 nul, < 0 perdu
 function plDuel(dir,g,name,c,cid){plAdd({c:String(cid).slice(0,32),g:"y",m:"x",l:null,d:null,p:0,v:c==null?null:c>0?1:c<0?-1:0,t:null,x:(dir+g+":"+String(name||"")).slice(0,24),r:0,s:0,a:Date.now()})}
 const plToS=e=>({cid:e.c,g:e.g,m:e.m,dict:e.l||null,dur:e.d==null?null:e.d,pts:e.p||0,val:e.v==null?null:e.v,time_ms:e.t==null?null:e.t,detail:e.x||"",rec:!!e.r,sec:e.s==null?null:e.s,played_at:new Date(e.a).toISOString()});
@@ -3220,28 +3221,30 @@ const FLAG={fr:"🇫🇷",en:"🇬🇧"};
 all("[data-st]").forEach(b=>b.onclick=()=>show(b.dataset.st));
 function stLang(){if(!$("recP").classList.contains("hide"))renderRec();if(!$("myStP").classList.contains("hide"))renderMy();if(!$("mpStP").classList.contains("hide")){renderMpSt();renderMR()}if(!$("cmStP").classList.contains("hide"))renderCmSt()}
 // ----- records -----
-const RCN={n:"pN",q:"pQ",l:"mL",c:"mC",w:"mW"};
+// N et Q : Partie complète et Partie courte terminées par un Super Sprint final (détail « ss:n » ou « ss:x »), dans une liste à part
+const rcSs=e=>(e.g==="n"||e.g==="q")&&/^ss:[nx]$/.test(e.x||""),rcGk=e=>rcSs(e)?e.g.toUpperCase():e.g;let rcF="w";
+const RCN={N:"pN",Q:"pQ",n:"pN",q:"pQ",l:"mL",c:"mC",w:"mW"};
 let rcG="n",rcS="me",rcL=null,rcTok=0;
-function rcOk(e,g,lg){if(e.g!==g||!e.r||e.m==="f"||e.m==="e")return false;if((g==="l"||g==="w")&&e.l!==lg)return false;return g==="c"?e.v!=null&&e.v>=0:g==="l"?e.v>0:e.p>0}
-const rcKey=(g,e)=>[g==="c"?e.v:g==="l"?-e.v:-e.p,g==="n"||g==="q"?0:(e.t||0),e.a];
+function rcOk(e,g,lg){if(g==="N"||g==="Q")return rcGk(e)===g&&e.p>0;if(e.g!==g||!e.r||e.m==="f"||e.m==="e")return false;if((g==="l"||g==="w")&&e.l!==lg)return false;return g==="c"?e.v!=null&&e.v>=0:g==="l"?e.v>0:e.p>0}
+const rcKey=(g,e)=>[g==="c"?e.v:g==="l"?-e.v:-e.p,"nqNQ".includes(g)?0:(e.t||0),e.a];
 const rcCmp=g=>(x,y)=>{const a=rcKey(g,x),b=rcKey(g,y);for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]-b[i];return 0};
 const rcMine=(g,lg)=>plGet().filter(e=>rcOk(e,g,lg)).sort(rcCmp(g));
-function rcVal(g,e,lg){if(g==="n"||g==="q")return"<b>"+e.p+" "+t("pts")+"</b>";
+function rcVal(g,e,lg){if(g==="N"||g==="Q")return"<b>"+e.p+" "+t("pts")+"</b> · "+ssL(String(e.x).slice(3));if(g==="n"||g==="q")return"<b>"+e.p+" "+t("pts")+"</b>";
  if(g==="l")return"<b>"+wdH(e.x,lg)+"</b> · "+fmtT(e.t||0);
  if(g==="c"){const tg=String(e.x).split(":")[0];return"<b>"+(e.v?tg+" (±"+e.v+")":"🎯 "+tg)+"</b> · "+fmtT(e.t||0)}
  return"<b>"+e.p+" "+t("pts")+"</b> · "+e.v+"/8 · "+fmtT(e.t||0)}
 const rcRow=(i,e,left,me,g,lg)=>'<div class="res rec'+(me?" me":"")+'"><span class="rn"><b>'+(["🥇","🥈","🥉"][i]||(i+1)+".")+"</b><span>"+left+'</span></span><span class="rv">'+rcVal(g,e,lg)+"</span></div>";
 function plRecN(pp,pe){const b=$("saveBox");b.classList.add("hide");b.innerHTML="";
- for(const e of[pp,pe]){if(!e||!rcOk(e,e.g,e.l)||(e.g==="c"&&!e.p))continue;const i=rcMine(e.g,e.l).findIndex(x=>x.c===e.c);if(i<0||i>9)continue;
-  b.innerHTML=esc(t("recNew",ordN(i+1)))+'<small style="display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px">'+t(RCN[e.g])+(e.l&&(e.g==="l"||e.g==="w")?" "+FLAG[e.l]:"")+" · "+t("stRec")+"</small>";b.classList.remove("hide");return}}
+ for(const e of[pp,pe]){if(!e||!rcOk(e,rcGk(e),e.l)||(e.g==="c"&&!e.p))continue;const i=rcMine(rcGk(e),e.l).findIndex(x=>x.c===e.c);if(i<0||i>9)continue;
+  b.innerHTML=esc(t("recNew",ordN(i+1)))+'<small style="display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px">'+t(RCN[e.g])+(rcSs(e)?" · "+t("ssLs"):"")+(e.l&&(e.g==="l"||e.g==="w")?" "+FLAG[e.l]:"")+" · "+t("stRec")+"</small>";b.classList.remove("hide");return}}
 function openRec(g){rcG=g;if(!rcL)rcL=L==="en"?"en":"fr";renderRec();show("recP");if(ME)plSync().then(()=>{if(!$("recP").classList.contains("hide")&&rcS==="me")renderRec()})}
-async function renderRec(){const g=rcG,lg=rcL,sc=rcS,tok=++rcTok,hasL=g==="l"||g==="w",el=$("recL");
+async function renderRec(){const g=ssRecG(),lg=rcL,sc=rcS,tok=++rcTok,hasL=g==="l"||g==="w",el=$("recL");
  $("recT").textContent=t(RCN[g]);all("#recSc .btn").forEach(b=>b.classList.toggle("on",b.dataset.rs===sc));all("#recLg .btn").forEach(b=>b.classList.toggle("on",b.dataset.rl===lg));$("recLg").classList.toggle("hide",!hasL);
  $("recH").textContent=t("rcH"+g)+(sc==="all"?" "+t("rcAllH"):sc==="fr"?" "+t("rcFrH"):!ME?" "+t("rcGst"):"");
  if(sc==="me"){const a=rcMine(g,hasL?lg:null).slice(0,10);el.innerHTML=a.length?a.map((e,i)=>rcRow(i,e,fmtD(e.a),false,g,lg)).join("")+(g==="l"?wdHint():""):'<p class="dnote">'+t("rcNone")+"</p>";return}
  if(sc==="fr"&&!ME){el.innerHTML='<p class="dnote">'+t("rkFrG")+'</p><button class="btn p mb" id="rcSu">'+t("signup")+"</button>";$("rcSu").onclick=()=>goAuth("signupP","recP");return}
  el.innerHTML='<p class="dnote">'+t("frLoad")+"</p>";let rows=null;
- if(sb){try{const r=await sb.rpc(sc==="fr"?"top_records_friends":"top_records",{p_g:g,p_dict:hasL?lg:null});if(r.error)throw r.error;rows=r.data||[]}catch(e){}}
+ if(sb){try{const r=await (g==="N"||g==="Q"?sb.rpc("top_records_ss",{p_g:g.toLowerCase(),p_scope:sc==="fr"?"friends":"all"}):sb.rpc(sc==="fr"?"top_records_friends":"top_records",{p_g:g,p_dict:hasL?lg:null}));if(r.error)throw r.error;rows=r.data||[]}catch(e){}}
  if(tok!==rcTok)return;if(!rows){el.innerHTML='<p class="dnote">'+t("rcErr")+"</p>";return}if(!rows.length){el.innerHTML='<p class="dnote">'+t(sc==="fr"?"rcNoneF":"rcNoneA")+"</p>"+(sc==="fr"?'<p class="dnote">'+t("rkFr0")+"</p>":"");return}
  let h="",prev=0;rows.forEach(x=>{if(x.pos>prev+1)h+='<div class="res sep">…</div>';prev=x.pos;h+=rcRow(x.pos-1,{p:x.pts,v:x.val,t:x.time_ms,x:x.detail||"",a:Date.parse(x.played_at)},esc(x.pseudo),x.me,g,lg)});
  if(sc==="fr"&&rows.length<=1&&rows.every(x=>x.me))h+='<p class="dnote" style="margin-top:10px">'+t("rkFr0")+"</p>";
@@ -3266,7 +3269,7 @@ function renderMy(){const a=plGet(),R=a.filter(e=>"lcwtkusvhz".includes(e.g)),by
  if(!R.length&&!N.length&&!Q.length&&!dd.length){$("myS").innerHTML='<p class="dnote">'+t("myEmpty")+"</p>";return}
  // général
  const am=x=>x.length?t("sAvg",nf(avg(x.map(e=>e.p)),0)):"";
- h+="<h3>"+t("sGen")+"</h3>"+sg([tile(N.length,t("sParN"),am(N)),tile(Q.length,t("sParQ"),am(Q)),tile(R.length,t("sRounds")),tile(fmtDur(R.reduce((s,e)=>s+(e.s||0),0)),t("sTime"))]);
+ h+="<h3>"+t("sGen")+"</h3>"+sg([tile(N.length,t("sParN"),ssAm(N,am)),tile(Q.length,t("sParQ"),ssAm(Q,am)),tile(R.length,t("sRounds")),tile(fmtDur(R.reduce((s,e)=>s+(e.s||0),0)),t("sTime"))]);
  h+=stb([t("sByMode"),""],[["o","pO"],["f","pF"],["e","pT"],["d","pD"],["x","chT"]].map(([m,k])=>[t(k),R.filter(e=>e.m===m).length]));
  h+=stb([t("sByGame"),""],"lcwtkusvhz".split("").map(g=>[t("m"+g.toUpperCase()),by(g).length]));
  // le mot le plus long
@@ -3404,7 +3407,9 @@ const tbTurn=x=>x.status==="run"&&!x.my_done,tbInvIn=x=>x.status==="invite"&&!x.
 const tbOpen=id=>!$(id).classList.contains("hide");
 function tbLeftS(ms){if(ms<=0)return t("tbLate");if(ms<3600000)return t("tbMn",Math.max(1,Math.min(59,Math.ceil(ms/60000))));const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);return d?t("tbDh",d,h):t("tbHh",h)}
 const tbDue=m=>(Date.parse(m.status==="invite"?m.created_at:m.tour_at)||Date.now())+TBD-Date.now();
-const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+(m.steps&&String(m.steps).slice(-1)!=="w"?" · "+t(m.kind==="n"?"tbFd2":"tbFd1"):"")+" · "+FLAG[m.dict];
+// Super Sprint au dernier tour : id du match -> niveau (n ou x), lu avec tb_ss_list
+var TBSS={};function tbY(m){const y=m&&TBSS[m.id||m];return y==="n"||y==="x"?y:null}
+const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+(m.steps&&String(m.steps).slice(-1)!=="w"?" · "+t(m.kind==="n"?"tbFd2":"tbFd1"):tbY(m)?" · "+t("ssLs")+" "+ssL(tbY(m)):"")+" · "+FLAG[m.dict];
 function tbPlan(st,names){const c=st.split("").filter(g=>g==="c").length,l=st.split("").filter(g=>g==="l").length,d=st.split("").filter(g=>TBDF.includes(g)),p=[];
  if(c)p.push("🔢 "+t("tbPlanC"));if(l)p.push("🔤 "+t(l>1?"tbPlanL2":"tbPlanL"));
  if(d.length)p.push("🎯 "+(names?d.map(g=>t("m"+g.toUpperCase())).join(" + "):d.length>1?t("tbPlanDn",d.length):t("tbPlanD1")));
@@ -3437,7 +3442,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 async function tbRefresh(){await tbLoad();if(tbOpen("tbMenu"))renderTb();else if(tbOpen("tbP")&&tbCur)openTbM(tbCur,1)}
 // ----- menu du mode -----
 $("tbGo").onclick=openTb;
-$("tbInfo").onclick=$("tbInfo2").onclick=()=>modal(t("tbT"),t("rTB"),[{l:t("close"),c:"p",f:closeModal}]);
+$("tbInfo").onclick=$("tbInfo2").onclick=()=>modal(t("tbT"),t("rTB")+(ssOpen()?t("rTBss"):""),[{l:t("close"),c:"p",f:closeModal}]);
 $("tbBack").onclick=()=>{renderMpWho();show("mpMenu")};
 function openTb(){if(!ME){const b=[{l:t("close"),f:closeModal}];if(ACC)b.push({l:t("useAcc",ACC.pseudo),c:"p",f:()=>{closeModal();setMe(ACC);openTb()}});else b.push({l:t("login"),f:()=>goAuth("loginP","mpMenu")},{l:t("signup"),c:"p",f:()=>goAuth("signupP","mpMenu")});return modal(t("tbT"),t("tbAcc"),b)}
  tbCur=null;renderTb();show("tbMenu");tbLoad().then(()=>{if(tbOpen("tbMenu"))renderTb()})}
@@ -3541,7 +3546,7 @@ async function tbBegin(m,i){if(!sb||!SESS)return modal(t("oops"),"<p>"+t("eAuth"
  const fail=()=>modal(t("oops"),"<p>"+t("tbNetB")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
  try{await tbFlush()}catch(e){return fail()}
  if(g==="l"||g==="w")dict=await loadDict(m.dict);
- let x;try{const r=await sb.rpc("tb_begin",{p_match:m.id,p_idx:i,p_cand:g?tbCand(g,m.dict):null});if(r.error)throw r.error;x=r.data||{}}catch(e){return fail()}
+ let x;try{const r=await sb.rpc("tb_begin",{p_match:m.id,p_idx:i,p_cand:g?await ssTbCand(m,g):null});if(r.error)throw r.error;x=r.data||{}}catch(e){return fail()}
  if(x.e||x.tour!==m.tour||x.idx!==i||!x.d||x.d.g!==g){closeModal();await tbLoad();const n=tbRow(m.id);if(n&&n.status==="run"&&n.tour===m.tour&&x.e==="done")return tbBack(m.id);toast(t("tbSync"));return openTbM(m.id)}
  tbx={id:m.id,opp:m.opp_name,tour:x.tour,nt:tbSt(m).length,idx:i,n:st.length,st,g,d:x.d,dl:m.dict,t0:0,lt:0,sent:0};
  ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();
@@ -8023,7 +8028,7 @@ results=(o=>function(){const r=o.apply(this,arguments);try{a3End()}catch(e){}ret
 function a3Conf(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}const c=document.createElement("div"),C=["#ffd24a","#4cd68a","#3d7bd9","#ff6b6b","#ffffff"];c.className="cft";c.setAttribute("aria-hidden","true");let h="";
  for(let i=0;i<80;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+"%;background:"+C[i%5]+";--x:"+Math.round(Math.random()*140-70)+"px;--r:"+Math.round(Math.random()*1000-500)+"deg;--d:"+(2+Math.random()*1.6).toFixed(2)+"s;--w:"+(Math.random()*.7).toFixed(2)+"s"+(i%3?"":";height:9px;border-radius:50%")+'"></i>';
  c.innerHTML=h;document.body.appendChild(c);setTimeout(()=>c.remove(),4600)}
-plRecN=(o=>function(pp,pe){o.apply(this,arguments);try{for(const e of[pp,pe]){if(!e||!rcOk(e,e.g,e.l)||(e.g==="c"&&!e.p))continue;const a=rcMine(e.g,e.l),i=a.findIndex(x=>x.c===e.c);if(i<0||i>9)continue;if(i===0&&a.length>1)setTimeout(a3Conf,250);break}}catch(x){}})(plRecN);
+plRecN=(o=>function(pp,pe){o.apply(this,arguments);try{for(const e of[pp,pe]){if(!e||!rcOk(e,rcGk(e),e.l)||(e.g==="c"&&!e.p))continue;const a=rcMine(rcGk(e),e.l),i=a.findIndex(x=>x.c===e.c);if(i<0||i>9)continue;if(i===0&&a.length>1)setTimeout(a3Conf,250);break}}catch(x){}})(plRecN);
 
 // --- classements du jour : podium, onglets Top 10 / Amis, flèches entre les jeux, série en bas ---
 const FLM='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3 0-3-.5-6 .5-9z"/></svg>';
@@ -9587,7 +9592,7 @@ function tbSpH(d,lg,e1,e2,two,m,title){if(!d||!d.rounds)return"";const a=wMask(e
  return h+"</div>"}
 // tour par tour : objectif avant le Sprint final (dernier tour), tant que le joueur ne l'a pas joué
 function tbGoalH(m,st,N){try{if(m.status!=="run"||m.tour!==N||st[N-1]!=="w"||m.my_done)return"";
- const d=(m.my_score|0)-(m.opp_score|0),M=N===4?28:52,a=Math.abs(d),P=n=>t(n===1?"tgP1":"tgPN").replace("#",n);
+ const d=(m.my_score|0)-(m.opp_score|0),M=tbY(m)?(N===4?36:68):N===4?28:52,a=Math.abs(d),P=n=>t(n===1?"tgP1":"tgPN").replace("#",n);
  const k=d<0?(a<M?"tgB":a===M?"tgBT":"tgBX"):d===0?"tgE":a===1?"tgA1":a<M?"tgA":a===M?"tgAT":"tgAX";
  return'<span class="tbGoal">'+esc(t(k,m.opp_name).replace("{a}",P(a)).replace("{b}",P(d<0?a+1:a-1)).replace("{c}",P(a)))+"</span>"}catch(e){return""}}
 document.head.insertAdjacentHTML("beforeend","<style>"+
@@ -10366,7 +10371,7 @@ try{T.fr.rTB+=T.fr.rTBfin;T.en.rTB+=T.en.rTBfin}catch(e){}
  document.head.appendChild(st)})();
 
 // ===== 1) variante « finale défis » =====
-const tbFinOf=m=>String(m&&m.steps||"").slice(-1)==="w"||!(m&&m.steps)?"w":"d";
+const tbFinOf=m=>tbY(m)&&ssOpen()?"s"+tbY(m):String(m&&m.steps||"").slice(-1)==="w"||!(m&&m.steps)?"w":"d";
 let tbFnLast="w";
 (function(){const kd=$("tbKd");if(!kd||$("tbFn"))return;
  kd.insertAdjacentHTML("afterend",'<h3 id="tbFnH"></h3><div class="tbk" id="tbFn"><button class="btn" data-tfn="w"><span></span><small></small></button><button class="btn" data-tfn="d"><span></span><small></small></button></div>');
@@ -12367,8 +12372,8 @@ Object.assign(T.fr,{mY:"Super Sprint final",ssS:"2 minutes · Normal ou Expert",
  ssAdAs:"S'ouvre tout seul le lundi 11 janvier 2027 à 0 h. Tu n'as rien à faire.",ssAdAs2:"Ouvert à tous les joueurs depuis le lundi 11 janvier 2027.",ssAdOs:"Visible par tous les joueurs dès maintenant.",
  ssAdOk:"✅ Enregistré. Les joueurs le voient à la prochaine ouverture du jeu.",ssAdKo:"⚠️ Pas enregistré : vérifie ta connexion et que le script super-sprint-ouverture.sql a bien été lancé dans Supabase.",
  ssAdLd:"Lecture du réglage…",ssAdNo:"⚠️ Réglage introuvable sur Supabase : le script super-sprint-ouverture.sql n'a pas encore été lancé. En attendant, le jeu suit le mode Auto.",
- ssAdTr:"Essayer avant l'ouverture",ssAdTrS:"Seul ton compte voit déjà le Super Sprint, dans Partie rapide, Entraînement, Duels et les salons que tu crées. Attention : un duel envoyé ou un salon ouvert avec un joueur lui montre le mode.",ssAdGo:"Lancer un essai",
- wPanTY:"📖 Prochaine manche : Super Sprint final",
+ ssAdTr:"Essayer avant l'ouverture",ssAdTrS:"Seul ton compte voit déjà le Super Sprint, dans Partie rapide, Entraînement, Partie classique, Duels, Tour par tour et les salons que tu crées. Attention : un duel ou un match envoyé, ou un salon ouvert avec un joueur, lui montre le mode.",ssAdGo:"Lancer un essai",
+ wPanTY:"📖 Prochaine manche : Super Sprint final",wRulBY:"📖 Règles : Super Sprint final",
  iY:"<p>Huit mots à retrouver en 2 minutes : 7, 8, 9 et 10 lettres, puis encore 7, 8, 9 et 10 lettres.</p><p>Il y a toujours 10 lettres tirées, donc des lettres leurres, et pas de touche Mélanger. Une erreur te fait passer au mot suivant, mais tu pourras y revenir.</p><p><b>Normal</b> : les 8 mots ont un thème commun, dévoilé au départ.<br><b>Expert</b> : 8 mots au hasard, sans thème et sans indice.</p><p>Chaque mot juste rapporte 1 point par lettre (la moitié, arrondie au-dessus, en partie courte).</p>"});
 Object.assign(T.en,{mY:"Super Sprint final",ssS:"2 minutes · Normal or Expert",ssS2:"Normal or Expert · 2 min or endless",ssN:"Normal",ssX:"Expert",ssLvl:"{n} level",ssPick:"Choose your level",ssLv:"Level",ssLg:"Language",ssDur:"Choose the time",
  ssNs:"The 8 words share a theme, revealed at the start.",ssXs:"8 random words, no theme and no hint.",ssBoth:"In both levels",
@@ -12382,8 +12387,8 @@ Object.assign(T.en,{mY:"Super Sprint final",ssS:"2 minutes · Normal or Expert",
  ssAdAs:"Opens by itself on Monday 11 January 2027 at 00:00. Nothing to do.",ssAdAs2:"Open to all players since Monday 11 January 2027.",ssAdOs:"Visible to all players right now.",
  ssAdOk:"✅ Saved. Players will see it the next time they open the game.",ssAdKo:"⚠️ Not saved: check your connection and that super-sprint-ouverture.sql has been run in Supabase.",
  ssAdLd:"Reading the setting…",ssAdNo:"⚠️ Setting not found on Supabase: super-sprint-ouverture.sql hasn't been run yet. Until then, the game follows Auto.",
- ssAdTr:"Try it before it opens",ssAdTrS:"Only your account can already see the Super Sprint, in Quick play, Training, Duels and the rooms you create. Careful: sending a duel or opening a room with a player shows them the mode.",ssAdGo:"Start a trial",
- wPanTY:"📖 Next round: Super Sprint final",
+ ssAdTr:"Try it before it opens",ssAdTrS:"Only your account can already see the Super Sprint, in Quick play, Training, Classic game, Duels, Turn-based and the rooms you create. Careful: sending a duel or a match, or opening a room with a player, shows them the mode.",ssAdGo:"Start a trial",
+ wPanTY:"📖 Next round: Super Sprint final",wRulBY:"📖 Rules: Super Sprint final",
  iY:"<p>Eight words to find in 2 minutes: 7, 8, 9 and 10 letters, then 7, 8, 9 and 10 letters again.</p><p>There are always 10 letters drawn, so some are decoys, and no Shuffle button. A wrong guess moves you on to the next word, but you can come back to it.</p><p><b>Normal</b>: the 8 words share a theme, revealed at the start.<br><b>Expert</b>: 8 random words, no theme and no hint.</p><p>Each correct word scores 1 point per letter (half, rounded up, in a short game).</p>"});
 IT.Y="mY";
 document.head.insertAdjacentHTML("beforeend","<style>"+
@@ -12409,10 +12414,11 @@ const ssPub=()=>ssCfg==="o"||(ssCfg==="a"&&pToday()>=SS_OPEN),ssOpen=()=>ssPub()
 let ssq=null;// solo : {y, inf, from}
 function ssCur(){if(mode!=="w")return null;
  if(mpr){const d=MP&&MP.R&&MP.R.d;return d&&d.y&&mpr.g==="w"?{y:d.y,th:d.th||"",inf:mpTm()===0,mp:1}:null}
- if(tbx||cmx||daily||party)return null;if(chl&&chl.opp)return chl.opp.y?{y:chl.opp.y,th:chl.opp.th||"",inf:false}:null;return ssq}
+ if(tbx)return tbx.g==="w"&&tbx.d&&tbx.d.y&&!tbx.tn?{y:tbx.d.y,th:tbx.d.th||"",inf:false,tb:1}:null;if(cmx||daily)return null;
+ if(party)return party.y&&party.steps[party.i]==="w"?{y:party.y,th:party.th||"",inf:false}:null;if(chl&&chl.opp)return chl.opp.y?{y:chl.opp.y,th:chl.opp.th||"",inf:false}:null;return ssq}
 const ssL=y=>t(y==="x"?"ssX":"ssN");
 // pendant l'affichage d'un Super Sprint, les textes « Sprint final » deviennent « Super Sprint final »
-const SSNK={mW:"mY",wPanT:"wPanTY",wIntroM:"iY",wIntro:"iY",iW:"iY"},SSRAW={fr:{},en:{}};for(const l of["fr","en"])for(const k in SSNK)SSRAW[l][k]=T[l][k];
+const SSNK={mW:"mY",nW:"mY",tbPlanW:"mY",wRulB:"wRulBY",wPanT:"wPanTY",wIntroM:"iY",wIntro:"iY",iW:"iY"},SSRAW={fr:{},en:{}};for(const l of["fr","en"])for(const k in SSNK)SSRAW[l][k]=T[l][k];
 function ssNm(on,f){const old={fr:{},en:{}};for(const l of["fr","en"])for(const k in SSNK){old[l][k]=T[l][k];T[l][k]=on?T[l][SSNK[k]]:SSRAW[l][k]}
  try{return f()}finally{for(const l of["fr","en"])for(const k in SSNK)T[l][k]=old[l][k]}}
 const ssWrap=(f,c)=>function(){const a=arguments,s=this;let on=false;try{on=!!c.apply(s,a)}catch(e){}return on?ssNm(true,()=>f.apply(s,a)):f.apply(s,a)};
@@ -12431,8 +12437,8 @@ function ssDraw(y,lg){lg=lg==="en"?"en":"fr";const R=Math.random;
 
 // ----- la manche -----
 function ssStart(K){clearTimeout(tmo);clearTimeout(dtm);chArm();const cp=a=>a.map(r=>({w:r.w,l:r.l.slice(),done:0}));
- if(mpr)rounds=cp(MP.R.d.rounds);else if(chl&&chl.opp)rounds=ssDet(chl.opp.W,chl.opp.d);
- else{const G=ssDraw(K.y,dl);ssq.th=G.th;rounds=ssDet(G.ws,dl);if(chl){chl.W=G.ws;chl.y=K.y;chl.th=G.th}}
+ if(mpr)rounds=cp(MP.R.d.rounds);else if(tbx)rounds=cp(tbx.d.rounds);else if(chl&&chl.opp)rounds=ssDet(chl.opp.W,chl.opp.d);
+ else{const G=ssDraw(K.y,dl);(party||ssq).th=G.th;rounds=ssDet(G.ws,dl);if(chl){chl.W=G.ws;chl.y=K.y;chl.th=G.th}}
  queue=rounds.map((_,i)=>i);cur=0;score=0;over=false;setStage();gameUI();
  if(K.inf){clearInterval(timer);$("time").textContent="∞";$("time").classList.remove("low");$("lend").classList.remove("hide")}else runTimer(120,$("time"),timeUp);
  dT0();playM(K.inf?A.linf:A.theme);if(!dict.ok)msg(t("offline"),"ko")}
@@ -12448,7 +12454,7 @@ draw=(o=>function(){const r=o.apply(this,arguments),K=ssCur();if(K&&!over&&queue
 {const o=$("lend").onclick;$("lend").onclick=function(e){if(!ssCur())return o.call(this,e);if(over)return;clearInterval(timer);lock(true);stopM();pending=null;results(t("ended"),xW())}}
 hdr=ssWrap(hdr,ssCur);setStage=ssWrap(setStage,ssCur);
 gMode=(o=>function(){const r=o.apply(this,arguments),K=ssCur();if(K&&r)r.tx+=" · "+ssL(K.y);return r})(gMode);
-results=(o=>function(why,html){const K=ssCur();if(!K)return o.apply(this,arguments);if(over)return;
+results=(o=>function(why,html){const K=ssCur();if(!K)return party&&party.y&&!over&&party.steps[party.i+1]==="w"?ssNm(true,()=>o.call(this,why,html)):o.apply(this,arguments);if(over)return;
  if(!K.mp)html='<div class="ssK"><div class="n">'+rounds.filter(x=>x.done).length+" / 8</div><p>"+esc(t("ssLvl",ssL(K.y))+(K.th?" · "+t("ssTh",K.th):""))+"</p></div>"+html;
  return ssNm(true,()=>o.call(this,why,html))})(results);
 // pas mêlé aux moyennes et aux records du Sprint final
@@ -12556,5 +12562,74 @@ $("ssAB").onclick=async e=>{if(e.target.closest("[data-ssatry]"))return openSs("
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(["home","soloP","freeP","trainP","chMenu","mpMenu"].includes(id))ssq=null;if(id==="freeP"||id==="trainP"||id==="chMenu"||id==="admP")ssUI();if(id==="home"||id==="mpP")ssCfgLoad()}catch(e){}return r})(onShow);
 applyLang=(o=>function(){const r=o.apply(this,arguments);try{ssUI();if(!$("ssP").classList.contains("hide"))ssPg();if(!$("ssAP").classList.contains("hide"))ssADraw()}catch(e){}return r})(applyLang);
 ssUI();{let n=0;const f=()=>{if(sb)ssCfgLoad();else if(++n<30)setTimeout(f,1500)};setTimeout(f,1500)}
+</script>
+<script>
+// ===== Super Sprint final — lot 2 : Partie classique en solo, records séparés, tour par tour (24/12/2026) =====
+Object.assign(T.fr,{ssPfW:"8 mots de 5 à 8 lettres, comme d'habitude.",ssPfS:"8 mots de 7 à 10 lettres, sans touche Mélanger. 68 points au maximum en partie complète, 36 en partie courte.",
+ rcHN:"Total de points d'une partie complète terminée par un Super Sprint final.",rcHQ:"Total de points d'une partie courte terminée par un Super Sprint final.",ssRcSql:"Liste indisponible : vérifie ta connexion et que le script super-sprint-2.sql a bien été lancé dans Supabase.",
+ tbFnS:"Super Sprint",tbFnWs:"Sprint final",tbSsL:"Niveau du Super Sprint",tbSsSql:"Impossible pour l'instant : le script super-sprint-2.sql n'a pas encore été lancé dans Supabase.",
+ rTBss:"<p>⚡ <b>Super Sprint final</b> : en créant le match, tu peux aussi le choisir pour le dernier tour, en niveau Normal (un thème commun aux 8 mots) ou Expert (sans thème).</p>",
+ ssFst:"Le dernier tour se joue en Super Sprint final, niveau {n}. Voici comment ça marche.",ssAmS:"en Super Sprint : {n}"});
+Object.assign(T.en,{ssPfW:"8 words of 5 to 8 letters, as usual.",ssPfS:"8 words of 7 to 10 letters, no Shuffle button. 68 points at most in a complete game, 36 in a short game.",
+ rcHN:"Total points of a complete game ending with a Super Sprint final.",rcHQ:"Total points of a short game ending with a Super Sprint final.",ssRcSql:"List unavailable: check your connection and that super-sprint-2.sql has been run in Supabase.",
+ tbFnS:"Super Sprint",tbFnWs:"Final Sprint",tbSsL:"Super Sprint level",tbSsSql:"Not possible yet: the script super-sprint-2.sql hasn't been run in Supabase.",
+ rTBss:"<p>⚡ <b>Super Sprint final</b>: when you create the match, you can also choose it for the last turn, at Normal level (the 8 words share a theme) or Expert (no theme).</p>",
+ ssFst:"The last turn is a Super Sprint final, {n} level. Here's how it works.",ssAmS:"with Super Sprint: {n}"});
+document.head.insertAdjacentHTML("beforeend","<style>#tbFn.t3{grid-template-columns:1fr 1fr 1fr}#tbFn.t3 .btn{font-size:15px;line-height:1.25;padding:12px 2px}#tbFn.t3 .btn small{font-size:12px}#tbSs{margin:8px 0 6px}#tbSs h4{margin:0 0 8px;font-size:15px;color:#fff}#ssPf{margin:0 0 16px}#ssPf .ssO:last-child{margin-bottom:0}</style>");
+
+// ----- Partie classique en solo : la dernière manche -----
+let ssPf="w",ssPfL="n";
+const ssPY=()=>ssOpen()&&ssPf==="s"?ssPfL:null;
+document.querySelector("#origP h2").insertAdjacentHTML("afterend",'<div id="ssPf" class="ssR hide"></div>');
+function ssPfD(){const b=$("ssPf");b.classList.toggle("hide",!ssOpen());if(!ssOpen())return;const S=ssPf==="s";
+ b.innerHTML='<div class="ssO"><h4>'+t("ssLast")+(ssPub()?"":' <small style="color:var(--mut);font-weight:700">('+t("ssPrev")+")</small>")+"</h4>"+ssSeg([["w",t("ssLw")],["s",t("ssLs")]],ssPf,"sspf")+"<p>"+t(S?"ssPfS":"ssPfW")+"</p></div>"+
+  (S?'<div class="ssO"><h4>'+t("ssLv")+"</h4>"+ssSeg(ssLvA(),ssPfL,"sspl")+"<p>"+t(ssPfL==="x"?"ssXs":"ssNs")+"</p></div>":"")}
+$("ssPf").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.sspf)ssPf=b.dataset.sspf;else if(b.dataset.sspl)ssPfL=b.dataset.sspl;ssPfD()};
+rsv=(o=>function(){const r=o.apply(this,arguments);try{const S=getS();["n","q"].forEach(k=>{if(S[k]&&S[k].y)$("res"+k).textContent+=" · "+t("ssLs")})}catch(e){}return r})(rsv);
+{const o=$("wRul").onclick;$("wRul").onclick=function(e){return party&&party.y?ssNm(true,()=>o.call(this,e)):o.call(this,e)}}
+
+// ----- records : Sprint final / Super Sprint -----
+const ssAm=(a,am)=>{const S=a.filter(rcSs);if(!S.length)return am(a);const W=a.filter(e=>!rcSs(e)),x=t("ssAmS",nf(avg(S.map(e=>e.p)),0)+" "+t("pts"));return W.length?am(W)+"<br>"+x:x};
+function ssRecG(){const c=rcG==="n"||rcG==="q",on=c&&(ssOpen()||rcMine(rcG.toUpperCase()).length>0),s=on&&rcF==="s";
+ $("recFn").classList.toggle("hide",!on);all("#recFn .btn").forEach(b=>b.textContent=t(b.dataset.rf==="s"?"ssLs":"ssLw"));all("#recFn .btn").forEach(b=>b.classList.toggle("on",b.dataset.rf===(s?"s":"w")));return s?rcG.toUpperCase():rcG}
+all("[data-rf]").forEach(b=>b.onclick=()=>{rcF=b.dataset.rf;renderRec()});
+renderRec=(o=>async function(){const r=await o.apply(this,arguments);try{if(rcF==="s"&&admIs()&&!$("recFn").classList.contains("hide")&&$("recL").textContent===t("rcErr"))$("recL").innerHTML='<p class="dnote">'+t("ssRcSql")+"</p>"}catch(e){}return r})(renderRec);
+
+// ----- tour par tour -----
+const TBSK="nmTbSs";try{const o=JSON.parse(localStorage.getItem(TBSK)||"{}");if(o&&typeof o==="object")TBSS=o}catch(e){}
+const ssNoFn=e=>/PGRST202|could not find the function|does not exist|schema cache/i.test(String(e&&e.code||"")+" "+String(e&&e.message||""));
+// niveaux de mes matchs ; false = serveur injoignable (on ne propose alors aucun tirage au dernier tour)
+async function tbSsLoad(){if(!ME||!sb||!SESS)return false;try{const r=await sb.rpc("tb_ss_list");if(r.error)return ssNoFn(r.error);const o={};(r.data||[]).forEach(x=>o[x.id]=x.y);TBSS=o;try{localStorage.setItem(TBSK,JSON.stringify(o))}catch(e){}return true}catch(e){return false}}
+tbLoad=(o=>async function(){const p=tbSsLoad(),r=await o.apply(this,arguments);await p;return r})(tbLoad);
+async function ssTbCand(m,g){if(g!=="w")return tbCand(g,m.dict);if(!await tbSsLoad())throw new Error("net");const y=tbY(m);if(!y)return tbCand(g,m.dict);
+ const G=ssDraw(y,m.dict);return{g:"w",y,th:G.th,rounds:ssDet(G.ws,m.dict).map(r=>({w:r.w,l:r.l}))}}
+const ssTbW=f=>ssWrap(f,()=>tbY(tbCur));
+renderTbM=ssTbW(renderTbM);openTbR=ssTbW(openTbR);
+tbSpH=(o=>function(d){const h=o.apply(this,arguments);return h&&d&&d.y?h.replace("</h3>",'</h3><p class="dnote" style="margin:0 0 8px">'+esc(t("ssLvl",ssL(d.y))+(d.th?" · "+t("ssTh",d.th):""))+"</p>"):h})(tbSpH);
+tbGoalH=(o=>function(m){const h=o.apply(this,arguments);return h&&tbY(m)?h.replace(/(?<!Super )Sprint final|Final Sprint/g,t("mY")):h})(tbGoalH);
+// première fois : les règles avant de commencer (une épreuve commencée ne peut pas être rejouée)
+const SSIK="nmSsIn";
+tbStep=(o=>function(m,i){const a=arguments,y=tbY(m);let seen=1;try{seen=localStorage.getItem(SSIK)}catch(e){}if(!y||seen||tbSt(m)[m.tour-1][i]!=="w")return o.apply(this,a);
+ modal("📖 "+t("mY"),'<p class="dnote" style="margin:0 0 6px">'+t("ssFst",ssL(y))+"</p>"+t("iY"),[{l:t("back"),f:closeModal},{l:t("wGot"),c:"p",f:()=>{try{localStorage.setItem(SSIK,"1")}catch(e){}closeModal();o.apply(this,a)}}])})(tbStep);
+// nouveau match : 3e choix pour le dernier tour
+let tbSsN="n";
+$("tbFn").querySelector('[data-tfn="w"]').insertAdjacentHTML("afterend",'<button class="btn hide" data-tfn="s"><span></span><small></small></button>');
+$("tbFn").insertAdjacentHTML("afterend",'<div id="tbSs" class="ssR hide"></div>');
+document.querySelector('[data-tfn="s"]').onclick=()=>{tbNw.fn=tbFnLast="s";drawTbNew()};
+$("tbSs").onclick=e=>{const b=e.target.closest("[data-tss]");if(b){tbSsN=b.dataset.tss;drawTbNew()}};
+drawTbNew=(o=>function(){const on=ssOpen();if(!on&&tbNw.fn==="s")tbNw.fn="w";if(!on&&tbFnLast==="s")tbFnLast="w";const r=o.apply(this,arguments);try{const q=tbNw.k==="q",s=on&&tbNw.fn==="s",S=document.querySelector('[data-tfn="s"]'),W=document.querySelector('[data-tfn="w"]');
+ $("tbFn").classList.toggle("t3",on);S.classList.toggle("hide",!on);$("tbSs").classList.toggle("hide",!s);if(!on)return r;
+ S.querySelector("span").textContent=t("tbFnS");S.querySelector("small").textContent=t(q?"tbFnW4":"tbFnW6");W.querySelector("span").textContent=t("tbFnWs");S.classList.toggle("on",s);if(s)W.classList.remove("on");
+ if(s)$("tbSs").innerHTML="<h4>"+t("tbSsL")+"</h4>"+ssSeg(ssLvA(),tbSsN,"tss")+'<p style="margin-top:8px">'+t(tbSsN==="x"?"ssXs":"ssNs")+"</p><p>"+t(q?"ssB36":"ssB68")+"</p>"}catch(e){}return r})(drawTbNew);
+tbCreate=(o=>async function(f,k,l,nm,msgId,fin){if(fin===undefined&&msgId==="tbNMsg"&&tbNw.fn==="s")fin="s"+tbSsN;if(fin!=="sn"&&fin!=="sx")return o.apply(this,arguments);
+ const y=fin[1],say=m=>{if(msgId)am(msgId,m);else modal(t("tbT"),"<p>"+esc(m)+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);return null},r=await sb.rpc("tb_create_ss",{p_friend:f,p_kind:k,p_dict:l,p_y:y});
+ if(r.error){if(ssNoFn(r.error))return say(t("tbSsSql"));throw r.error}
+ const x=(r.data||[])[0]||{};if(x.status==="ok"&&x.id){TBSS[x.id]=y;toast(t("tbSent",nm));nfAskSoon();return x.id}
+ return say(x.status==="full"?t("tbFull"):x.status==="fullfr"?t("tbFullFr",nm):x.status==="notfriend"?t("tbNotFr",nm):x.status==="auth"?t("eAuth"):t("eGen"))})(tbCreate);
+
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="origP")ssPfD()}catch(e){}return r})(onShow);
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{ssPfD()}catch(e){}return r})(applyLang);
+ssUI=(o=>function(){const r=o.apply(this,arguments);try{ssPfD()}catch(e){}return r})(ssUI);
+ssUI();
 </script>
 </body></html>
