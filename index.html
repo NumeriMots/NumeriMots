@@ -12763,4 +12763,1041 @@ function cgHome(){let n=null;if(cgOk())n=cgDone();else if(ME)try{const o=JSON.pa
  $("cgHm").onclick=e=>{cgFrom="home";return o.call($("cmHome"),e)}}
 cgHome();
 </script>
+<script>
+// ===== 25/12/2026 : défi Traduction, 500 mots de plus dans chaque sens (2041 anglais → français, 2013 français → anglais) =====
+// Ajoutés à la SUITE des listes : les numéros des anciens mots ne bougent pas (duels, tour par tour, historiques intacts).
+// La partie du jour et le match des champions gardent les anciennes tailles jusqu'au dimanche 03/01/2027 inclus.
+const DVN0={fr:DFV.fr.trim().split("\n").length,en:DFV.en.trim().split("\n").length},DVD="2027-01-04";
+DFV.fr=DFV.fr.trimEnd()+`
+to achieve|accomplir,réussir,atteindre,réaliser
+to advise|conseiller,recommander
+to aim|viser,pointer
+to annoy|agacer,énerver,embêter,ennuyer,irriter
+to argue|se disputer,discuter,argumenter,disputer
+to avoid|éviter
+to beg|supplier,mendier,implorer
+to behave|se comporter,se conduire,bien se tenir
+to belong|appartenir,faire partie
+to bend|plier,courber,se pencher,se plier,se baisser,fléchir,se courber
+to betray|trahir
+to blame|blâmer,reprocher,accuser,en vouloir
+to blink|cligner,cligner des yeux,clignoter
+to blush|rougir
+to boast|se vanter,vanter,fanfaronner
+to bother|déranger,embêter,gêner,ennuyer,importuner
+to bounce|rebondir
+to bow|s'incliner,se prosterner,faire une révérence,saluer,se courber
+to breed|élever,se reproduire,reproduire
+to bury|enterrer,ensevelir,inhumer
+to chase|poursuivre,pourchasser,chasser,courir après
+to cheat|tricher,tromper
+to chew|mâcher,mastiquer
+to confess|avouer,confesser,se confesser
+to crawl|ramper,marcher à quatre pattes
+to crush|écraser,broyer
+to dare|oser,défier
+to deny|nier,démentir,refuser
+to deserve|mériter
+to destroy|détruire
+to disappoint|décevoir
+to disturb|déranger,perturber,troubler
+to dive|plonger
+to drown|se noyer,noyer
+to expect|s'attendre à,attendre,s'attendre
+to fail|échouer,rater
+to faint|s'évanouir,défaillir
+to feed|nourrir,alimenter,donner à manger
+to float|flotter
+to flow|couler,s'écouler
+to gather|rassembler,ramasser,réunir,se rassembler,se réunir,recueillir
+to guess|deviner
+to hire|embaucher,engager,recruter,louer
+to improve|améliorer,s'améliorer
+to increase|augmenter,accroître
+to kneel|s'agenouiller,se mettre à genoux
+to lick|lécher
+to limp|boiter
+to load|charger
+to mumble|marmonner,marmotter,bredouiller,murmurer
+to nod|hocher la tête,acquiescer,hocher
+to notice|remarquer,apercevoir,constater
+to obey|obéir
+to occur|se produire,arriver,avoir lieu,survenir
+to order|commander,ordonner
+to owe|devoir
+to pretend|faire semblant,feindre,prétendre,simuler
+to prevent|empêcher,prévenir
+to punish|punir
+to purr|ronronner
+to reach|atteindre,parvenir à,joindre
+to remove|enlever,retirer,ôter,supprimer
+to rescue|secourir,sauver
+to retire|prendre sa retraite,partir à la retraite
+to roar|rugir
+to row|ramer
+to rub|frotter
+to scratch|gratter,griffer,rayer,égratigner,se gratter
+to settle|s'installer,régler
+to shave|se raser,raser
+to shiver|frissonner,grelotter,trembler
+to sigh|soupirer
+to sink|couler,sombrer
+to snore|ronfler
+to spit|cracher
+to spread|étaler,répandre,tartiner,étendre,se propager,propager
+to squeeze|presser,serrer
+to stammer|bégayer,balbutier
+to stare|fixer,dévisager,regarder fixement,fixer du regard
+to sting|piquer
+to stretch|étirer,s'étirer,tendre
+to struggle|lutter,se débattre,avoir du mal
+to suck|sucer,aspirer,téter
+to surrender|se rendre,capituler
+to swallow|avaler
+to swear|jurer
+to tease|taquiner
+to tie|attacher,nouer,lier
+to trust|faire confiance,avoir confiance,se fier
+to wander|errer,vagabonder,flâner
+to warn|avertir,prévenir,mettre en garde
+to waste|gaspiller,gâcher
+to weigh|peser
+to wink|faire un clin d'œil,cligner de l'œil
+to wipe|essuyer
+to wonder|se demander
+to worry|s'inquiéter,inquiéter,se faire du souci
+to wrap|emballer,envelopper
+to yawn|bâiller
+to appoint|nommer,désigner
+to assume|supposer,présumer,assumer
+to attend|assister à,assister,participer à
+to bark|aboyer
+to bargain|marchander,négocier
+to clench|serrer
+to cope|faire face,s'en sortir,se débrouiller
+to curl|friser,boucler,enrouler
+to dismantle|démonter,démanteler
+to dodge|esquiver,éviter
+to doze|somnoler,sommeiller
+to drag|traîner,tirer
+to fade|se faner,s'estomper,pâlir,se décolorer
+to flatter|flatter
+to frown|froncer les sourcils
+to grind|moudre,broyer,hacher
+to hatch|éclore
+to haunt|hanter
+to heed|tenir compte de,écouter,prêter attention
+to howl|hurler
+to hum|fredonner,bourdonner
+to kick|donner un coup de pied,botter,frapper
+to leak|fuir,couler
+to lean|se pencher,s'appuyer,pencher,s'adosser
+to mock|se moquer,se moquer de,moquer,railler
+to mourn|pleurer,faire son deuil,porter le deuil,être en deuil
+to overcome|surmonter,vaincre
+to polish|polir,cirer,astiquer,lustrer
+to rely|compter sur,dépendre,se fier,se reposer sur
+to roam|errer,vagabonder,parcourir
+to scold|gronder,réprimander,disputer
+to skip|sauter,sautiller
+to slap|gifler,claquer
+to slice|trancher,couper en tranches
+to smuggle|passer en contrebande,faire passer en contrebande,passer en fraude
+to sneak|se faufiler,se glisser
+to sprain|se fouler,fouler,se tordre
+to starve|mourir de faim,affamer
+to stumble|trébucher
+to sue|poursuivre en justice,poursuivre,intenter un procès,attaquer en justice
+to weave|tisser
+to weep|pleurer
+to whine|se plaindre,pleurnicher,gémir,geindre
+to wither|se faner,se flétrir,flétrir,faner
+ability|capacité,aptitude
+acorn|gland
+ambush|embuscade,guet-apens
+ancestor|ancêtre,aïeul,aïeule
+apprentice|apprenti,apprentie
+armour|armure
+arrow|flèche
+auction|enchères,vente aux enchères,enchère
+bait|appât,leurre
+balance|équilibre,solde
+ballot|scrutin,bulletin de vote,vote
+bargain|bonne affaire,affaire,aubaine
+beak|bec
+beam|poutre,rayon,faisceau
+beggar|mendiant,mendiante
+behaviour|comportement,conduite
+belief|croyance,conviction
+bib|bavoir,dossard,bavette
+binoculars|jumelles
+birth|naissance
+blade|lame
+bladder|vessie
+bleach|eau de javel,javel,décolorant
+blood pressure|tension,tension artérielle,pression artérielle
+bodyguard|garde du corps
+bolt|verrou,boulon,éclair
+bow|arc,archet,nœud,proue|nom
+brass|laiton,cuivre jaune
+bribe|pot-de-vin
+brick|brique
+broth|bouillon
+bubble|bulle
+buckle|boucle
+bullet|balle,balle de fusil
+burglar|cambrioleur,cambrioleuse
+canteen|cantine,gourde
+cardboard|carton
+carriage|carrosse,wagon,calèche,voiture
+cart|charrette,chariot
+cattle|bétail,bovins
+chalk|craie
+challenge|défi,challenge
+childhood|enfance
+chopsticks|baguettes
+claw|griffe,pince,serre
+clay|argile,glaise,terre glaise
+clover|trèfle
+coffin|cercueil
+collar|col,collier
+compass|boussole,compas
+complaint|plainte,réclamation
+concrete|béton
+corpse|cadavre
+craftsman|artisan
+crane|grue
+crew|équipage,équipe
+crossword|mots croisés,mot croisé
+crutch|béquille
+cure|remède,guérison,traitement
+currency|devise,monnaie
+curse|malédiction,juron
+customs|douane,coutumes
+dagger|poignard,dague
+dam|barrage,digue
+damage|dégâts,dommage,dommages,dégât
+dandelion|pissenlit
+darkness|obscurité,ténèbres,noir
+deadline|date limite,échéance,délai
+deal|accord,marché,affaire
+delay|retard,délai
+depth|profondeur
+disguise|déguisement
+ditch|fossé
+dove|colombe
+draught|courant d'air
+drawbridge|pont-levis
+driving licence|permis de conduire,permis
+duty|devoir,obligation,service
+editor|rédacteur,rédactrice,éditeur,éditrice,rédacteur en chef
+embassy|ambassade
+emergency|urgence
+evidence|preuve,preuves
+evil|mal,méchant,méchante,maléfique,mauvais
+executioner|bourreau
+eyesight|vue,vision
+faith|foi,confiance
+fang|croc,crochet
+farewell|adieu,adieux
+fate|destin,sort,destinée
+feast|festin,banquet
+file|dossier,fichier,lime,classeur
+fingerprint|empreinte digitale,empreinte
+firework|feu d'artifice
+fishing rod|canne à pêche
+flaw|défaut,faille,imperfection
+flu|grippe
+foam|mousse,écume
+footprint|empreinte,trace de pas,empreinte de pas
+forecast|prévision,prévisions
+fortnight|quinzaine,deux semaines,quinze jours
+freckle|tache de rousseur
+fuel|carburant,combustible
+fuse|fusible,mèche
+germ|microbe,germe
+goldfish|poisson rouge
+goosebumps|chair de poule
+gossip|ragots,commérages,potins,ragot,commérage,commère
+gravel|gravier
+greenhouse|serre
+grief|chagrin,deuil,peine
+guilt|culpabilité
+handcuffs|menottes
+handle|poignée,manche,anse
+handshake|poignée de main
+handwriting|écriture
+hangover|gueule de bois
+harness|harnais
+hawk|faucon
+headline|gros titre,manchette,titre
+heir|héritier,héritière
+herd|troupeau
+hiccup|hoquet
+hinge|charnière,gond
+hoof|sabot
+hook|crochet,hameçon
+housework|ménage,tâches ménagères
+hurricane|ouragan
+income|revenu,revenus
+ink|encre
+insurance|assurance
+itch|démangeaison
+ivory|ivoire
+juggler|jongleur,jongleuse
+kennel|niche,chenil
+kingdom|royaume
+knot|nœud
+knowledge|connaissance,savoir,connaissances
+landlord|propriétaire
+landscape|paysage
+leap year|année bissextile
+leash|laisse
+leisure|loisirs,loisir
+lifeboat|canot de sauvetage
+lifeguard|maître-nageur,sauveteur
+link|lien,maillon
+locksmith|serrurier
+log|bûche,rondin,journal
+magnet|aimant
+magnifying glass|loupe
+maid|femme de chambre,domestique,bonne,servante
+mane|crinière
+marble|marbre,bille
+marsh|marais,marécage
+measles|rougeole
+mercy|pitié,miséricorde,clémence
+mist|brume
+mistletoe|gui
+mood|humeur
+mop|serpillière,balai à franges
+mould|moisissure,moule,moisi
+nappy|couche,couche-culotte
+network|réseau
+nightmare|cauchemar
+nursery|crèche,chambre d'enfant,pépinière,garderie
+oar|rame,aviron
+oath|serment
+ointment|pommade,onguent
+ore|minerai
+outfit|tenue
+partridge|perdrix
+pawn|pion
+pebble|galet,caillou
+pet|animal de compagnie,animal domestique
+pickaxe|pioche
+pillar|pilier,colonne
+pimple|bouton
+plague|peste,fléau
+plot|intrigue,complot
+plough|charrue
+prayer|prière
+prey|proie
+prosecutor|procureur,procureure
+pump|pompe
+puppet|marionnette
+quarrel|dispute,querelle
+quarry|carrière,proie
+raft|radeau
+rag|chiffon
+raisin|raisin sec
+ransom|rançon
+reef|récif
+refugee|réfugié,réfugiée
+relative|parent,proche,parente
+relief|soulagement
+remains|restes
+reward|récompense
+rib|côte
+ribbon|ruban
+riot|émeute
+robbery|vol,braquage,cambriolage
+rocking chair|fauteuil à bascule,rocking-chair,chaise à bascule
+rust|rouille
+saddle|selle
+safety|sécurité,sûreté
+sawdust|sciure
+scaffolding|échafaudage
+scales|balance,écailles
+scythe|faux
+seaweed|algue,algues
+sewer|égout,égouts
+shareholder|actionnaire
+shelter|abri,refuge
+shield|bouclier
+shipwreck|naufrage,épave
+shortage|pénurie,manque
+sideboard|buffet
+skill|compétence,talent,aptitude
+slave|esclave
+sleeping bag|sac de couchage,duvet
+sleigh|traîneau
+slope|pente,piste
+smallpox|variole
+soot|suie
+soul|âme
+spear|lance
+spleen|rate
+splinter|écharde,éclat
+spokesman|porte-parole
+staff|personnel,bâton
+stain|tache
+stapler|agrafeuse
+stitch|point de suture,maille,point
+stool|tabouret
+strength|force
+strike|grève
+summary|résumé
+sunburn|coup de soleil
+sunscreen|crème solaire
+survivor|survivant,survivante,rescapé,rescapée
+syringe|seringue
+tadpole|têtard
+tailor|tailleur
+tangerine|mandarine
+tar|goudron
+target|cible,objectif
+teaspoon|cuillère à café,petite cuillère
+threat|menace
+tide|marée
+tile|carreau,tuile,carrelage
+timetable|emploi du temps,horaire,horaires
+toll|péage
+tombstone|pierre tombale
+toothpick|cure-dent,cure-dents
+trap|piège
+trial|procès,essai
+trick|tour,astuce,ruse
+truce|trêve
+tusk|défense
+tweezers|pince à épiler
+unemployment|chômage
+unicorn|licorne
+vow|vœu,serment,promesse
+vulture|vautour
+walrus|morse
+warehouse|entrepôt
+warning|avertissement,mise en garde
+warrior|guerrier,guerrière
+wart|verrue
+wax|cire
+weapon|arme
+weed|mauvaise herbe
+whirlpool|tourbillon,remous
+wick|mèche
+will|testament,volonté
+windscreen|pare-brise
+witness|témoin
+wrinkle|ride,pli
+yeast|levure
+yoke|joug
+zebra crossing|passage piéton,passage clouté,passage piétons
+ashamed|honteux,honteuse
+available|disponible,libre
+aware|conscient,consciente,au courant
+awful|affreux,affreuse,horrible,terrible,épouvantable
+awkward|maladroit,maladroite,gênant,gênante,embarrassant,embarrassante,gauche
+bald|chauve
+barefoot|pieds nus,nu-pieds,pied nu
+bold|audacieux,audacieuse,hardi,hardie,gras,en gras
+brittle|cassant,cassante,fragile
+careful|prudent,prudente,soigneux,soigneuse
+careless|négligent,négligente,imprudent,imprudente,insouciant,insouciante
+chubby|potelé,potelée,dodu,dodue,joufflu,joufflue,rondelet
+clumsy|maladroit,maladroite
+creepy|effrayant,effrayante,flippant,flippante,sinistre,inquiétant,inquiétante,glauque
+deadly|mortel,mortelle,meurtrier,meurtrière
+drunk|ivre,soûl,saoul,bourré,bourrée,saoule
+dull|ennuyeux,ennuyeuse,terne,morne
+eager|impatient,impatiente,désireux,désireuse,avide,enthousiaste
+effective|efficace
+endless|sans fin,interminable,infini,infinie
+faithful|fidèle
+fierce|féroce,farouche,acharné,acharnée
+foolish|idiot,idiote,insensé,insensée,stupide,bête,imprudent
+gifted|doué,douée,surdoué,surdouée,talentueux,talentueuse
+grateful|reconnaissant,reconnaissante
+greedy|avide,cupide,gourmand,gourmande,goulu
+guilty|coupable
+harmful|nuisible,nocif,nocive,néfaste
+harmless|inoffensif,inoffensive,sans danger
+hollow|creux,creuse
+homeless|sans-abri,sans domicile,SDF,sans domicile fixe
+hopeless|désespéré,désespérée,sans espoir,nul
+left-handed|gaucher,gauchère
+likely|probable,probablement
+loose|lâche,ample,desserré,détaché
+messy|désordonné,désordonnée,en désordre,désordre,brouillon
+naked|nu,nue
+neat|soigné,soignée,ordonné,ordonnée,net,nette,propre
+obvious|évident,évidente
+outdated|démodé,démodée,dépassé,dépassée,obsolète,périmé
+painful|douloureux,douloureuse,pénible
+pregnant|enceinte
+previous|précédent,précédente
+reliable|fiable
+rotten|pourri,pourrie
+selfish|égoïste
+shallow|peu profond,peu profonde,superficiel,superficielle
+skinny|maigre,maigrichon,maigrichonne
+slippery|glissant,glissante
+steep|raide,escarpé,escarpée,abrupt,abrupte
+sticky|collant,collante,gluant,gluante,poisseux
+stubborn|têtu,têtue,obstiné,obstinée,entêté,entêtée
+suitable|approprié,appropriée,convenable,adapté,adaptée
+tasteless|fade,insipide,sans goût,de mauvais goût
+tight|serré,serrée,étroit,étroite,moulant,moulante
+unfair|injuste,déloyal,déloyale
+unknown|inconnu,inconnue
+upset|contrarié,contrariée,bouleversé,bouleversée,vexé,vexée,fâché,fâchée,triste
+upside down|à l'envers,sens dessus dessous,la tête en bas
+valuable|précieux,précieuse,de valeur
+witty|spirituel,spirituelle,plein d'esprit
+abroad|à l'étranger
+although|bien que,quoique,même si
+among|parmi,entre
+anyway|de toute façon,quand même,bref,en tout cas
+despite|malgré,en dépit de
+everywhere|partout
+however|cependant,toutefois,pourtant,néanmoins
+instead|à la place,plutôt,au lieu de cela,au lieu
+meanwhile|pendant ce temps,entre-temps
+nowhere|nulle part
+otherwise|sinon,autrement
+seldom|rarement
+therefore|donc,par conséquent
+towards|vers,envers
+unless|à moins que,sauf si,à moins de
+until|jusqu'à,jusqu'à ce que
+`;
+DFV.en=DFV.en.trimEnd()+`
+abandonner|abandon,give up,quit
+agrandir|enlarge,expand,extend,make bigger
+amuser|amuse,entertain
+arracher|tear off,pull out,snatch,rip off,tear out,uproot,pull up
+atterrir|land
+attirer|attract,lure,draw
+bavarder|chat,gossip,chatter
+bricoler|do DIY,tinker,do odd jobs,DIY
+broder|embroider
+chatouiller|tickle
+chauffer|heat,warm,heat up,warm up
+confondre|confuse,mix up,mistake
+consoler|comfort,console
+convaincre|convince,persuade
+corriger|correct,fix,mark
+croquer|crunch,bite,munch,bite into
+cueillir|pick,gather,pluck
+débrancher|unplug,disconnect
+déchirer|tear,rip,tear up
+décoller|take off,peel off,unstick
+découvrir|discover,find out,uncover
+défendre|defend,protect,forbid
+dégonfler|deflate,let down
+démarrer|start,start up,boot
+déménager|move,move house,move out
+démissionner|resign,quit,step down
+démontrer|demonstrate,prove,show
+dépasser|overtake,exceed,pass,go beyond
+désobéir|disobey
+diminuer|decrease,reduce,diminish,lessen
+distribuer|distribute,hand out,deal,give out
+effacer|erase,delete,rub out
+effrayer|frighten,scare
+élire|elect
+emmener|take,take away,bring
+encourager|encourage,cheer,cheer on
+s'endormir|fall asleep,go to sleep
+enregistrer|record,save,register
+entourer|surround,circle
+entraîner|train,coach
+envahir|invade,overrun
+s'envoler|fly away,take off,fly off
+épeler|spell
+évaluer|assess,evaluate,estimate
+exagérer|exaggerate
+exploser|explode,blow up
+fabriquer|make,manufacture,produce
+faire la vaisselle|do the dishes,wash up,do the washing up,wash the dishes
+féliciter|congratulate
+fleurir|bloom,blossom,flower
+fouiller|search,rummage,dig
+fumer|smoke
+gonfler|inflate,blow up,pump up
+gouverner|govern,rule
+graver|engrave,carve,burn
+griller|grill,toast
+guérir|heal,recover,get better,cure
+imiter|imitate,mimic,copy
+imprimer|print
+interrompre|interrupt
+inventer|invent,make up
+licencier|fire,dismiss,lay off,sack,make redundant
+maigrir|lose weight,slim,slim down,get thinner,get thin
+miauler|meow,miaow,mew
+noter|write down,note,note down,mark,grade
+s'occuper de|take care of,look after,deal with,care for
+percer|pierce,drill
+pondre|lay,lay eggs,lay an egg
+prévoir|plan,foresee,predict,anticipate
+se promener|walk,go for a walk,stroll,take a walk
+prouver|prove
+ralentir|slow down,slow
+râler|moan,complain,grumble,groan,whine
+rapetisser|shrink
+rassurer|reassure,comfort
+réchauffer|warm up,reheat,heat up,warm
+réclamer|claim,demand,ask for
+reculer|move back,step back,go back,back up,reverse,back away
+redouter|dread,fear
+réfléchir|think,reflect,think about it,ponder,think over
+refroidir|cool,cool down,chill,cool off
+renverser|knock over,spill,overturn,knock down
+résoudre|solve,resolve
+ressembler|look like,resemble,be like,take after
+révéler|reveal,disclose
+ronger|gnaw,nibble,gnaw at
+saigner|bleed
+saisir|grab,seize,grasp
+semer|sow,plant
+servir|serve
+soigner|treat,look after,nurse,care for,heal
+soulever|lift,lift up
+souligner|underline,emphasise,emphasize,stress,highlight
+soupçonner|suspect
+supporter|bear,stand,put up with,support,tolerate,endure
+surveiller|watch,monitor,supervise,keep an eye on,guard
+télécharger|download
+tondre|mow,shear,clip
+traduire|translate
+traire|milk
+traverser|cross,go through,go across
+tremper|soak,dip
+vérifier|check,verify
+vieillir|age,grow old,get old
+vomir|vomit,throw up,be sick
+abat-jour|lampshade
+accoudoir|armrest
+affiche|poster,bill,notice
+allée|driveway,alley,path,aisle
+allumette|match,matchstick
+alpiniste|mountaineer,climber,mountain climber
+annuaire|phone book,directory,telephone directory
+antenne|antenna,aerial,feeler
+apiculteur|beekeeper
+ardoise|slate
+arrêt de bus|bus stop
+arrière-grand-mère|great-grandmother
+artichaut|artichoke
+asperge|asparagus
+atelier|workshop,studio
+atout|asset,trump,advantage
+auberge|inn,hostel
+aubergine|aubergine,eggplant
+avantage|advantage,benefit
+balançoire|swing
+banc|bench
+bande dessinée|comic book,comic strip,comic,comics
+barque|rowing boat,small boat,rowboat
+bâton|stick
+batterie|drums,battery,drum kit
+beignet|doughnut,donut,fritter
+belle-fille|daughter-in-law,stepdaughter
+bénéfice|profit,benefit
+besoin|need
+biberon|baby bottle,bottle,feeding bottle,baby's bottle
+biche|doe,hind
+bien-être|well-being,wellness
+bosse|bump,hump,lump
+bouc|billy goat,goat,goatee,male goat
+bouée|buoy,rubber ring,lifebuoy
+boulette de viande|meatball
+bourgeon|bud
+bourse|scholarship,grant,bursary,stock exchange,purse,stock market
+brancard|stretcher
+brebis|ewe,sheep
+bretelles|braces,suspenders,straps
+brochette|skewer,kebab
+brouillon|draft,rough draft
+buanderie|laundry room,utility room,laundry
+buée|condensation,steam
+bulletin scolaire|school report,report card,report
+cabine téléphonique|phone box,phone booth,telephone box,telephone booth
+cachette|hiding place,hideout
+caille|quail
+caisse|checkout,till,cash register,crate,cash desk
+calculatrice|calculator
+canular|hoax,prank
+caprice|whim,tantrum
+capuche|hood
+carie|cavity,tooth decay
+carnet|notebook
+cartable|satchel,schoolbag,school bag
+cascadeur|stuntman,stunt performer,stuntwoman
+caserne|barracks
+cassis|blackcurrant
+caution|deposit,security deposit,bail,guarantee
+chair|flesh
+chalutier|trawler
+chantier|building site,construction site
+chardon|thistle
+chasse d'eau|flush,toilet flush
+chauffage|heating
+chef-d'œuvre|masterpiece
+chignon|bun
+chirurgien|surgeon
+choucroute|sauerkraut
+ciboulette|chives,chive
+cigale|cicada
+cigogne|stork
+cintre|hanger,coat hanger,clothes hanger
+circulation|traffic,circulation
+cirque|circus
+citron vert|lime
+clair de lune|moonlight
+clavicule|collarbone,clavicle
+code-barres|barcode,bar code
+comptable|accountant
+comptoir|counter,bar
+concours|competition,contest
+concurrent|competitor,rival
+congé|leave,time off,day off,holiday,vacation
+coque|hull,shell,cockle
+coquetier|eggcup,egg cup
+cornichon|gherkin,pickle
+côtelette|chop,cutlet
+coup de foudre|love at first sight
+coup de poing|punch
+couturière|seamstress,dressmaker
+couverts|cutlery,silverware
+crise cardiaque|heart attack
+croisière|cruise
+croissance|growth
+débardeur|tank top,vest
+décalage horaire|time difference,jet lag
+décharge|dump,landfill,rubbish dump,discharge,tip
+décollage|takeoff,take-off,liftoff
+décor|set,scenery,decor
+défilé|parade,fashion show,procession
+demande|request,demand,application
+demoiselle d'honneur|bridesmaid
+dépliant|leaflet,brochure,flyer
+dessin animé|cartoon
+diapositive|slide
+dictée|dictation
+discours|speech
+distributeur de billets|cash machine,ATM,cash dispenser,cashpoint
+don|gift,donation,talent
+doute|doubt
+eau potable|drinking water
+échantillon|sample
+élastique|rubber band,elastic band,elastic
+enquête|investigation,survey,inquiry
+entracte|interval,intermission
+entraîneur|coach,trainer
+entretien|interview,maintenance
+envie|desire,envy,urge,longing
+éperon|spur
+époque|era,period,time,age
+érable|maple,maple tree
+escabeau|stepladder
+escroc|crook,swindler,con man,fraudster,scammer
+espèce|species,kind,sort
+essuie-glace|windscreen wiper,windshield wiper,wiper
+étable|cowshed,barn
+étape|stage,step,leg
+étoile filante|shooting star,falling star
+étourneau|starling
+évêque|bishop
+faillite|bankruptcy
+faisan|pheasant
+fauteuil roulant|wheelchair
+feuilleton|series,soap opera,serial,soap
+fève|broad bean,bean
+fer à cheval|horseshoe
+foire|fair,funfair
+fonctionnaire|civil servant,public servant
+fossette|dimple
+fourmilier|anteater
+fourmilière|anthill,ant hill
+frange|fringe,bangs
+frelon|hornet
+fumier|manure,dung
+fuseau horaire|time zone
+garde-manger|pantry,larder
+gardien de but|goalkeeper,goalie,keeper
+gendre|son-in-law
+genre|gender,genre,kind
+geste|gesture,movement
+gilet|waistcoat,cardigan,vest
+gilet de sauvetage|life jacket,life vest
+gomme|eraser,rubber
+goutte|drop,gout
+gouvernail|rudder,helm
+graisse|fat,grease
+grenade|pomegranate,grenade
+gros mot|swear word,bad word,curse word,rude word
+grossiste|wholesaler
+habitude|habit
+hameau|hamlet
+haltère|dumbbell,weight,barbell
+heures supplémentaires|overtime
+houx|holly
+huissier|bailiff,usher
+informaticien|computer scientist,IT specialist,programmer,computer engineer
+interprète|interpreter,performer
+jardinier|gardener
+jonquille|daffodil
+jour férié|bank holiday,public holiday,holiday
+jument|mare
+lampadaire|street lamp,streetlight,street light,lamppost,floor lamp
+langue maternelle|mother tongue,native language,first language
+laverie|launderette,laundromat,laundrette
+légume|vegetable
+lentille|lentil,lens,contact lens
+lessive|washing powder,laundry,laundry detergent,detergent,washing
+levier|lever
+limace|slug
+livraison|delivery
+livre de poche|paperback
+locataire|tenant
+logiciel|software
+losange|diamond,rhombus
+loup-garou|werewolf
+lutin|elf,goblin,imp,pixie
+machine à coudre|sewing machine
+mal de mer|seasickness
+malentendu|misunderstanding
+mannequin|model,dummy
+marque|brand,mark
+marteau-piqueur|jackhammer,pneumatic drill
+matière première|raw material
+messe|mass
+mille-pattes|centipede,millipede
+minuteur|timer
+mode d'emploi|instructions,user manual,instruction manual,directions,manual
+mollet|calf
+montagnes russes|roller coaster,rollercoaster
+montgolfière|hot air balloon,hot-air balloon,balloon
+mosquée|mosque
+motard|biker,motorcyclist
+moyenne|average,mean
+muguet|lily of the valley
+nageoire|fin,flipper
+nénuphar|water lily
+nid-de-poule|pothole
+nombril|belly button,navel
+noyau|stone,pit,core,nucleus
+œillet|carnation
+opticien|optician
+ordonnance|prescription
+oreillons|mumps
+orge|barley
+orphelinat|orphanage
+ortie|nettle,stinging nettle
+ours en peluche|teddy bear,teddy
+paillasson|doormat
+pamplemousse|grapefruit
+panne|breakdown,failure,fault
+panne d'électricité|power cut,blackout,power outage,power failure
+papier peint|wallpaper
+papier toilette|toilet paper,toilet roll
+paquebot|liner,ocean liner,cruise ship
+paratonnerre|lightning conductor,lightning rod
+pari|bet,wager
+passerelle|footbridge,gangway
+patinoire|ice rink,skating rink,rink
+pavé|cobblestone,paving stone,cobble
+péniche|barge,houseboat
+perle|pearl,bead
+personnage|character
+peuplier|poplar
+piéton|pedestrian
+piment|chilli,chili,hot pepper,chili pepper,chilli pepper
+pintade|guinea fowl
+piste d'atterrissage|runway,landing strip,airstrip
+platane|plane tree
+plombage|filling
+plongeoir|diving board
+point d'exclamation|exclamation mark,exclamation point
+point-virgule|semicolon,semi-colon
+pois chiche|chickpea,chick pea
+poivron|pepper,sweet pepper,bell pepper
+porc-épic|porcupine
+porte-manteau|coat rack,coat stand,coat hook,hat stand
+pot d'échappement|exhaust pipe,exhaust,muffler
+potager|vegetable garden,kitchen garden
+potence|gallows
+potier|potter
+pouls|pulse
+pourboire|tip
+poussette|pushchair,stroller,buggy,pram
+préavis|notice
+prénom|first name,forename,given name,Christian name
+presqu'île|peninsula
+pressing|dry cleaner's,dry cleaner,dry cleaning
+prise de sang|blood test
+projecteur|projector,spotlight,floodlight
+pruneau|prune
+publicité|advertisement,advertising,ad,advert,publicity,commercial
+punaise|drawing pin,thumbtack,bug,bedbug,pushpin
+quai|platform,quay,dock,wharf
+quille|skittle,keel,pin
+quincaillerie|hardware store,hardware shop,ironmonger's,ironmonger
+raccourci|shortcut,short cut
+radiographie|x-ray,radiography
+randonnée|hike,hiking,trek,ramble,walk
+rangée|row,line
+raquette|racket,racquet,snowshoe,paddle,bat
+rayure|stripe,scratch
+réalisateur|director,film director,filmmaker
+rédaction|essay,writing
+regard|look,gaze,glance
+réglisse|liquorice,licorice
+remorque|trailer
+renne|reindeer
+répétition|rehearsal,repetition
+rez-de-chaussée|ground floor,first floor
+romarin|rosemary
+ronce|bramble,blackberry bush
+roseau|reed
+ruche|hive,beehive
+ruelle|alley,lane,alleyway
+sable mouvant|quicksand
+sablier|hourglass,egg timer
+sage-femme|midwife
+salle à manger|dining room
+salle d'attente|waiting room
+sang-froid|composure,self-control,cool,calm
+sangsue|leech
+scène|stage,scene
+seigle|rye
+serre-tête|headband,hairband
+sirop|syrup
+slip|underpants,pants,briefs,panties
+sondage|poll,survey,opinion poll
+soucoupe|saucer
+soucoupe volante|flying saucer,UFO
+souffle|breath
+sous-titre|subtitle
+spectacle|show
+squelette|skeleton
+stagiaire|intern,trainee
+store|blind
+surnom|nickname
+tabac|tobacco
+taie d'oreiller|pillowcase,pillow case
+taille-crayon|pencil sharpener,sharpener
+talus|embankment,bank
+tapis roulant|conveyor belt,treadmill,moving walkway
+tatouage|tattoo
+teinture|dye
+téléphérique|cable car
+tétine|dummy,pacifier,teat
+tige|stem,stalk,rod
+tique|tick
+tirelire|piggy bank,money box
+tisane|herbal tea,infusion
+toboggan|slide
+toile|canvas,web,cloth
+torticolis|stiff neck
+tournée|tour,round
+tournoi|tournament
+tremplin|springboard,ski jump,diving board
+tresse|plait,braid
+tribu|tribe
+trompe|trunk
+tuteur|guardian,tutor
+varicelle|chickenpox,chicken pox
+velours|velvet
+verglas|black ice,ice
+vernis à ongles|nail polish,nail varnish
+vertige|vertigo,dizziness
+vestiaire|cloakroom,changing room,locker room
+viande hachée|minced meat,mince,ground beef,minced beef,ground meat
+vitrail|stained glass window,stained glass
+vitrine|shop window,window,display case,showcase
+voie ferrée|railway,railway line,railway track,railroad,train track
+voie lactée|Milky Way
+voyante|fortune teller,fortune-teller,clairvoyant,psychic
+aigu|acute,sharp,high-pitched,shrill
+analphabète|illiterate
+bavard|talkative,chatty
+bronzé|tanned,suntanned
+chatouilleux|ticklish
+défectueux|faulty,defective
+ébouriffé|dishevelled,disheveled,tousled,ruffled
+écœurant|sickening,disgusting,nauseating
+enroué|hoarse
+épuisé|exhausted,worn out
+essoufflé|out of breath,breathless
+étanche|waterproof,watertight
+étonnant|surprising,amazing,astonishing
+exigeant|demanding
+fané|withered,wilted,faded
+flou|blurred,blurry,vague,fuzzy
+immobile|still,motionless,immobile,stationary
+imprévu|unexpected,unforeseen
+malheureux|unhappy,unfortunate,miserable
+myope|short-sighted,nearsighted
+orageux|stormy
+poilu|hairy
+poussiéreux|dusty
+prochain|next
+provisoire|temporary,provisional
+puissant|powerful
+quotidien|daily,everyday
+ravi|delighted,thrilled
+roux|red-haired,ginger,redhead,red-headed,red
+rusé|cunning,sly,crafty
+saignant|rare,bleeding,bloody
+sensible|sensitive
+suivant|next,following
+tacheté|spotted,speckled
+trempé|soaked,drenched,soaking wet
+vénéneux|poisonous,toxic
+venimeux|venomous,poisonous
+ailleurs|elsewhere,somewhere else
+autrefois|in the past,formerly,once,in the old days
+d'habitude|usually
+davantage|more
+environ|about,around,approximately,roughly
+exprès|on purpose,deliberately,intentionally
+malheureusement|unfortunately,sadly
+par cœur|by heart
+par hasard|by chance,by accident
+pas encore|not yet
+selon|according to
+surtout|especially,above all,mostly,particularly,mainly
+tant pis|too bad,never mind,oh well
+tout de suite|immediately,right away,straight away,at once,right now
+`;
+Object.keys(DVC).forEach(k=>delete DVC[k]);
+CYE.v.push([DVD,{fr:dvL("fr").length,en:dvL("en").length}]);
+// tirages hors cycle (avant le 14/12, et match des champions dont la finale se joue la semaine d'après)
+dyGen=(o=>function(day,g){if(typeof day==="string"){const c=/^champ\|(\d{4}-\d\d-\d\d)\|/.exec(day);
+  if((c?addDay(c[1],7)<DVD:day<CY0)&&dyType(day,g)==="v"){const lg=DGL[g]==="en"?"en":"fr",i=Math.floor(rngOf("dcdl|"+day+"|"+g+"|v")()*DVN0[lg]),e=dvL(lg)[i];return{g:"v",lg,i,w:e[0],h:e[2],a:e[1].slice()}}}
+ return o.apply(this,arguments)})(dyGen);
+// ----- mots déjà vus : tous les modes comptent (salon, partie du jour, duels…), et on évite le même mot dans l'autre sens -----
+const DVTW={};
+function dvRd(){try{return JSON.parse(localStorage.getItem("fwdfseen")||"{}")||{}}catch(e){return{}}}
+function dvMark(lg,i){const o=dvRd(),k="v"+lg,a=(Array.isArray(o[k])?o[k]:[]).filter(x=>x!==i);a.push(i);o[k]=a;try{localStorage.setItem("fwdfseen",JSON.stringify(o))}catch(e){}}
+// jumeaux du mot i dans l'autre sens : chacun est une réponse acceptée de l'autre (dog ↔ chien)
+function dvTwin(lg,i){if(!DVTW[lg]){const ot=lg==="fr"?"en":"fr",nz=w=>dfN(String(w).replace(/^(to |se |s')/,"")),H={},O=dvL(ot);
+  O.forEach((e,j)=>{const k=nz(e[0]);(H[k]=H[k]||[]).push(j)});
+  DVTW[lg]=dvL(lg).map(e=>{const me=nz(e[0]),r=[];e[1].forEach(z=>(H[nz(z)]||[]).forEach(j=>{if(!r.includes(j)&&O[j][1].some(y=>nz(y)===me))r.push(j)}));return r})}
+ return DVTW[lg][i]||[]}
+dfGenV=function(lg){lg=lg==="en"?"en":"fr";const L=dvL(lg),n=L.length,o=dvRd(),ot=lg==="fr"?"en":"fr";
+ let a=(Array.isArray(o["v"+lg])?o["v"+lg]:[]).filter(i=>i>=0&&i<n);
+ // tour complet : on repart, sauf avec le dernier quart, vu trop récemment
+ if(a.length>=n){a=a.slice(-Math.floor(n/4));o["v"+lg]=a;try{localStorage.setItem("fwdfseen",JSON.stringify(o))}catch(e){}}
+ const S=new Set(a),ban=new Set();(Array.isArray(o["v"+ot])?o["v"+ot]:[]).slice(-300).forEach(j=>dvTwin(ot,j).forEach(i=>ban.add(i)));
+ let f=[];for(let i=0;i<n;i++)if(!S.has(i))f.push(i);
+ const f2=f.filter(i=>!ban.has(i));if(f2.length)f=f2;
+ // une fois sur deux, un des nouveaux mots tant qu'il en reste
+ const nw=f.filter(i=>i>=DVN0[lg]);if(nw.length&&Math.random()<.5)f=nw;
+ const i=f[Math.floor(Math.random()*f.length)],e=L[i];dvMark(lg,i);return{g:"v",lg,i,w:e[0],h:e[2],a:e[1].slice()}};
+// le mot affiché à l'écran est noté comme vu, quel que soit le téléphone qui l'a tiré
+dfDraw=(o=>function(){const r=o.apply(this,arguments);try{const x=dfx,d=x&&x.d;if(d&&d.g==="v"&&!x.dvm){x.dvm=1;const lg=d.lg==="en"?"en":"fr",e=dvL(lg)[d.i];if(e&&e[0]===d.w)dvMark(lg,d.i)}}catch(e){}return r})(dfDraw);
+</script>
 </body></html>
