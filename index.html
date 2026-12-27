@@ -13887,4 +13887,115 @@ $("tnRB").addEventListener("click",e=>{const b=e.target.closest("[data-swt]");if
 
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"||id==="rankP")swFlush()}catch(e){}return r})(onShow);
 </script>
+<script>
+// ===== Règles du jeu : relecture complète FR + EN (27/12/2026) =====
+// Textes seulement, sauf la fiche « Super Sprint final » et ses mentions : visibles quand le mode est ouvert (ssOpen : 11/01/2027 en Auto, ou réglage Admin).
+{const F=T.fr,N=T.en,R=(l,k,a,b)=>{const s=T[l][k];if(typeof s!=="string"||!s.includes(a)){try{console.warn("Règles, passage introuvable : "+l+"."+k+" / "+a.slice(0,40))}catch(e){}return}T[l][k]=s.replace(a,()=>b)};
+// ----- Chasse aux mots : mots refusés -----
+R("fr","rL","<p>À la fin, le plus long","<p>Les noms propres sont refusés. En français, les verbes conjugués aussi, mais les infinitifs, les participes, les féminins et les pluriels sont acceptés. Un mot refusé à tort ? Touche « Signaler ce mot » dans les résultats.</p><p>À la fin, le plus long");
+R("en","rL","<p>At the end, the longest","<p>Proper nouns are not accepted. In French, conjugated verbs are not accepted either, but infinitives, participles, feminines and plurals are. Word wrongly rejected? Tap “Report this word” in the results.</p><p>At the end, the longest");
+R("fr","iL","0 sinon.","0 sinon. Les noms propres et, en français, les verbes conjugués sont refusés.");
+R("en","iL","otherwise 0.","otherwise 0. Proper nouns and, in French, conjugated verbs are not accepted.");
+// ----- Partie courte : le barème réduit est celui du Sprint final -----
+R("fr","iQ","⚖️ En partie courte, barème réduit :","⚖️ Au Sprint final, barème réduit :");
+R("en","iQ","⚖️ In a short game, reduced scoring:","⚖️ Reduced scoring in Final Sprint:");
+R("fr","iN","puis encore deux fois chiffres et deux lettres.","puis encore un tirage de chiffres et deux tirages de lettres, deux fois.");
+R("en","iN","then numbers and two letters twice more.","then one numbers round and two letters rounds, twice more.");
+// ----- La partie du jour -----
+F.rD="<p>📅 Chaque jour à minuit (heure française), <b>7 nouvelles épreuves</b> : Chasse aux mots en français et en anglais (30 secondes), Nombre cible (45 secondes), un défi en français et un défi en anglais (30 secondes, une seule réponse), Sprint final en français et en anglais (2 minutes). Le type de défi change chaque jour.</p>"+
+ "<p>Le tirage est le même pour tous les joueurs et chaque épreuve ne se joue qu'une seule fois. Pour la Chasse aux mots, le tirage contient toujours au moins un mot de 10 lettres.</p>"+
+ "<p>🏅 <b>Classements du jour</b> : au mot le plus long en Chasse aux mots, au résultat le plus proche de la cible au Nombre cible, à la bonne réponse pour les défis, au nombre de mots trouvés au Sprint final. En cas d'égalité, le plus rapide passe devant, au centième de seconde près.</p>"+
+ "<p>🔒 Tant que tu n'as pas joué une épreuve, son classement montre les places, mais pas les scores. Après avoir joué, tu découvres les scores, le tirage du jour et les solutions. Le tirage et les solutions de la veille sont visibles par tous dans l'onglet Hier.</p>"+
+ "<h3>❄️ La série et les gels</h3><p>Joue au moins une épreuve par jour pour faire grandir ta série. Tous les 7 jours de série, tu gagnes 1 gel (2 au maximum). Si tu manques un jour, un gel s'utilise tout seul et ta série est sauvée.</p>"+
+ "<h3>🏆 Le championnat de la semaine</h3><p>Du lundi 0 h au dimanche 23 h 59, seules 3 épreuves comptent : <b>Chasse aux mots 🇫🇷</b>, <b>Nombre cible</b> et <b>Défi 🇫🇷</b>. Il faut les jouer le jour même.</p>"+
+ "<p>• Épreuve jouée : <b>1 point</b><br>• Chasse aux mots : <b>1 point par lettre</b><br>• Nombre cible : <b>10 points</b> pour le compte exact (ou la meilleure approche possible, quand il est impossible), <b>7</b> jusqu'à 5 d'écart, <b>5</b> jusqu'à 15<br>• Défi réussi : <b>7 points</b></p><p>Soit <b>30 points</b> par jour au maximum. À égalité de points, le joueur qui a le plus de 1res places passe devant, puis celui qui a le plus de 2es places, puis de 3es.</p>"+
+ "<p>La semaine suivante, à ta première visite dans La partie du jour, tu découvres ton classement de la semaine.</p>"+
+ "<h3>⚔️ Le match des champions</h3><p>Les deux premiers de la semaine s'affrontent la semaine suivante en 3 manches, avec le même tirage pour les deux : Chasse aux mots 🇫🇷 lundi et mardi, Nombre cible mercredi et jeudi, Défi 🇫🇷 du vendredi au dimanche. Dès que les deux ont joué une manche, la suivante s'ouvre tout de suite. Le premier à 2 manches gagnées est champion de la semaine. Une manche non jouée dans les délais est perdue par forfait.</p>"+
+ "<p>Certaines semaines, 3 ou 4 joueurs se qualifient : un barrage ou des demi-finales se jouent alors avant la finale. Le nombre de qualifiés est indiqué en haut du classement de la semaine.</p>"+
+ "<h3>🏅 Le palmarès des médailles</h3><p>Chaque épreuve a son palmarès : les médailles des 3 premiers de chaque jour, sur 7 jours, sur 30 jours ou depuis toujours. Touche « 🏅 Palmarès des médailles » dans le classement d'une épreuve, ou va dans Statistiques › Palmarès.</p>"+
+ "<p>👥 Classements : le top 10 de tous les joueurs qui ont un compte, et le classement entre amis. En invité, tu peux jouer mais ton résultat n'est pas classé et ne compte pas pour le championnat.</p>";
+N.rD="<p>📅 Every day at midnight (French time), <b>7 new rounds</b>: Word Hunt in French and in English (30 seconds), Target Number (45 seconds), a French challenge and an English challenge (30 seconds, one answer only), Final Sprint in French and in English (2 minutes). The type of challenge changes every day.</p>"+
+ "<p>The draw is the same for every player and each round can be played only once. For Word Hunt, the draw always contains at least one 10-letter word.</p>"+
+ "<p>🏅 <b>Daily leaderboards</b>: longest word in Word Hunt, result closest to the target in Target Number, right answer in the challenges, number of words found in Final Sprint. Ties are broken by time, to the hundredth of a second.</p>"+
+ "<p>🔒 Until you have played a round, its leaderboard shows the places but not the scores. Once you have played, you see the scores, the day's draw and the solutions. Yesterday's draw and solutions are visible to everyone in the Yesterday tab.</p>"+
+ "<h3>❄️ Streak and freezes</h3><p>Play at least one round a day to grow your streak. Every 7 streak days, you earn 1 freeze (2 at most). If you miss a day, a freeze is used automatically and your streak is saved.</p>"+
+ "<h3>🏆 The weekly championship</h3><p>From Monday 00:00 to Sunday 23:59, only 3 rounds count: <b>Word Hunt 🇫🇷</b>, <b>Target Number</b> and <b>Challenge 🇫🇷</b>. They must be played on the day itself.</p>"+
+ "<p>• Round played: <b>1 point</b><br>• Word Hunt: <b>1 point per letter</b><br>• Target Number: <b>10 points</b> for the exact target (or for the best possible result when it can't be reached), <b>7</b> within 5, <b>5</b> within 15<br>• Challenge solved: <b>7 points</b></p><p>That's <b>30 points</b> a day at most. If points are level, the player with the most 1st places goes ahead, then the most 2nd places, then 3rd.</p>"+
+ "<p>The following week, on your first visit to the Daily game, you find out your ranking for the week.</p>"+
+ "<h3>⚔️ The Champions' match</h3><p>The top two of the week face each other the following week over 3 rounds, with the same draw for both: Word Hunt 🇫🇷 on Monday and Tuesday, Target Number on Wednesday and Thursday, Challenge 🇫🇷 from Friday to Sunday. As soon as both have played a round, the next one opens straight away. The first to win 2 rounds is the champion of the week. A round not played in time is lost by forfeit.</p>"+
+ "<p>Some weeks, 3 or 4 players qualify: a play-off or semi-finals then come before the final. The number of qualifiers is shown at the top of the weekly leaderboard.</p>"+
+ "<h3>🏅 The medal table</h3><p>Every round has its medal table: the top 3 of each day, over 7 days, 30 days or all time. Tap “🏅 Medal table” in a round's leaderboard, or go to Statistics › Hall of fame.</p>"+
+ "<p>👥 Leaderboards: the top 10 of all players with an account, and the ranking among friends. As a guest, you can play but your result is not ranked and doesn't count for the championship.</p>";
+// ----- La Course des as (fiche et fenêtre « Règles » du mode) -----
+F.rCM=F.iCM="<p>Des courses contre la montre, renouvelées toutes les 2 semaines (une saison). Le tirage est le même pour tous les joueurs.</p>"+
+ "<p><b>6 courses au choix</b> : niveau normal, niveau expert et Course des défis, chacune en français et en anglais, avec son classement et son palmarès.</p>"+
+ "<p>⏱️ <b>Pour toutes les courses</b> : tu avances à ton rythme, une épreuve à la fois, mais chaque épreuve ne se joue qu'une seule fois : si tu quittes en cours de route, elle compte au temps maximum. Sans bonne réponse, tu prends aussi le temps maximum : 45 secondes pour les chiffres, 30 secondes pour les lettres et les défis. Termine toutes les épreuves avant la fin de la saison pour valider ton temps total : le plus petit temps gagne. Les solutions sont dévoilées à la saison suivante.</p>"+
+ "<p>🏁 <b>Niveau normal</b>, en 10 épreuves : 🔢 Chiffres · 🔤 Lettres (5 lettres) · 🔢 Chiffres · 🔤 Lettres (6 lettres) · 🎯 Défi · 🔢 Chiffres · 🔤 Lettres (7 lettres) · 🔢 Chiffres · 🔤 Lettres (8 lettres) · 🎯 un autre défi.</p>"+
+ "<p>Seule la bonne réponse arrête le chrono : le compte exact pour les chiffres, le mot mélangé remis dans l'ordre pour les lettres (tout mot du dictionnaire qui utilise toutes les lettres est accepté), la bonne réponse pour les défis. Propositions illimitées.</p>"+
+ "<p>🎓 <b>Niveau expert</b>, en 12 épreuves (défis en épreuves 5-6 et 11-12). Lettres : 10 lettres dont des leurres, sans touche Mélanger. Chiffres : tu calcules comme au niveau normal, mais chaque résultat devient une lettre (a, b, c, d, e) et sa valeur reste cachée ; à la fin, tu choisis la lettre de ta réponse. Une seule proposition par épreuve, vérifiée quand tu touches Valider : une erreur et tu prends le temps maximum.</p>"+
+ "<p>🎯 <b>Course des défis</b>, en 14 défis : les 7 défis (traduction comprise), deux fois. Ils arrivent par paquets : chaque paquet contient une fois chaque défi, dans un ordre au hasard, le même pour tout le monde. Une seule proposition par défi : une erreur et tu prends le temps maximum.</p>"+
+ "<p>👑 Le joueur le plus rapide de chaque course est sacré champion de la saison. Aux niveaux normal et expert, une surprise attend aussi chaque vainqueur…</p>"+
+ "<p>🏆 <b>Champion des saisons</b> : tous les titres de l'année comptent (Normal, Expert et Course des défis, en français et en anglais).</p>"+
+ "<p>Un compte et une connexion internet sont nécessaires.</p>";
+N.rCM=N.iCM="<p>Races against the clock, renewed every 2 weeks (one season). The draw is the same for every player.</p>"+
+ "<p><b>6 races to choose from</b>: normal level, expert level and Challenge Race, each in French and in English, with its own leaderboard and roll of honour.</p>"+
+ "<p>⏱️ <b>In every race</b>: play at your own pace, one round at a time, but each round can be played only once: if you quit halfway, it counts at the maximum time. Without a right answer, you also get the maximum time: 45 seconds for numbers, 30 seconds for letters and challenges. Finish all the rounds before the end of the season to validate your total time: the lowest time wins. Solutions are revealed during the following season.</p>"+
+ "<p>🏁 <b>Normal level</b>, 10 rounds: 🔢 Numbers · 🔤 Letters (5 letters) · 🔢 Numbers · 🔤 Letters (6 letters) · 🎯 Challenge · 🔢 Numbers · 🔤 Letters (7 letters) · 🔢 Numbers · 🔤 Letters (8 letters) · 🎯 another challenge.</p>"+
+ "<p>Only the right answer stops the clock: the exact target for numbers, the unscrambled word for letters (any dictionary word using all the letters is accepted), the right answer for challenges. Unlimited attempts.</p>"+
+ "<p>🎓 <b>Expert level</b>, 12 rounds (challenges in rounds 5-6 and 11-12). Letters: 10 letters including decoys, no Shuffle button. Numbers: you calculate as in the normal level, but each result becomes a letter (a, b, c, d, e) and its value stays hidden; at the end, you choose the letter of your answer. One answer per round, checked when you tap Submit: a mistake gives you the maximum time.</p>"+
+ "<p>🎯 <b>Challenge Race</b>, 14 challenges: all 7 challenges (translation included), twice. They come in packs: each pack holds every challenge once, in random order, the same for everyone. One answer per challenge: a mistake gives you the maximum time.</p>"+
+ "<p>👑 The fastest player in each race is crowned season champion. At normal and expert levels, a surprise also awaits each winner…</p>"+
+ "<p>🏆 <b>Seasons champion</b>: every title of the year counts (Normal, Expert and Challenge Race, in French and in English).</p>"+
+ "<p>You need an account and an internet connection.</p>";
+F.rsCM="6 courses, de 10 à 14 épreuves au chrono";N.rsCM="6 races, 10 to 14 timed rounds";
+// ----- Partie classique, Match au tour par tour -----
+R("fr","rSO","Le jeu complet, comme à la télé : toutes les épreuves","Le jeu complet : toutes les épreuves");
+R("en","rSO","The full game, just like on TV: all the rounds","The whole game: all the rounds");
+R("fr","rSO","chiffres + 2 lettres, deux fois · 2 défis tirés au hasard · chiffres + 2 lettres, deux fois · Sprint final.","1 tirage de chiffres + 2 tirages de lettres, deux fois · 2 défis tirés au hasard · 1 tirage de chiffres + 2 tirages de lettres, deux fois · Sprint final.");
+R("en","rSO","<b>Full game</b>","<b>Complete game</b>");
+R("en","rSO","numbers + 2 letters, twice · 2 random challenges · numbers + 2 letters, twice · Final Sprint.","1 numbers round + 2 letters rounds, twice · 2 random challenges · 1 numbers round + 2 letters rounds, twice · Final Sprint.");
+R("fr","rSO","<p>🔤 Pour la Chasse aux mots, c'est toi qui choisis voyelle ou consonne à chaque lettre.</p>","<p>🔢 Les chiffres se jouent au Nombre cible.<br>🔤 Les lettres se jouent à la Chasse aux mots : c'est toi qui choisis voyelle ou consonne à chaque lettre.</p>");
+R("en","rSO","<p>🔤 In Word Hunt, you choose vowel or consonant for each letter.</p>","<p>🔢 Numbers rounds are Target Number.<br>🔤 Letters rounds are Word Hunt: you choose vowel or consonant for each letter.</p>");
+R("fr","rTB","(chiffres + 2 lettres, deux fois · 2 défis · chiffres + 2 lettres, deux fois · Sprint final)","(1 tirage de chiffres + 2 tirages de lettres, deux fois · 2 défis · 1 tirage de chiffres + 2 tirages de lettres, deux fois · Sprint final)");
+R("en","rTB","(numbers + 2 letters, twice · 2 challenges · numbers + 2 letters, twice · Final Sprint)","(1 numbers round + 2 letters rounds, twice · 2 challenges · 1 numbers round + 2 letters rounds, twice · Final Sprint)");
+// ----- Tournoi -----
+R("fr","rTN","Le Sprint final se joue au barème réduit (3-3-4-4).","Le Sprint final se joue au barème réduit : 3 points pour un mot de 5 ou 6 lettres, 4 points pour un mot de 7 ou 8 lettres.");
+R("en","rTN","The Final Sprint uses the reduced scoring (3-3-4-4).","The Final Sprint uses the reduced scoring: 3 points for a 5- or 6-letter word, 4 points for a 7- or 8-letter word.");
+R("fr","rTN","<b>Un tour par jour au maximum</b> : tu joues le tour quand tu veux. Le tour suivant se débloque quand tout le monde a joué, ou au bout de 24 h : celui qui n'a pas joué marque 0 point sur le tour.","<b>24 h au maximum par tour</b> : tu joues le tour quand tu veux dans ce délai. Dès que tout le monde a joué, le tour suivant s'ouvre aussitôt. Au bout de 24 h, il s'ouvre de toute façon : celui qui n'a pas joué marque 0 point sur le tour.");
+R("en","rTN","<b>At most one turn a day</b>: play the turn whenever you like. The next turn unlocks once everyone has played, or after 24 h: whoever hasn't played scores 0 points for the turn.","<b>24 h at most per turn</b>: play the turn whenever you like within that time. As soon as everyone has played, the next turn opens straight away. After 24 h, it opens anyway: whoever hasn't played scores 0 points for the turn.");
+F.rsTN="de 3 à 10 amis, 24 h au maximum par tour";N.rsTN="3 to 10 friends, 24 h at most per turn";
+F.tnS="de 3 à 10 joueurs · 24 h au maximum par tour";N.tnS="3 to 10 players · 24 h at most per turn";
+// ----- Grand Prix et multijoueur en direct -----
+R("fr","rGP","<p>🔤 <b>Les lettres</b>","<p>🔢 <b>Les chiffres</b> : seul le compte exact rapporte des points, en 45 secondes.</p><p>🔤 <b>Les lettres</b>");
+R("en","rGP","<p>🔤 <b>Letters</b>","<p>🔢 <b>Numbers</b>: only the exact target scores points, in 45 seconds.</p><p>🔤 <b>Letters</b>");
+R("fr","rML","<b>Trois formules</b>","<b>Quatre formules</b>");R("en","rML","<b>Three formats</b>","<b>Four formats</b>");
+R("fr","rML","Il peut terminer la partie plus tôt.</p>","Il peut terminer la partie plus tôt.<br>• <b>Grand Prix</b> : une course de vitesse, avec les points de la Formule 1. Il a sa propre fiche dans les Règles.</p>");
+R("en","rML","The host can end the game early.</p>","The host can end the game early.<br>• <b>Grand Prix</b>: a speed race with Formula 1 points. It has its own page in the Rules.</p>");
+$("mpInfo").onclick=()=>modal(t("mML"),t("rML")+(ssOpen()?t("rMss"):""),[{l:t("close"),c:"p",f:closeModal}]);
+// ----- C'est quoi NumériMots ? -----
+R("fr","whatX","les jeux s'enchaînent, en 5 ou 15 minutes.","les jeux s'enchaînent, en 6 ou 16 minutes.");
+R("en","whatX","the games follow one another, in 5 or 15 minutes.","the games follow one another, in 6 or 16 minutes.");
+R("fr","whatX","une course contre la montre en 10 épreuves, renouvelée toutes les 2 semaines.","des courses contre la montre, renouvelées toutes les 2 semaines.");
+R("en","whatX","a 10-round race against the clock, renewed every 2 weeks.","races against the clock, renewed every 2 weeks.");
+// ----- Super Sprint final : sa fiche et ses mentions, seulement quand le mode est ouvert -----
+Object.assign(F,{rsY:"8 mots, 10 lettres et des leurres",
+ rYw:"<p>🎮 <b>Où y jouer</b> : en Partie rapide, en Entraînement, en Duel, en salon, et comme dernière manche de la Partie classique ou d'un Match au tour par tour.</p><p>⏱️ En Entraînement, et en salon dans la Partie rapide et la Partie personnalisée, tu peux aussi choisir le temps infini.</p>",
+ rSOs:"<p>⚡ <b>Super Sprint final</b> : avant de commencer, tu peux le choisir comme dernière manche à la place du Sprint final. Ces parties ont leur propre liste de records.</p>",
+ rSQs:"<p>⚡ <b>Super Sprint final</b> : il se joue aussi ici, en 2 minutes. En Entraînement, tu peux choisir le temps infini.</p>",
+ rMss:"<p>⚡ <b>Super Sprint final</b> : l'hôte peut le choisir en Partie rapide et en Partie personnalisée (2 minutes ou infini), ou comme dernière manche de la Partie classique.</p>",
+ rDUs:"<p>⚡ <b>Super Sprint final</b> : tu peux aussi lancer un duel sur cette épreuve.</p>"});
+Object.assign(N,{rsY:"8 words, 10 letters and some decoys",
+ rYw:"<p>🎮 <b>Where to play it</b>: in Quick play, Training, Duels and rooms, and as the last round of the Classic game or of a turn-based match.</p><p>⏱️ In Training, and in rooms for Quick play and Custom games, you can also choose endless time.</p>",
+ rSOs:"<p>⚡ <b>Super Sprint final</b>: before you start, you can choose it as the last round instead of Final Sprint. These games have their own list of records.</p>",
+ rSQs:"<p>⚡ <b>Super Sprint final</b>: you can play it here too, in 2 minutes. In Training, you can choose endless time.</p>",
+ rMss:"<p>⚡ <b>Super Sprint final</b>: the host can choose it in Quick play and Custom games (2 minutes or endless), or as the last round of the Classic game.</p>",
+ rDUs:"<p>⚡ <b>Super Sprint final</b>: you can also start a duel on this round.</p>"});
+{const w=document.querySelector('#rulesP [data-r="W"]'),b=w.cloneNode(true);b.dataset.r="Y";b.id="rYb";b.querySelector("[data-t=mW]").dataset.t="mY";b.querySelector("[data-t=rsW]").dataset.t="rsY";b.classList.add("hide");b.onclick=()=>showRule("Y");w.insertAdjacentElement("afterend",b)}
+const XR={SO:"rSOs",SQ:"rSQs",M:"rMss",DU:"rDUs",TB:"rTBss"};
+showRule=(o=>function(k){if(k==="Y"){if(!ssOpen())return show("rulesP");rk=k;$("rt").textContent=t("mY");$("rtext").innerHTML=t("iY")+t("rYw");return show("ruleT")}
+ const r=o.apply(this,arguments);if(XR[k]&&ssOpen())$("rtext").insertAdjacentHTML("beforeend",t(XR[k]));return r})(showRule);
+ssUI=(o=>function(){const r=o.apply(this,arguments),b=$("rYb"),on=ssOpen();b.classList.toggle("hide",!on);b.querySelector("[data-t=rsY]").innerHTML=on&&!ssPub()?'<span class="ssPv">'+t("ssPrev")+"</span>":t("rsY");return r})(ssUI);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="rulesP")ssUI()}catch(e){}return r})(onShow);
+applyLang()}
+</script>
 </body></html>
