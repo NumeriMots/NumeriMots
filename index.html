@@ -13906,7 +13906,7 @@ F.rD="<p>📅 Chaque jour à minuit (heure française), <b>7 nouvelles épreuves
  "<p>Le tirage est le même pour tous les joueurs et chaque épreuve ne se joue qu'une seule fois. Pour la Chasse aux mots, le tirage contient toujours au moins un mot de 10 lettres.</p>"+
  "<p>🏅 <b>Classements du jour</b> : au mot le plus long en Chasse aux mots, au résultat le plus proche de la cible au Nombre cible, à la bonne réponse pour les défis, au nombre de mots trouvés au Sprint final. En cas d'égalité, le plus rapide passe devant, au centième de seconde près.</p>"+
  "<p>🔒 Tant que tu n'as pas joué une épreuve, son classement montre les places, mais pas les scores. Après avoir joué, tu découvres les scores, le tirage du jour et les solutions. Le tirage et les solutions de la veille sont visibles par tous dans l'onglet Hier.</p>"+
- "<h3>❄️ La série et les gels</h3><p>Joue au moins une épreuve par jour pour faire grandir ta série. Tous les 7 jours de série, tu gagnes 1 gel (2 au maximum). Si tu manques un jour, un gel s'utilise tout seul et ta série est sauvée.</p>"+
+ "<h3>❄️ La série et les gels</h3><p>Joue au moins une épreuve par jour pour faire grandir ta série. Tous les 7 jours de série, tu gagnes 1 gel (2 au maximum). Si tu manques un jour, un gel s'utilise tout seul et ta série est sauvée.</p><p>Chaque épreuve a aussi <b>sa propre série</b>, affichée sous son classement : elle repart à 0 dès que tu passes un jour sans jouer cette épreuve. Les gels ne protègent que la série générale.</p>"+
  "<h3>🏆 Le championnat de la semaine</h3><p>Du lundi 0 h au dimanche 23 h 59, seules 3 épreuves comptent : <b>Chasse aux mots 🇫🇷</b>, <b>Nombre cible</b> et <b>Défi 🇫🇷</b>. Il faut les jouer le jour même.</p>"+
  "<p>• Épreuve jouée : <b>1 point</b><br>• Chasse aux mots : <b>1 point par lettre</b><br>• Nombre cible : <b>10 points</b> pour le compte exact (ou la meilleure approche possible, quand il est impossible), <b>7</b> jusqu'à 5 d'écart, <b>5</b> jusqu'à 15<br>• Défi réussi : <b>7 points</b></p><p>Soit <b>30 points</b> par jour au maximum. À égalité de points, le joueur qui a le plus de 1res places passe devant, puis celui qui a le plus de 2es places, puis de 3es.</p>"+
  "<p>La semaine suivante, à ta première visite dans La partie du jour, tu découvres ton classement de la semaine.</p>"+
@@ -13918,7 +13918,7 @@ N.rD="<p>📅 Every day at midnight (French time), <b>7 new rounds</b>: Word Hun
  "<p>The draw is the same for every player and each round can be played only once. For Word Hunt, the draw always contains at least one 10-letter word.</p>"+
  "<p>🏅 <b>Daily leaderboards</b>: longest word in Word Hunt, result closest to the target in Target Number, right answer in the challenges, number of words found in Final Sprint. Ties are broken by time, to the hundredth of a second.</p>"+
  "<p>🔒 Until you have played a round, its leaderboard shows the places but not the scores. Once you have played, you see the scores, the day's draw and the solutions. Yesterday's draw and solutions are visible to everyone in the Yesterday tab.</p>"+
- "<h3>❄️ Streak and freezes</h3><p>Play at least one round a day to grow your streak. Every 7 streak days, you earn 1 freeze (2 at most). If you miss a day, a freeze is used automatically and your streak is saved.</p>"+
+ "<h3>❄️ Streak and freezes</h3><p>Play at least one round a day to grow your streak. Every 7 streak days, you earn 1 freeze (2 at most). If you miss a day, a freeze is used automatically and your streak is saved.</p><p>Each round also has <b>its own streak</b>, shown below its leaderboard: it goes back to 0 as soon as you go a day without playing that round. Freezes only protect the overall streak.</p>"+
  "<h3>🏆 The weekly championship</h3><p>From Monday 00:00 to Sunday 23:59, only 3 rounds count: <b>Word Hunt 🇫🇷</b>, <b>Target Number</b> and <b>Challenge 🇫🇷</b>. They must be played on the day itself.</p>"+
  "<p>• Round played: <b>1 point</b><br>• Word Hunt: <b>1 point per letter</b><br>• Target Number: <b>10 points</b> for the exact target (or for the best possible result when it can't be reached), <b>7</b> within 5, <b>5</b> within 15<br>• Challenge solved: <b>7 points</b></p><p>That's <b>30 points</b> a day at most. If points are level, the player with the most 1st places goes ahead, then the most 2nd places, then 3rd.</p>"+
  "<p>The following week, on your first visit to the Daily game, you find out your ranking for the week.</p>"+
@@ -13997,5 +13997,32 @@ showRule=(o=>function(k){if(k==="Y"){if(!ssOpen())return show("rulesP");rk=k;$("
 ssUI=(o=>function(){const r=o.apply(this,arguments),b=$("rYb"),on=ssOpen();b.classList.toggle("hide",!on);b.querySelector("[data-t=rsY]").innerHTML=on&&!ssPub()?'<span class="ssPv">'+t("ssPrev")+"</span>":t("rsY");return r})(ssUI);
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="rulesP")ssUI()}catch(e){}return r})(onShow);
 applyLang()}
+// ===== 27/12/2026 : une série par épreuve de La partie du jour =====
+// Chaque épreuve a son propre compteur, sans gel : un jour sans la jouer et il repart à 0 (le record reste).
+// La série générale (au moins une épreuve par jour, avec les gels) ne change pas : serGet / gzComp.
+// Tout est recalculé à partir des jours joués : appareil + classements du compte + journal des parties.
+{Object.assign(T.fr,{epS:"Ta série sur cette épreuve",ep0:"0 jour"});
+Object.assign(T.en,{epS:"Your streak in this round",ep0:"0 days"});
+const epDays=g=>{const S=new Set(),td=pToday(),add=d=>{if(d<=td)S.add(d)};
+ const D=getD();for(const d in D)if(D[d]&&D[d][g])add(d);
+ if(ME&&DST&&DST.id===ME.id)DST.rows.forEach(x=>{if(x.game===g)add(String(x.day).slice(0,10))});
+ // journal : jour du début de la partie (une épreuve finie juste après minuit compte pour la veille)
+ try{plGet().forEach(e=>{if(e.m!=="d")return;const d=pDay(e.a-(e.s||0)*1000),m=DGM[g];
+  if(m==="j"){if(!PM_DF.includes(e.g)||d<DY0||dyType(d,g)!==e.g)return;if(e.l?e.l!==DGL[g]:dyType(d,"df")===dyType(d,"de"))return}
+  else if(e.g!==m||(DGL[g]&&e.l!==DGL[g]))return;
+  add(d)})}catch(e){}
+ return S};
+const epSer=g=>{const S=epDays(g),td=pToday();let best=0,run=0,prev=null;
+ [...S].sort().forEach(d=>{run=prev&&addDay(prev,1)===d?run+1:1;best=Math.max(best,run);prev=d});
+ return{cur:prev&&prev>=addDay(td,-1)?run:0,best}};
+const epTx=n=>n?t(n===1?"a3D1":"a3DN",n):t("ep0");
+a3Ser=(o=>function(){try{if(DGM[rkG]){const s=epSer(rkG);
+ return'<div class="serB pmB epB">'+FLM+'<span class="pmT"><b>'+t("epS")+"</b><small>"+t("a3SerR",epTx(s.best))+'</small></span><em class="pmV">'+epTx(s.cur)+"</em></div>"}}catch(e){}
+ return o.apply(this,arguments)})(a3Ser);
+// les jours joués sur un autre téléphone arrivent avec les données du compte : la carte est alors mise à jour
+let epAt=0,epId=null;
+rank=(o=>function(g){const r=o.apply(this,arguments);try{if(ME&&(!DST||DST.id!==ME.id||epId!==ME.id||Date.now()-epAt>120000)){epAt=Date.now();epId=ME.id;
+ dstLoad().then(()=>{const e=document.querySelector("#rkSer .epB");if(e&&DGM[rkG])e.outerHTML=a3Ser()}).catch(()=>{})}}catch(e){}return r})(rank);
+const st=document.createElement("style");st.textContent=".pmB.epB svg{color:var(--ac)}";document.head.appendChild(st)}
 </script>
 </body></html>
