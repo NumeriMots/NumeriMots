@@ -7938,7 +7938,7 @@ function hdr(){const g=gG(),bx=gBoxes(g);
  all(".gh").forEach(h=>{const st=h.querySelector(".stg"),m=h.querySelector(".ghm");if(!st||!m)return;
   m.querySelectorAll(".gbox").forEach(e=>e.remove());
   if(bx){if(st.parentNode!==h)h.insertBefore(st,h.firstChild);m.insertAdjacentHTML("beforeend",bx)}else if(st.parentNode!==m)m.appendChild(st)});
- const ti=T[L]["m"+String(g||"").toUpperCase()]||"";all(".gs .gti:not([data-t])").forEach(e=>e.textContent=ti||"")}
+ const ti=cmx&&cmx.g==="a"?t("nL"):T[L]["m"+String(g||"").toUpperCase()]||"";all(".gs .gti:not([data-t])").forEach(e=>e.textContent=ti||"")}
 setStage=function(){const g=gG(),M=gMode(),lg=gLang(g);
  let h='<span class="chp">'+gIco(M.ic)+"<span>"+M.tx+"</span></span>";
  if(lg)h+='<span class="chp lg"><span class="lgb">'+lg.b+"</span><span>"+lg.tx+"</span></span>";
@@ -8038,7 +8038,7 @@ cEnd=function(){if(over)return;cl=true;const d=bv===null?Infinity:Math.abs(tgt-b
 function a3End(){const E=$("end");if(E.classList.contains("hide"))return;setStage();
  const f=$("final"),tx=f.textContent;if(f.dataset.a3===tx)return;f.classList.remove("ok","z","ko","tx");
  const m=new RegExp("^(\\d+) "+t("pts")+"$").exec(tx);if(m){const v=+m[1];f.textContent=v?"+"+v:"0";f.classList.add(v?"ok":"z")}else f.classList.add(/^✓/.test(tx)?"ok":/^✗/.test(tx)?"ko":"tx");f.dataset.a3=f.textContent;
- const g=gG(),nm=gNoEm(T[L]["m"+String(g||"").toUpperCase()]||"");$("eSub").textContent=party&&!tbx&&!cmx&&!daily?t("a3Round",party.i+1,party.steps.length)+" · "+nm:nm;
+ const g=gG(),nm=cmx&&cmx.g==="a"?t("nL"):gNoEm(T[L]["m"+String(g||"").toUpperCase()]||"");$("eSub").textContent=party&&!tbx&&!cmx&&!daily?t("a3Round",party.i+1,party.steps.length)+" · "+nm:nm;
  if(party&&!tbx&&!cmx&&!daily){const last=party.i>=party.steps.length-1;$("ptot").textContent=(last?t("partyEnd")+" ":"")+t("a3Tot",party.total)}}
 results=(o=>function(){const r=o.apply(this,arguments);try{a3End()}catch(e){}return r})(results);
 // confettis : seulement quand on bat son record (1re place de ses records perso, hors toute première partie)
@@ -9312,7 +9312,7 @@ Object.assign(T.fr,{cmLvX:"Niveau expert",cmLvXs:"Expert",cmLvN:"Niveau normal",
  cmLvXT:"Le défi ultime des as : chaque erreur se paie au prix fort",
  cmLvPg:"<b>Le programme expert</b><br>1 Chiffres · 2 Lettres (5) · 3 Chiffres · 4 Lettres (6) · 5 Défi · 6 Défi · 7 Chiffres · 8 Lettres (7) · 9 Chiffres · 10 Lettres (8) · 11 Défi · 12 Défi<br>45 s max les chiffres, 30 s max les lettres et les défis. Une seule proposition par épreuve : une erreur et tu prends le temps maximum.",
  cmAcX:"<p>Six plaques et un nombre à trouver, <b>de tête</b> : écris ton calcul en une seule ligne (touche les plaques, les opérations et les parenthèses). Aucun résultat intermédiaire n'est affiché.</p><p>⚠️ Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p><p>⏱ 45 secondes maximum.</p>",
- cmAaX:"<p>10 lettres cachent un mot de {n} lettres : {m} lettres sont des leurres. Pas de touche Mélanger. Tout mot du dictionnaire de {n} lettres formé avec ces lettres est accepté.</p><p>⚠️ Une seule proposition : une erreur et tu prends le temps maximum.</p><p>⏱ 30 secondes maximum.</p>",
+ cmAaX:"<p>10 lettres cachent un mot de {n} lettres : {m} lettres sont des leurres. Pas de touche Mélanger. Tout mot du dictionnaire de cette longueur, formé avec ces lettres, est accepté.</p><p>⚠️ Une seule proposition : une erreur et tu prends le temps maximum.</p><p>⏱ 30 secondes maximum.</p>",
  cmAdX:"<p>{n}</p><p>Le chrono démarre après la présentation. ⚠️ Une seule proposition : une erreur et tu prends le temps maximum.</p><p>⏱ 30 secondes maximum.</p>",
  cmXKo:"✗ Mauvaise réponse",xpL:"Ton calcul",xpH:"Pas de résultat intermédiaire : à toi de calculer de tête !",xpH0:"Touche une plaque pour l'écrire : chacune ne sert qu'une fois",
  xpOk:"Valider",xpW:"Une seule tentative : une erreur = 45 s",xpAll:"Vider",xpSyn:"Calcul incomplet : vérifie les parenthèses et les opérations.",xpYour:"Ton calcul :",
@@ -9327,7 +9327,7 @@ Object.assign(T.en,{cmLvX:"Expert level",cmLvXs:"Expert",cmLvN:"Normal level",cm
  cmLvXT:"The aces' ultimate challenge: every mistake costs you dearly",
  cmLvPg:"<b>The expert programme</b><br>1 Numbers · 2 Letters (5) · 3 Numbers · 4 Letters (6) · 5 Challenge · 6 Challenge · 7 Numbers · 8 Letters (7) · 9 Numbers · 10 Letters (8) · 11 Challenge · 12 Challenge<br>45 s max for numbers, 30 s max for letters and challenges. One answer per round: a mistake gives you the maximum time.",
  cmAcX:"<p>Six tiles and a target, <b>in your head</b>: write your calculation on one line (tap the tiles, operations and brackets). No intermediate result is shown.</p><p>⚠️ One attempt only: if it isn't exact, you get the maximum time.</p><p>⏱ 45 seconds maximum.</p>",
- cmAaX:"<p>10 letters hide a {n}-letter word: {m} letters are decoys. No Shuffle button. Any {n}-letter dictionary word made from these letters is accepted.</p><p>⚠️ One answer only: a mistake gives you the maximum time.</p><p>⏱ 30 seconds maximum.</p>",
+ cmAaX:"<p>10 letters hide a {n}-letter word: {m} letters are decoys. No Shuffle button. Any dictionary word of that length made from these letters is accepted.</p><p>⚠️ One answer only: a mistake gives you the maximum time.</p><p>⏱ 30 seconds maximum.</p>",
  cmAdX:"<p>{n}</p><p>The clock starts after the presentation. ⚠️ One answer only: a mistake gives you the maximum time.</p><p>⏱ 30 seconds maximum.</p>",
  cmXKo:"✗ Wrong answer",xpL:"Your calculation",xpH:"No intermediate results: work it out in your head!",xpH0:"Tap a tile to write it: each one can be used once",
  xpOk:"Submit",xpW:"One attempt only: a mistake = 45 s",xpAll:"Clear",xpSyn:"Incomplete calculation: check the brackets and operations.",xpYour:"Your calculation:",
@@ -11116,10 +11116,15 @@ async function nmvReload(res){try{sessionStorage.setItem("nmvT",res.net)}catch(e
   if(reg&&window.caches){const c=await caches.open("dcl1|"+reg.scope);await c.put(reg.scope,new Response(res.txt,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}}catch(e){}
  location.reload()}
 const nmvStuck=res=>{let x=null;try{x=sessionStorage.getItem("nmvT")}catch(e){}return x===res.net};
-function nmvGate(fn){return async function(){const self=this,args=arguments,res=await nmvCheck();
+// 27/12/2026 : fenêtre « Chargement » dès le premier appui, et un seul départ à la fois. Avant, un 2e appui pendant cette
+// vérification lançait l'épreuve deux fois : le serveur fermait la première au temps maximum.
+function nmvGate(fn){let on=0;return async function(){if(on)return;const me=on=Date.now()+Math.random(),fr=setTimeout(()=>{if(on===me)on=0},20000);
+ try{return await nmvRun(fn,this,arguments)}finally{clearTimeout(fr);if(on===me)on=0}}}
+async function nmvRun(fn,self,args){if($("modal").classList.contains("hide"))modal(t("cmT"),"<p>"+t("loading")+"</p>",[]);else{$("mb").innerHTML="<p>"+t("loading")+"</p>";$("mbtn").innerHTML=""}
+ const res=await nmvCheck();
  if(!res.old)return fn.apply(self,args);
  if(nmvStuck(res))return modal(t("nmvT"),"<p>"+t("nmvStuck")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
- modal(t("nmvT"),"<p>"+t("nmvB")+"</p>",[]);setTimeout(()=>nmvReload(res),1500)}}
+ modal(t("nmvT"),"<p>"+t("nmvB")+"</p>",[]);setTimeout(()=>nmvReload(res),1500)}
 startD=nmvGate(startD);startChamp=nmvGate(startChamp);cmBegin=nmvGate(cmBegin);sprStart=nmvGate(sprStart);sprStartX=nmvGate(sprStartX);
 // au retour dans le jeu (et peu après l'ouverture) : si une nouvelle version est en ligne et qu'on est sur l'accueil, on propose de recharger
 async function nmvIdle(){const now=Date.now();if(now-NMV.at<10*60000)return;NMV.at=now;
@@ -12752,7 +12757,8 @@ cmLoad=(o=>async function(){const r=await o.apply(this,arguments);cgLoad(60000);
 cmPend=(o=>function(){cgVer++;cgAt=0;return o.apply(this,arguments)})(cmPend);
 cmLang=(o=>function(){const r=o.apply(this,arguments);try{if(vis("cmLvP"))cgMenu();cgHome()}catch(e){}return r})(cmLang);
 onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"){cgPalM=false;cgHome();cgLoad(300000)}else if(id==="cmLvP"){cgCrown();if(ME&&sb&&SESS&&NET){crLoad();crxLoad();crdLoad()}}}catch(e){}return r})(onShow);
-setInterval(()=>{try{if(vis("cmLvP"))$("cgHd").innerHTML=cgHead();if(vis("home"))cgHome()}catch(e){}},30000);
+let cgSea=cmCur();
+setInterval(()=>{try{if(cgSea!==cmCur()){cgSea=cmCur();if(vis("cmLvP")){cgMenu();cgLoad(0)}}if(vis("cmLvP"))$("cgHd").innerHTML=cgHead();if(vis("home"))cgHome()}catch(e){}},30000);
 // ----- accueil : ligne sous le bandeau de La partie du jour -----
 $("daily").insertAdjacentHTML("afterend",'<button class="cgH" id="cgHm" data-net></button>');
 function cgHome(){let n=null;if(cgOk())n=cgDone();else if(ME)try{const o=JSON.parse(localStorage.getItem("fwcgn")||"null");if(o&&o.id===ME.id&&o.s===cmCur())n=o.n}catch(e){}
