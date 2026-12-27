@@ -10518,7 +10518,9 @@ Object.assign(T.fr,{palAT:"🏁 Course des as",pal3T:"🏁 Les 3 courses",pal3S:
  yrTWin:"{n} victoires",yrTWinL:"en multijoueur",yrTBest:"{n} au championnat",yrTBestL:"meilleur classement",yrTEp:"{n} épreuves",yrTEpL:"parties du jour jouées",
  yrShT:"📤 Partager mon bilan",yrShS:"Voici l'image qui sera envoyée :",yrShGo:"📤 Partager l'image",yrShSave:"⬇️ Enregistrer sur le téléphone",yrShN:"Ouvre la fenêtre de partage du téléphone (WhatsApp, Messenger, SMS…). L'adresse du jeu n'apparaît pas sur l'image.",
  yrShFoot:"🎉 Mon année {n} sur NumériMots",yrShOk:"Image enregistrée.",yrShErr:"Impossible de créer l'image.",yrShTitle:"Mon année {n} sur NumériMots",
- bellYr:"🎉 Ton année {n} est prête !",bellYrS:"Découvre ton bilan de l'année"});
+ bellYr:"🎉 Ton année {n} est prête !",bellYrS:"Découvre ton bilan de l'année",
+ yrDay1:"jour joué",yrSer1:"jour de série",yrTit1:"titre",yrTDay1:"1 jour",yrTDayL1:"série record : 1 jour",yrTWin1:"1 victoire",
+ yrPart:"⚠️ Bilan incomplet : la connexion a eu un raté. Ferme-le et rouvre-le dans un instant.",yrNoSc:"🛡️ Admin : script lot4-bilan-annee.sql introuvable sur Supabase, seuls les 30 derniers jours sont comptés."});
 Object.assign(T.en,{palAT:"🏁 Aces' Race",pal3T:"🏁 The 3 races",pal3S:"Each race in detail, season by season.",palNc:"Normal",palNx:"Expert",palNf:"Challenges",
  palMineC:"⭐ My record · {n}",palLgL:"🇫🇷 {n} title(s) · 🇬🇧 {m} title(s)",palMedT:"🏅 Medal table · {n}",palMedN:"For information only: just the Title race above decides the champion of the year.",
  palHistC:"📜 History · {n}",palRaceN:"All 6 races count: Normal, Expert and Challenges, in 🇫🇷 and 🇬🇧. This ranking decides the {n} seasons champion.",
@@ -10549,7 +10551,9 @@ Object.assign(T.en,{palAT:"🏁 Aces' Race",pal3T:"🏁 The 3 races",pal3S:"Each
  yrTWin:"{n} wins",yrTWinL:"in multiplayer",yrTBest:"{n} in the championship",yrTBestL:"best ranking",yrTEp:"{n} rounds",yrTEpL:"daily rounds played",
  yrShT:"📤 Share my review",yrShS:"Here's the picture that will be sent:",yrShGo:"📤 Share the picture",yrShSave:"⬇️ Save to my phone",yrShN:"Opens your phone's share window (WhatsApp, Messenger, SMS…). The game's address isn't on the picture.",
  yrShFoot:"🎉 My {n} on NumériMots",yrShOk:"Picture saved.",yrShErr:"Couldn't create the picture.",yrShTitle:"My {n} on NumériMots",
- bellYr:"🎉 Your {n} review is ready!",bellYrS:"Discover your year"});
+ bellYr:"🎉 Your {n} review is ready!",bellYrS:"Discover your year",
+ yrDay1:"day played",yrSer1:"day streak",yrTit1:"title",yrTDay1:"1 day",yrTDayL1:"best streak: 1 day",yrTWin1:"1 win",
+ yrPart:"⚠️ Incomplete review: the connection dropped. Close it and open it again in a moment.",yrNoSc:"🛡️ Admin: script lot4-bilan-annee.sql not found on Supabase, only the last 30 days are counted."});
 const yrT=(k,o)=>{let v=T[L][k];if(v==null)v=T.fr[k];v=String(v==null?"":v);for(const x in o)v=v.split("{"+x+"}").join(o[x]);return v};
 const yrPc=(a,b)=>b?Math.round(100*a/b)+(L==="fr"?" %":"%"):"—";
 
@@ -10604,31 +10608,38 @@ const yrS=Y=>{let m=wkMon(Y+"-01-01");if(addDay(m,6).slice(0,4)<String(Y))m=addD
 const yrE=Y=>addDay(yrS(+Y+1),-1);                                                                   // dernier dimanche de l'année Y
 const yrOfDay=d=>addDay(wkMon(d),6).slice(0,4);                                                        // une semaine compte pour l'année de son dimanche
 const yrAvail=Y=>+yrOfDay(pToday())>+Y;
-function yrList(){const a=[];for(let y=+yrOfDay(pToday())-1;y>=YR0;y--)a.push(y);return a}
+const yrNewAcc=Y=>{try{const c=SESS&&SESS.user&&SESS.user.created_at;return!!c&&yrDate(c)>yrE(Y)}catch(e){return false}};   // compte créé après la fin de l'année Y : pas de bilan
+function yrList(){const a=[];for(let y=+yrOfDay(pToday())-1;y>=YR0;y--)if(!yrNewAcc(y))a.push(y);return a}
+// (27/12/2026) chaque demande au serveur est retentée 2 fois ; s'il manque encore quelque chose, le bilan le dit au lieu d'afficher des chiffres faux
+const yrNoFn=e=>!!e&&(e.code==="PGRST202"||/could not find the function/i.test(e.message||""));
+async function yrTry(f,ok){let r=null;for(let i=0;i<3;i++){if(i)await new Promise(z=>setTimeout(z,700*i));
+  r=await Promise.race([Promise.resolve().then(f).catch(()=>null),new Promise(z=>setTimeout(()=>z(null),8000))]);if(ok?ok(r):r&&!r.error)return r;if(r&&yrNoFn(r.error))return r}return r}
 const yrSeenK=Y=>YRK+"|"+(ME?ME.id:"")+"|"+Y;
 function yrSeen(Y){try{return!!localStorage.getItem(yrSeenK(Y))}catch(e){return true}}
 function yrMark(Y){try{localStorage.setItem(yrSeenK(Y),"1")}catch(e){}}
 const YRC={};
 const yrDate=v=>{if(v==null||v==="")return null;const d=typeof v==="number"?new Date(v):new Date(String(v));if(isNaN(d))return String(v).slice(0,10);const p=pParts(d);return p.year+"-"+p.month+"-"+p.day};
-async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=YRC[key];if(!force&&c&&Date.now()-c.at<300000)return c.d;
+async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=YRC[key];if(!force&&c&&!c.d.part&&Date.now()-c.at<300000)return c.d;
  const A=yrS(Y),B=yrE(Y),today=pToday(),B2=B<today?B:today,inR=d=>!!d&&d>=A&&d<=B,tsIn=v=>{const d=yrDate(v);return d==null||inR(d)},R={Y,A,B,fin:yrAvail(Y),err:0};
  const RPC={c:"cm_rank",x:"cmx_rank",f:"cmd_rank"},q0=p=>Promise.resolve(p).catch(()=>null);
  // parties du jour : mes résultats + médailles
  // toute l'année (my_scores_range / year_podiums, script lot4-bilan-annee.sql) ; à défaut, les 30 derniers jours seulement
- const pSc=(async()=>{const r=await q0(sb.rpc("my_scores_range",{p_from:A,p_to:B}));if(r&&!r.error){R.full=1;return r}return q0(sb.rpc("my_scores"))})();
- const pMed=(async()=>{const r=await q0(sb.rpc("year_podiums",{p_from:A,p_to:B2}));if(r&&!r.error){const d=r.data||[];return DG.map(g=>({data:d.filter(x=>x.game===g).map(x=>({day:x.day,pos:x.pos,me:true}))}))}
+ const pSc=(async()=>{const r=await yrTry(()=>sb.rpc("my_scores_range",{p_from:A,p_to:B}));if(r&&!r.error){R.full=1;return r}return r&&yrNoFn(r.error)?yrTry(()=>sb.rpc("my_scores")):null})();
+ const pMed=(async()=>{const r=await yrTry(()=>sb.rpc("year_podiums",{p_from:A,p_to:B2}));if(!r||r.error&&!yrNoFn(r.error)){R.part=1;return[]}if(!r.error){const d=r.data||[];return DG.map(g=>({data:d.filter(x=>x.game===g).map(x=>({day:x.day,pos:x.pos,me:true}))}))}
   return Promise.all(DG.map(g=>q0(sb.rpc("daily_podiums",{p_game:g,p_from:A,p_to:B2,p_scope:"top"}))))})();
  // championnat de la semaine
  const W=[],wEnd=addDay(wkMon(today),-7);for(let w=A>WK0?A:WK0;w<=wEnd&&w<=addDay(B,-6);w=addDay(w,7))W.push(w);
- const pWk=Promise.all(W.map(async w=>{const[d,r]=await Promise.all([q0(chmGet(w,true)),q0(sb.rpc("week_rank",{p_week:w,p_scope:"top"}))]);const L0=r&&!r.error?r.data||[]:null;return{w,d,me:L0?L0.find(x=>x.me)||null:null,ok:!!L0}}));
+ const pWk=Promise.all(W.map(async w=>{const[d,r]=await Promise.all([yrTry(()=>chmGet(w,true),x=>!!x||!!(CHS[w]&&Date.now()-CHS[w].at<15000)),yrTry(()=>sb.rpc("week_rank",{p_week:w,p_scope:"top"}))]);const L0=r&&!r.error?r.data||[]:null;if(!L0||!d&&!CHS[w])R.part=1;return{w,d,me:L0?L0.find(x=>x.me)||null:null,ok:!!L0}}));
  // Course des as : saisons terminées dont le dernier jour tombe dans l'année
  const S=[];for(let s=1;s<=cmCur()-1;s++)if(cmLast(s)>=A&&cmLast(s)<=B)S.push(s);
  const Q=[];S.forEach(s=>["c","x","f"].forEach(v=>{if(s<PALV[v].s0())return;["fr","en"].forEach(lg=>Q.push({s,v,lg}))}));
- const pCm=Promise.all(Q.map(async q=>{const r=await q0(sb.rpc(RPC[q.v],{p_season:q.s,p_lang:q.lg,p_scope:"top"}));if(!r||r.error){q.err=1;return}const L0=r.data||[];q.top=L0.filter(x=>x.pos&&x.pos<=3).sort((a,b)=>a.pos-b.pos);q.me=L0.find(x=>x.me)||null}));
- const pSs=Promise.all([q0(sb.rpc("ss_list")),q0(sb.rpc("ssx_list"))]);
- const pMu=Promise.all([q0(mstLoad()),q0(tbLoad()),q0(tnLoad()),q0(plSync())]);
+ const pCm=Promise.all(Q.map(async q=>{const r=await yrTry(()=>sb.rpc(RPC[q.v],{p_season:q.s,p_lang:q.lg,p_scope:"top"}));if(!r||r.error){q.err=1;R.part=1;return}const L0=r.data||[];q.top=L0.filter(x=>x.pos&&x.pos<=3).sort((a,b)=>a.pos-b.pos);q.me=L0.find(x=>x.me)||null}));
+ const pSs=Promise.all([yrTry(()=>sb.rpc("ss_list")),yrTry(()=>sb.rpc("ssx_list"))]);
+ const mOk=o=>!!(ME&&o&&o.id===ME.id&&!o.err);
+ const pMu=Promise.all([yrTry(mstLoad,()=>mOk(MST)&&!!MST.riv),yrTry(tbLoad,()=>mOk(TBL)&&mOk(TNL)),q0(plSync())]);
  const[sc,med,wk,,ss]=await Promise.all([pSc,pMed,pWk,pCm,pSs,pMu]);
- if(!sc||sc.error){R.err=1;return null}
+ if(!sc||sc.error||!ME){R.err=1;return null}
+ if(!mOk(MST)||!MST.riv||!mOk(TBL)||!mOk(TNL)||ss.some(r=>!r||r.error))R.part=1;
  R.sc=(sc.data||[]).map(x=>({...x,day:String(x.day).slice(0,10)})).filter(x=>DG.includes(x.game)&&inR(x.day));
  R.med={};DG.forEach((g,i)=>{const r=med[i];R.med[g]=r&&!r.error?[1,2,3].map(p=>(r.data||[]).filter(x=>x.me&&x.pos===p).length):[0,0,0]});
  R.wk=wk;R.cm=Q;R.ss=[];[["c",0],["x",1]].forEach(([v,i])=>{const r=ss&&ss[i];if(r&&!r.error)(r.data||[]).forEach(x=>{if(S.includes(x.season))R.ss.push({...x,v})})});R.S=S;
@@ -10647,16 +10658,18 @@ async function yrLoad(Y,force){if(!ME||!sb)return null;const key=ME.id+"|"+Y,c=Y
  R.mu=mu;R.at=Date.now();YRC[key]={at:Date.now(),d:R};return R}
 
 // calculs pour les écrans
+const yrChHid=o=>{try{const d=o.d;return!!(d&&d.done&&!d.solo&&(d.me1||d.me2)&&o.w===addDay(wkMon(pToday()),-7)&&l3ChFind(o.w,d,0))}catch(e){return false}};   // finale finie mais résultat pas encore découvert
+const yrChMe=d=>!!(d&&(d.me1||d.me2||[d.b,d.b2].some(M=>M&&!M.done&&(M.me1||M.me2))));
 function yrCalc(R){const C={};
- const days=[...new Set(R.sc.map(x=>x.day))].sort();C.days=days.length;C.first=days[0]||null;C.ser=(()=>{let b=0,run=0,pv=null;for(const x of days){run=pv&&addDay(pv,1)===x?run+1:1;if(run>b)b=run;pv=x}return b})();C.ep=R.sc.length;
+ const days=[...new Set(R.sc.map(x=>x.day))].sort();C.days=days.length;C.first=days[0]||null;C.ser=(()=>{if(!days.length)return 0;const P=new Set(days);let b=0,run=0,g=0,c=0;for(let d=days[0];d<=days[days.length-1];d=addDay(d,1)){const z=d>=GZ0;if(d===GZ0){g=1;c=0}if(P.has(d)){run++;if(z&&++c>=7){g=Math.min(2,g+1);c=0}}else if(z&&g>0&&run>0)g--;else{run=0;c=0}if(run>b)b=run}return b})();C.ep=R.sc.length;
  C.med=[0,1,2].map(i=>DG.reduce((s,g)=>s+((R.med[g]||[0,0,0])[i]|0),0));
  // championnat
- const W=R.wk,titles=[],fins=[],pend=[],cnt={},bump=(p,i)=>{if(p)(cnt[p]=cnt[p]||[0,0,0])[i]++};let best=null,pts=null;
+ const hid=yrChHid,W=R.wk.map(o=>hid(o)?{...o,d:{...o.d,done:false,champ:null}}:o),titles=[],fins=[],pend=[],cnt={},bump=(p,i)=>{if(p)(cnt[p]=cnt[p]||[0,0,0])[i]++};let best=null,pts=null;
  W.forEach(o=>{const d=o.d;if(o.me&&o.me.pos&&(!best||o.me.pos<best.pos))best={pos:o.me.pos,w:o.w};if(o.me&&o.me.pts!=null&&(!pts||+o.me.pts>pts.pts))pts={pts:+o.me.pts,w:o.w};
   if(!d||d.none||d.pending)return;
   if(d.done&&d.p1){if(d.solo){bump(d.p1,0);if(d.me1)titles.push(o.w);return}
    const c1=d.champ===1;bump(c1?d.p1:d.p2,0);bump(c1?d.p2:d.p1,1);if(d.p3)bump(d.p3,2);if(c1?d.me1:d.me2)titles.push(o.w);else if(d.me1||d.me2)fins.push(o.w)}
-  else if(!d.done&&!d.solo&&d.p1&&d.p2)pend.push(o)});
+  else if(!d.done&&!d.solo&&(d.p1&&d.p2||d.b))pend.push(o)});
  C.wk={n:W.filter(o=>o.me).length,N:W.length,titles,fins,pend,best,pts,cnt};
  // champion de l'année : le plus de titres, puis de 2es places, puis de 3es ; « assuré » si personne ne peut plus le rattraper
  const ord=Object.entries(cnt).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||b[1][2]-a[1][2]),P=pend.length,top=ord[0],meP=(ME&&ME.pseudo)||"";let lead=[],dec=false;
@@ -10690,18 +10703,18 @@ const flg=lg=>lg==="fr"?"🇫🇷":"🇬🇧",yrCN=v=>(v==="f"?"🎯 ":"🏁 ")+
 function yrSlides(){const{Y,R,C}=YR,S=[],me=esc((ME&&ME.pseudo)||"");
  // ouverture
  S.push({nx:t("yrGo"),p:1,conf:1,h:'<div class="yrC"><div class="yrK2">'+t("yrHi",me)+'</div><div class="yrH1">'+t("yrHi2")+'</div><div class="yrY">'+Y+'</div><div class="yrH3">'+t("yrOn")+'</div>'+
-  (C.days?'<div class="yrG3">'+yrBox(C.days,t("yrDays"))+yrBox(C.ser,t("yrSer"))+yrBox(C.titles,t("yrTit"))+"</div>"+(C.first?'<p class="yrP">'+t("yrFromTo",esc(fmtDayS(C.first,true)),esc(fmtDayS(R.B<pToday()?R.B:pToday(),true)))+"<br>"+t("yrGoTxt")+"</p>":""):'<p class="yrP">'+t("yrNo",Y)+"</p>")+"</div>"});
+  (C.days?'<div class="yrG3">'+yrBox(C.days,t(C.days===1?"yrDay1":"yrDays"))+yrBox(C.ser,t(C.ser===1?"yrSer1":"yrSer"))+yrBox(C.titles,t(C.titles===1?"yrTit1":"yrTit"))+"</div>"+(C.first?'<p class="yrP">'+t("yrFromTo",esc(fmtDayS(C.first,true)),esc(fmtDayS(R.B<pToday()?R.B:pToday(),true))).replace("..",".")+"<br>"+t("yrGoTxt")+"</p>":""):'<p class="yrP">'+t("yrNo",Y)+"</p>")+(R.part?'<p class="yrNote" style="margin:14px 0 0">'+t("yrPart")+"</p>":"")+(!R.full&&admIs()?'<p class="yrNote" style="margin:14px 0 0">'+t("yrNoSc")+"</p>":"")+"</div>"});
  // championnat
  const K=C.wk;if(K.n){let h='<div class="yrHd"><div class="yrK2">'+t("yrChT")+"</div>";
   if(K.titles.length)h+='<div class="yrBig">'+t(K.titles.length===1?"yrChTit1":"yrChTit",K.titles.length)+'</div><div class="yrSub">'+t("yrChTitS",K.N)+"</div>";
   else if(K.best)h+='<div class="yrBig">'+ordN(K.best.pos)+'</div><div class="yrSub">'+t("yrChBest",wkNum(K.best.w))+"</div>";h+="</div>";
-  let ch=R.wk.filter(o=>K.titles.includes(o.w)||K.fins.includes(o.w)||K.pend.some(p=>p.w===o.w&&(p.d.me1||p.d.me2)));if(!ch.length)ch=R.wk.filter(o=>o.me&&o.me.pos).sort((a,b)=>a.me.pos-b.me.pos).slice(0,3).sort((a,b)=>a.w.localeCompare(b.w));
-  ch=ch.slice(-9);h+='<div class="yrG3 yrWk">'+ch.map(o=>{let v,s="";if(K.titles.includes(o.w))v=t("yrChC");else if(K.fins.includes(o.w))v=t("yrChF");else if(K.pend.some(p=>p.w===o.w)){v=t("yrChP");s='<small class="yrMu">'+t("yrChPu",esc(fmtDayS(addDay(addDay(o.w,7),6),true)))+"</small>"}else v=t("yrChPos",ordN(o.me.pos),o.me.pts);
+  let ch=R.wk.filter(o=>K.titles.includes(o.w)||K.fins.includes(o.w)||K.pend.some(p=>p.w===o.w&&yrChMe(p.d)));if(!ch.length)ch=R.wk.filter(o=>o.me&&o.me.pos).sort((a,b)=>a.me.pos-b.me.pos).slice(0,3).sort((a,b)=>a.w.localeCompare(b.w));
+  ch=ch.slice(-9);h+='<div class="yrG3 yrWk">'+ch.map(o=>{let v,s="";if(K.titles.includes(o.w))v=t("yrChC");else if(K.fins.includes(o.w))v=t("yrChF");else if(K.pend.some(p=>p.w===o.w&&yrChMe(p.d))){v=o.d.b&&[o.d.b,o.d.b2].some(M=>M&&!M.done&&(M.me1||M.me2))?"⚔️ "+t(o.d.nq===4?"pfSfS1":"pfBarS"):t("yrChP");s='<small class="yrMu">'+t("yrChPu",esc(fmtDayS(addDay(o.w,v===t("yrChP")?13:9),true)))+"</small>"}else v=t("yrChPos",ordN(o.me.pos),o.me.pts);
    return'<div class="yrT"><small>n°'+wkNum(o.w)+" · "+esc(fmtDayS(o.w,true))+"</small><b>"+v+"</b>"+s+"</div>"}).join("")+"</div>";
   if(K.lead.length){const ks=K.lead.length>1&&K.dec?"yrChYKs":"yrChYK";h+='<div class="yrCard"><div class="yrKk">'+t(ks,Y)+"</div>";
    if(K.meCh)h+='<div class="yrCN">'+t("yrChMe")+'</div><div class="yrMu">'+(K.sure?t("yrChSure"):t("yrChDone",Y))+"</div>";
    else if(K.dec)h+='<div class="yrCN">'+t("yrChWho",K.lead.map(esc).join(" & "))+'</div><div class="yrMu">'+t("yrChDone",Y)+"</div>";
-   else h+='<div class="yrMu">'+t("yrChWait",esc(fmtDayS(K.lastEnd||R.B)))+"</div>";h+="</div>"}
+   else h+='<div class="yrMu">'+t("yrChWait",esc(fmtDayS(K.lastEnd||R.B))).replace("..",".")+"</div>";h+="</div>"}
   const fr=K.titles.filter(w=>{const o=R.wk.find(z=>z.w===w);return o&&o.d&&!o.d.solo}).length;
   h+='<div class="yrG2">'+(K.pts?yrBox(t("yrChPts",K.pts.pts),t("yrChPtsL",wkNum(K.pts.w)),"d"):"")+(fr+K.fins.length?yrBox(t("yrChMR",fr,K.fins.length),t("yrChMRL"),"d"):yrBox(K.n+" / "+K.N,t("yrChWk"),"d"))+"</div>";
   S.push({nx:t("yrNxCh"),h})}
@@ -10740,10 +10753,10 @@ function yrSlides(){const{Y,R,C}=YR,S=[],me=esc((ME&&ME.pseudo)||"");
  return S}
 function yrTiles(img){const{Y,R,C}=YR,a=[],K=C.wk;
  if(K.meCh)a.push({ic:"👑",v:t("yrTCh"),l:t("yrTChD")});if(C.as.meCh&&R.fin)a.push({ic:"👑",v:t("yrTCh"),l:t("yrTChS")});
- if(C.titles)a.push({ic:"🏆",v:yrT("yrTTit",{n:C.titles}),l:t("yrTTitL",K.titles.length,C.as.T)});else if(K.best)a.push({ic:"🏆",v:t("yrTBest",ordN(K.best.pos)),l:t("yrTBestL")});
- if(C.days)a.push({ic:"📅",v:t("yrTDay",C.days),l:t("yrTDayL",C.ser)});
+ if(C.titles)a.push({ic:"🏆",v:C.titles===1?t("yrChTit1"):yrT("yrTTit",{n:C.titles}),l:t("yrTTitL",K.titles.length,C.as.T)});else if(K.best)a.push({ic:"🏆",v:t("yrTBest",ordN(K.best.pos)),l:t("yrTBestL")});
+ if(C.days)a.push({ic:"📅",v:C.days===1?t("yrTDay1"):t("yrTDay",C.days),l:C.ser===1?t("yrTDayL1"):t("yrTDayL",C.ser)});
  if(C.word)a.push({ic:"🔤",v:C.word.w,l:t(img?"yrTWordI":"yrTWord")});
- if(R.mu&&R.mu.n)a.push({ic:"⚔️",v:t("yrTWin",R.mu.w),l:t("yrTWinL")});
+ if(R.mu&&R.mu.n)a.push({ic:"⚔️",v:R.mu.w===1?t("yrTWin1"):t("yrTWin",R.mu.w),l:t("yrTWinL")});
  if(a.length<6&&C.ep)a.push({ic:"🎯",v:t("yrTEp",C.ep),l:t("yrTEpL")});
  return a.slice(0,6)}
 function yrShow(){const{sl,i}=YR,s=sl[i],n=sl.length;
@@ -10751,16 +10764,21 @@ function yrShow(){const{sl,i}=YR,s=sl[i],n=sl.length;
  if(s.end)h+='<div class="yrBt"><button class="btn p mb" data-yr="sh">'+t("yrRShare")+'</button><div class="row"><button class="btn mb" data-yr="re">'+t("yrRAgain")+'</button><button class="btn mb" data-yr="x">'+t("yrREnd")+'</button></div><p class="dnote" style="margin:4px 0 0">'+t("yrRNote")+"</p></div>";
  else h+='<div class="yrBt"><button class="btn mb'+(s.p?" p":"")+'" data-yr="nx">'+s.nx+"</button>"+(i?"":'<p class="dnote" style="margin:4px 0 0">'+t("yrTap")+"</p>")+"</div>";
  $("yrS").innerHTML=h+"</div>";window.scrollTo(0,0);if(s.conf)try{a3Conf()}catch(e){}}
+let YRNX=null,yrRvB=false;
+rvRun=(o=>function(x){if(YRNX){x={...x,next:YRNX};YRNX=null}return o.call(this,x)})(rvRun);
+async function yrRv(Y,from){if(yrRvB)return true;if(!yrAvail(Y)||yrLast()!==Y)return false;yrRvB=true;const go=()=>yrOpen(Y,from);
+ try{const w=await rvWeekGet();if(w){YRNX=go;rvWeek(w,go);return true}const c=await rvCmGet();if(c){YRNX=go;rvCm(c);return true}}catch(e){}finally{YRNX=null;yrRvB=false}return false}
 async function yrOpen(Y,from){if(!ME||!sb)return;YR={Y,from:from||"home"};show("yrP");$("yrS").innerHTML='<div class="yrF"><p class="dnote" style="margin-top:40vh">'+t("yrLoad")+"</p></div>";
+ if(await yrRv(Y,from)||!YR||YR.Y!==Y)return;
  const R=await yrLoad(Y);if(!YR||YR.Y!==Y)return;if(!R){$("yrS").innerHTML='<div class="yrF"><p class="dnote" style="margin-top:35vh">'+t("yrErr")+'</p><button class="btn mb" data-yr="x">'+t("back")+"</button></div>";return}
- YR.R=R;YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=0;YR.img=null;if(R.fin)yrMark(Y);yrShow();yrBanUpd()}
+ YR.R=R;YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=0;YR.img=null;if(R.fin&&!R.part)yrMark(Y);yrShow();yrBanUpd()}
 $("palP").insertAdjacentHTML("afterend",'<section id="yrP" class="pg hide"><div id="yrS"></div></section>'+
  '<section id="yrsP" class="pg hide"><h2 data-t="yrsT"></h2><p class="dnote" data-t="yrsH"></p><div id="yrsL"></div><button class="btn mb" id="yrsBack" data-t="back" style="margin-top:12px"></button></section>'+
  '<section id="yrShP" class="pg hide"><h2 data-t="yrShT"></h2><p class="dnote" data-t="yrShS"></p><div class="yrImW"><img id="yrImg" alt=""></div><button class="btn p mb" id="yrShGo" data-t="yrShGo"></button><button class="btn mb" id="yrShSv" data-t="yrShSave" style="margin-top:10px"></button><p class="dnote" data-t="yrShN" style="margin-top:12px"></p><button class="btn mb" id="yrShBk" data-t="back"></button></section>');
 ["yrsP","yrShP"].forEach(id=>{try{HBP.add(id)}catch(e){}});
 all("#yrsP [data-t],#yrShP [data-t]").forEach(e=>e.textContent=t(e.dataset.t));
 $("yrS").addEventListener("click",e=>{const b=e.target.closest("[data-yr]");if(!b||!YR)return;const k=b.dataset.yr;
- if(k==="nx"){if(YR.i<YR.sl.length-1){YR.i++;yrShow()}}else if(k==="re"){YR.i=0;yrShow()}else if(k==="sh")yrShOpen("yrP");
+ if(k==="nx"){if(YR.i<YR.sl.length-1){YR.i++;yrShow()}}else if(k==="re"){YR.i=0;yrShow()}else if(k==="sh")YR.R.part?toast(t("yrPart")):yrShOpen("yrP");
  else if(k==="x"){const f=YR.from;YR.i=0;f==="yrs"?openYrs():f==="stats"?show("statsP"):toHome()}});
 
 // ----- image à partager (1080 × 1350, sans l'adresse du jeu) -----
@@ -10801,11 +10819,11 @@ function openYrs(){show("yrsP");all("#yrsP [data-t]").forEach(e=>e.textContent=t
  h+='<div class="yrsF"><b>'+(ys.length||admIs()?cy:cy)+"</b><span>"+(ys.length?t("yrsCur",nx):t("yrsNone",nx))+"</span></div>";
  L0.innerHTML=h;
  (ys.length?ys:admIs()?[cy]:[]).forEach(async y=>{const R=await yrLoad(y);const e=$("yrsSt"+y);if(!R||!e)return;const C=yrCalc(R);
-  e.innerHTML=yrBox(C.days,t("yrsDays"))+yrBox(C.titles,t("yrsTit"))+yrBox("👑 "+((C.wk.meCh?1:0)+(C.as.meCh&&R.fin?1:0)),t("yrsCrown"))})}
+  if(R.part)return;e.innerHTML=yrBox(C.days,t(C.days===1?"yrDay1":"yrsDays"))+yrBox(C.titles,t(C.titles===1?"yrTit1":"yrsTit"))+yrBox("👑 "+((C.wk.meCh?1:0)+(C.as.meCh&&R.fin?1:0)),t("yrsCrown"))})}
 $("stYrs").onclick=openYrs;$("yrsBack").onclick=()=>show("statsP");
 $("yrsL").addEventListener("click",async e=>{const o=e.target.closest("[data-yo]"),s=e.target.closest("[data-ysh]");
  if(o)return yrOpen(+o.dataset.yo,"yrs");
- if(s){const y=+s.dataset.ysh;s.disabled=true;const R=await yrLoad(y);s.disabled=false;if(!R)return toast(t("yrErr"));YR={Y:y,R,from:"yrs"};YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=YR.sl.length-1;YR.img=null;yrShOpen("yrs")}});
+ if(s){const y=+s.dataset.ysh;s.disabled=true;const R=await yrLoad(y);s.disabled=false;if(!R||R.part)return toast(t(R?"yrPart":"yrErr"));YR={Y:y,R,from:"yrs"};YR.C=yrCalc(R);YR.sl=yrSlides();YR.i=YR.sl.length-1;YR.img=null;yrShOpen("yrs")}});
 
 // ----- annonce : carte en haut du menu, cloche, notification (?nf=yr) -----
 $("daily").insertAdjacentHTML("afterend",'<button class="yrBan hide" id="yrBan"><span class="yrBi">🎉</span><span class="yrBt2"><b id="yrBanT"></b><small id="yrBanS"></small></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>');
@@ -11341,7 +11359,7 @@ palLoad=(o=>async function(){if(palK!=="e")return o.apply(this,arguments);const 
   h+='<p class="dnote" style="margin-top:10px">'+t("evRule")+"</p>"}
  if(tok===palTok)L.innerHTML=h})(palLoad);
 // ----- Mes années : une page par événement de l'année -----
-yrLoad=(o=>async function(Y){const R=await o.apply(this,arguments);try{if(R&&!R.ev){const ev=[];for(const e of EVS.filter(z=>z.y===String(Y)&&evStarted(z))){const x=await evRank(e.id,true);ev.push({e,R:x})}R.ev=ev}}catch(e){}return R})(yrLoad);
+yrLoad=(o=>async function(Y){const R=await o.apply(this,arguments);try{if(R&&!R.ev){const ev=[];for(const e of EVS.filter(z=>z.y===String(Y)&&evStarted(z))){const x=await yrTry(()=>evRank(e.id,true),z=>!!z);if(!x){R.part=1;continue}ev.push({e,R:x})}R.ev=ev}}catch(e){}return R})(yrLoad);
 yrSlides=(o=>function(){const S=o.apply(this,arguments);try{const ev=YR&&YR.R&&YR.R.ev;if(!ev||!ev.length||!Array.isArray(S))return S;
  const add=[];for(const{e,R}of ev){const m=R&&R.me,live=!evEnded(e);let h='<div class="yrHd"><div class="yrK2">'+t("evYrT")+"</div>";
   if(m){h+='<div class="yrBig">'+ordN(m.pos)+'</div><div class="yrSub">'+t("evYrOf",R.rows.length)+'</div><div class="yrPill" style="margin-top:10px">'+(live?t("evYrProv",evDay(e.b)):t("evYrFin"))+"</div></div>";
