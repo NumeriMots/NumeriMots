@@ -416,6 +416,9 @@ body.ly1 #slots .tile.e{box-shadow:none}body.ly1 #slots .tile.nw{box-shadow:0 4p
 .ewr .exn{flex-basis:32px;height:32px;font-size:15px;background:#0e1a30}.ewr .exn.y{background:var(--ok)}
 .ewr .wdef{flex:1;min-width:0;font-size:17px;font-weight:900;letter-spacing:1.5px;color:#fff}.ewr.d .wdef{color:var(--ok)}
 .ewr small{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:1px}.ewr.d small{color:var(--ok);font-size:16px}
+/* mot trouvé différent de celui du jeu : ta réponse en grand, le mot du jeu dessous */
+.ewm{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.ewm>.wdef{flex:none}
+.ewm em{font-style:normal;font-size:13px;font-weight:700;color:var(--mut);line-height:1.3}.ewr.d .ewm em .wdef{font-size:13px;letter-spacing:.8px;color:#fff}
 /* solutions (Nombre cible, défis) */
 .esol,#extra .dfk{margin:0 0 6px}
 .esol .cl,#extra .cl,#mrB .cl,.sol .cl{background:var(--card);border-radius:12px;padding:8px 8px 8px 14px;margin:0 0 8px}
@@ -1003,7 +1006,7 @@ $("ok").onclick=()=>{const r=rounds[queue[cur]],a=$("ans").value.trim().toLowerC
  if(mode==="w"){if(a.length!==r.w.length){msg(t("useAll",r.w.length),"ko");return}
   if(key(a)!==key(r.w)){msg(t("noMatch"),"ko");return}
   if(a!==r.w&&!dict.set.has(a)){if(mpr&&mpr.g==="a")return gpBadW(a);if(cmx)cmx.bad=a;msg(t("notDict"),"ko");return}
-  r.done=1;if(mpr)mpr.wd=a;if(cmx)cmx.wd=a;score+=wPts(r.w.length);RTL=Math.min(performance.now()-RT0,120000);{const k=daily||mpr||chl||tbx||cmx;if(k){k.lt=dEl();if(k===chl&&!chl.opp&&chl.ev.length<60)chl.ev.push(Math.round(k.lt/100))}}ding();queue.splice(cur,1);if(cur>=queue.length)cur=0;draw();msg(t("good",wPts(r.w.length)),"ok");return}
+  r.done=1;if(a!==r.w)r.my=a;if(mpr)mpr.wd=a;if(cmx)cmx.wd=a;score+=wPts(r.w.length);RTL=Math.min(performance.now()-RT0,120000);{const k=daily||mpr||chl||tbx||cmx;if(k){k.lt=dEl();if(k===chl&&!chl.opp&&chl.ev.length<60)chl.ev.push(Math.round(k.lt/100))}}ding();queue.splice(cur,1);if(cur>=queue.length)cur=0;draw();msg(t("good",wPts(r.w.length)),"ok");return}
 };
 function tryL(a){tried=a;const c={};rounds[0].l.forEach(x=>c[x]=(c[x]||0)+1);for(const x of a){if(!c[x])return false;c[x]--}
  if(!dict.set.has(a))return false;
@@ -1011,7 +1014,7 @@ function tryL(a){tried=a;const c={};rounds[0].l.forEach(x=>c[x]=(c[x]||0)+1);for
 function endL(){if(over)return;clearInterval(timer);lock(true);mpr||stopM();pending=null;results(tried?t(best?"wAccT":"wRefT"):t("ended"),xL())}
 const key=w=>w.split("").sort().join("");
 function timeUp(){if(mode==="l"){const a=$("ans").value.trim();if(a)tryL(a)}lock(true);msg(t("timeUp"),"ko");afterMusic(()=>results(t("timeUp"),mode==="w"?xW():xL()))}
-const xW=()=>(rounds.length>1?'<div class="exh"><b>'+t("a3Words")+"</b><small>"+t("a3ExH")+"</small></div>":"")+'<div class="ewl">'+rounds.map(r=>'<div class="ewr'+(r.done?" d":"")+'"><span class="exn'+(r.done?" y":"")+'">'+r.w.length+"</span>"+wdH(r.w,dl)+"<small>"+(r.done?"✓":esc(r.l.join("").toUpperCase()))+"</small></div>").join("")+"</div>"+(rounds.length>1?"":wdHint());
+const xW=()=>(rounds.length>1?'<div class="exh"><b>'+t("a3Words")+"</b><small>"+t("a3ExH")+"</small></div>":"")+'<div class="ewl">'+rounds.map(r=>'<div class="ewr'+(r.done?" d":"")+'"><span class="exn'+(r.done?" y":"")+'">'+r.w.length+"</span>"+(r.my?'<div class="ewm">'+wdH(r.my,dl)+"<em>"+t("a3Gw")+" "+wdH(r.w,dl)+"</em></div>":wdH(r.w,dl))+"<small>"+(r.done?"✓":esc(r.l.join("").toUpperCase()))+"</small></div>").join("")+"</div>"+(rounds.length>1?"":wdHint());
 function bestWords(l,list){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);let m=0,out=[];for(const w of list){if(w.length<m)continue;const k={...c};let ok=true;for(const ch of w){if(!k[ch]){ok=false;break}k[ch]--}if(ok){if(w.length>m){m=w.length;out=[w]}else if(out.length<5)out.push(w)}}return out}
 // résultats du Mot le plus long (v20) : meilleur(s) mot(s) puis 3 exemples par nombre de lettres, jusqu'à 5 lettres
 function exL(l,list,lg){const c={};l.forEach(x=>c[x]=(c[x]||0)+1);const by={};
@@ -2426,7 +2429,7 @@ function mpPick(ty){const R=MP.R;if(R.ph!=="draw"||R.ld.length>=10||(ty==="v"?R.
  if(R.ld.length===10){clearTimeout(MP.dtm);MP.dtm=setTimeout(()=>{if(MP&&MP.R.ph==="draw")mpPlay({g:"l",l:MP.R.ld.slice()})},900)}}
 function mpPlay(d){const R=MP.R;R.d=d;R.ph="play";R.rid++;R.ids=mpOnIds();R.ids.forEach(id=>R.pl[id].np=(R.pl[id].np||0)+1);MP.ans={};MP.pg=null;const rid=R.rid;
  clearTimeout(MP.dlt);if(dfIs(d.g)&&R.mo!=="g")dfHStart();else{const dlv=R.mo==="g"?gpDL(d.g):mpDL(d.g);if(dlv)MP.dlt=setTimeout(()=>{if(MP&&MP.R.ph==="play"&&MP.R.rid===rid)mpPublish()},dlv)}mpPush()}
-const mpClean=a=>({p:Math.max(0,Math.min(999,a.p|0)),r:Math.max(0,Math.min(9999,a.r|0)),x:String(a.x||"").slice(0,20),t:Math.max(0,Math.min(3600000,a.t|0))});
+const mpClean=a=>({p:Math.max(0,Math.min(999,a.p|0)),r:Math.max(0,Math.min(9999,a.r|0)),x:String(a.x||"").slice(0,20),t:Math.max(0,Math.min(3600000,a.t|0)),...(swX(a.w)?{w:swX(a.w)}:{})});
 function mpOnAns(p){const R=MP.R;if(!p||!p.a||R.ph!=="play"||p.rid!==R.rid||!R.ids.includes(p.id))return;if(!MP.ans[p.id])MP.ans[p.id]=mpClean(p.a);mpPgSend();mpCheckDone()}
 function mpPgSend(){const p={rid:MP.R.rid,d:Object.keys(MP.ans)};MP.pg=p;mpSend("pg",p);mpWaitRefresh()}
 function mpCheckDone(){const R=MP.R;if(R.ph!=="play"||(R.d&&dfIs(R.d.g)&&R.mo!=="g"))return;if(R.ids.filter(id=>id===MID||(R.pl[id]&&R.pl[id].on)).every(id=>MP.ans[id]))mpPublish()}
@@ -2460,7 +2463,7 @@ function mpMusEnd(){const a=music;if(a&&hasS(a)&&!a.paused&&!a.ended&&!a.loop&&i
 function mpEnd(why,html){over=true;clearInterval(timer);pending=null;if(music)music.onended=null;closeModal();const g=mpr.g;let a;
  if(isGP())a=gpAns(g);else if(g==="l")a={p:score,r:best?best.length:0,x:best||refX(),t:best?Math.round(mpr.lt||(dur.l||3600)*1000):(dur.l||3600)*1000};
  else if(g==="c")a=bv===null?{p:0,r:9999,x:"",t:(dur.c||3600)*1000}:{p:score,r:Math.abs(tgt-bv),x:cDet(),t:Math.round(bt)};
- else{const n=rounds.filter(x=>x.done).length;a={p:score,r:n,x:wDet(n),t:n?Math.round(mpr.lt):120000}}
+ else{const n=rounds.filter(x=>x.done).length;a={p:score,r:n,x:wDet(n),t:n?Math.round(mpr.lt):120000,w:swMy()}}
  mpr.done=1;MP.mine=a;MP.html[mpr.rid]={why,html};const rid=mpr.rid;
  if(MP.host){MP.ans[MID]=a;mpPgSend();mpWaitShow();mpCheckDone();return}
  const go=()=>{const R=MP&&MP.R;if(!R||R.rid!==rid||R.ph!=="play"||(MP.pg&&MP.pg.rid===rid&&MP.pg.d.includes(MID))){if(MP)clearInterval(MP.rs);return}mpSend("ans",{id:MID,rid,a})};
@@ -3535,7 +3538,7 @@ function openTbR(k){const m=tbRow(tbCur),x=tbDet&&tbDet.tours[k-1];if(!m||!x)ret
  $("tbRT").textContent=t("tbRT",k);let h='<p class="tbm">'+esc(t("tbVs",m.opp_name))+" · "+tbKindS(m)+"</p>";
  if(!x.rv)h+='<p class="mpw">'+esc(t("tbWaitRes",m.opp_name))+"</p>";
  const row=(n,e,p,me2,win,miss,g)=>'<div class="res'+(me2?" me":"")+'"><span class="rn"><b>'+(win?"🏆":"")+"</b>"+esc(n)+'</span><span class="rv"><b>'+(miss||(!e&&x.rv)?t("tbNoPlay"):tbVal(g,e,lg))+"</b>"+(x.rv||me2?" · +"+p+" "+t("pts"):"")+"</span></div>";
- st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);if(g==="w"&&dr[i]){const z=tbSpH(dr[i],lg,e1,e2,!!x.rv,m,t("tbEp",i+1,st.length)+" · "+t("mW"));if(z){h+=z+row(t("chYou"),e1,p1,true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+"</div>";return}}
+ st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);if(g==="w"&&dr[i]){const z=tbSpH(dr[i],lg,e1,e2,!!x.rv,m,t("tbEp",i+1,st.length)+" · "+t("mW"),"t|"+m.id+"|"+k+"|"+i);if(z){h+=z+row(t("chYou"),e1,p1,true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+"</div>";return}}
   h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
    row(t("chYou"),e1,x.rv||!df?p1:"?",true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+
    (x.rv&&df&&e1&&e2&&e1.ok&&e2.ok?'<p class="dnote" style="margin:6px 0 0">'+t("tbFast")+" : "+esc(p1?t("chYou"):m.opp_name)+"</p>":"")+"</div>"});
@@ -3833,11 +3836,11 @@ function openTnR(k){const m=tnRow(tnCur),x=tnDet&&tnDet.tours[k-1];if(!m||!x)ret
  (x.others||[]).forEach(o=>P.push({id:o.id,n:o.name,res:o.res||[],pts:o.pts|0,ts:+o.tsum||0,miss:o.missed,left:o.left,done:1}));
  $("tnRT").textContent=t("tbRT",k);let h='<p class="tbm">'+esc(tnTitle(m))+" · "+tnKindS(m)+"</p>";
  if(!x.closed){const ins=tnIns(m);h+='<p class="mpw">'+esc(t("tnRWait",ins.filter(z=>z.done).length,ins.length))+"</p>"}
- const myn=x.me&&x.me.res?x.me.res.length:0;
- st.split("").forEach((g,i)=>{if(!x.rv&&i>=myn)return;
+ const myn=x.me&&x.me.res?x.me.res.length:0;SWTN=[];
+ st.split("").forEach((g,i)=>{if(!x.rv&&i>=myn)return;let dtN=0;
   const rows=P.filter(p=>x.rv||p.me).map(p=>({p,e:p.res[i],v:tnEpP(g,p.res[i]),tt:tnEpT(g,p.res[i])})).sort((a,b)=>b.v-a.v||a.tt-b.tt);
   h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
-   rows.map(z=>'<div class="res'+(g==="w"?" wp":"")+(z.p.me?" me":"")+'"><span class="rn"><span>'+esc(z.p.n)+'</span></span><span class="rv"><b>'+(z.p.miss&&!z.e?t("tbNoPlay"):tbVal(g,z.e,lg))+"</b> · +"+z.v+" "+t("pts")+"</span>"+(g==="w"&&!(z.p.miss&&!z.e)?wpH(z.e):"")+"</div>").join("")+"</div>"});
+   rows.map(z=>{const dt=g==="w"&&dr[i]&&z.e&&!z.e.z&&wDec(z.e.x)!==null;if(dt){dtN=1;SWTN.push({x:z.e.x,n:z.p.n,n0:z.p.n,me:!!z.p.me,r:dr[i].rounds,c:"n|"+m.id+"|"+k+"|"+i})}return'<div class="res'+(g==="w"?" wp":"")+(z.p.me?" me":"")+(dt?' dt" data-swt="'+(SWTN.length-1):"")+'"><span class="rn"><span>'+esc(z.p.n)+'</span></span><span class="rv"><b>'+(z.p.miss&&!z.e?t("tbNoPlay"):tbVal(g,z.e,lg))+"</b> · +"+z.v+" "+t("pts")+"</span>"+(g==="w"&&!(z.p.miss&&!z.e)?wpH(z.e):"")+"</div>"}).join("")+(dtN?'<p class="dnote dtH">'+t("dtHint")+"</p>":"")+"</div>"});
  if(x.rv&&P.length){const R=P.slice().sort((a,b)=>b.pts-a.pts||a.ts-b.ts);
   h+="<h3>"+t("tnTotT")+"</h3>"+R.map((p,i)=>'<div class="res'+(p.me?" me":"")+'"><span class="rn"><b>'+(i+1)+"</b><span>"+esc(p.n)+"</span>"+(p.left?" <small>· "+t("tnLeftT")+"</small>":"")+'</span><span class="rv"><b>+'+p.pts+" "+t("pts")+"</b>"+(p.miss?" · "+t("tbNoPlay"):"")+"</span></div>").join("")}
  $("tnRB").innerHTML=h+wdHint();show("tnRP");if(!D[lg]&&st.includes("l"))preDict(lg).then(()=>{if(tbOpen("tnRP")&&$("tnRT").textContent===t("tbRT",k))openTnR(k)}).catch(()=>{})}
@@ -7989,12 +7992,12 @@ applyLang=(f=>function(){f.apply(this,arguments);gLbl()})(applyLang);
 // ===== Style A+ (lot 3) : chrono rouge, disposition des lettres, résultats, classements du jour, salon, confettis =====
 Object.assign(T.fr,{a3LyT:"Disposition des lettres",a3LyQ:"Comment veux-tu voir les 10 lettres pendant le jeu ?",a3LyH:"Tu pourras changer d'avis à tout moment dans ⚙️ Réglages.",a3Ly1:"1 ligne",a3Ly2:"2 lignes",a3Ly1S:"comme avant",a3Ly2S:"lettres plus grandes",
  a3Round:"Manche {n} sur {m}",a3Tot:"Score total : {n} points",a3YourOk:"Ton mot · valide · {n} lettres",a3YourKo:"Ton mot · refusé, absent du dictionnaire",a3NoW:"Aucun mot proposé",a3Ex:"Exemples de mots",a3ExH:"touche un mot pour sa définition",a3NoEx:"Aucun mot de 3 lettres ou plus avec ce tirage.",
- a3Words:"Les mots à trouver",a3Tg:"Cible",a3Mine:"Ton résultat",a3Exact:"Compte exact !",a3Near:"à {n} du compte",a3NoC:"Aucun calcul proposé",a3Sol:"Une solution",
+ a3Words:"Les mots à trouver",a3Gw:"mot du jeu :",a3Tg:"Cible",a3Mine:"Ton résultat",a3Exact:"Compte exact !",a3Near:"à {n} du compte",a3NoC:"Aucun calcul proposé",a3Sol:"Une solution",
  a3RkT:"Classement du jour",a3Top:"Top 10",a3Fr:"Amis",a3Ser:"Ta série : {n}",a3SerR:"record : {n}",a3D1:"1 jour",a3DN:"{n} jours",
  a3PlH:"Joueurs",a3QrS:"ou fais scanner le QR code",a3Mode:"Mode",a3Edit:"Modifier",a3Go:"Lancer la partie",a3Host:"Hôte"});
 Object.assign(T.en,{a3LyT:"Letter layout",a3LyQ:"How do you want to see the 10 letters during the game?",a3LyH:"You can change your mind at any time in ⚙️ Settings.",a3Ly1:"1 row",a3Ly2:"2 rows",a3Ly1S:"like before",a3Ly2S:"bigger letters",
  a3Round:"Round {n} of {m}",a3Tot:"Total score: {n} points",a3YourOk:"Your word · valid · {n} letters",a3YourKo:"Your word · rejected, not in the dictionary",a3NoW:"No word given",a3Ex:"Example words",a3ExH:"tap a word for its definition",a3NoEx:"No word of 3 letters or more with this draw.",
- a3Words:"The words to find",a3Tg:"Target",a3Mine:"Your result",a3Exact:"Spot on!",a3Near:"{n} away",a3NoC:"No calculation given",a3Sol:"A solution",
+ a3Words:"The words to find",a3Gw:"game's word:",a3Tg:"Target",a3Mine:"Your result",a3Exact:"Spot on!",a3Near:"{n} away",a3NoC:"No calculation given",a3Sol:"A solution",
  a3RkT:"Today's leaderboard",a3Top:"Top 10",a3Fr:"Friends",a3Ser:"Your streak: {n}",a3SerR:"best: {n}",a3D1:"1 day",a3DN:"{n} days",
  a3PlH:"Players",a3QrS:"or let them scan the QR code",a3Mode:"Mode",a3Edit:"Change",a3Go:"Start the game",a3Host:"Host"});
 
@@ -8593,11 +8596,11 @@ function dtShow(m,x,nm,cx){let h;
 // classement de la partie du jour
 $("rkL").addEventListener("click",e=>{const b=e.target.closest("[data-rd]");if(!b||!RKD)return;const x=RKD.list[+b.dataset.rd];if(!x)return;const m=RKD.m;let cx=null;
  try{const d=genDaily(RKD.day,RKD.g);cx=m==="c"?{P:d.P,tgt:d.tgt}:{rounds:d.rounds}}catch(er){}
- dtShow(m,x.detail,x.pseudo+" · "+nameOf(RKD.g),cx)});
+ dtShow(m,x.detail,x.pseudo+" · "+nameOf(RKD.g),cx,{c:"d|"+RKD.day+"|"+RKD.g,me:!!x.me,n:x.pseudo})});
 // résultats d'une manche en multijoueur
 $("mrB").addEventListener("click",e=>{const b=e.target.closest("[data-mrw]");if(!b||!MP||!MP.R||!MP.R.last)return;const R=MP.R,Z=R.last,x=Z.rows[+b.dataset.mrw];if(!x)return;
  const d=R.d&&R.d.g===Z.g?R.d:null,cx=d?(Z.g==="c"?{P:d.P,tgt:d.tgt}:{rounds:d.rounds}):null;
- dtShow(Z.g,x.x,x.n+" · "+t("m"+Z.g.toUpperCase()),cx)});
+ dtShow(Z.g,x.x,x.n+" · "+t("m"+Z.g.toUpperCase()),cx,{w:x.w})});
 // Chasse aux mots et Sprint final : toucher une lettre du mot la retire et la remet en jeu
 $("ansV").addEventListener("mousedown",e=>{if(e.target.closest("i:not(.e)"))e.preventDefault()});
 $("ansV").addEventListener("click",e=>{const c=e.target.closest("i:not(.e)");if(!c||locked||!rounds||!rounds[queue[cur]])return;e.preventDefault();e.stopPropagation();
@@ -13805,5 +13808,83 @@ dfGenV=function(lg){lg=lg==="en"?"en":"fr";const L=dvL(lg),n=L.length,o=dvRd(),o
  const i=f[Math.floor(Math.random()*f.length)],e=L[i];dvMark(lg,i);return{g:"v",lg,i,w:e[0],h:e[2],a:e[1].slice()}};
 // le mot affiché à l'écran est noté comme vu, quel que soit le téléphone qui l'a tiré
 dfDraw=(o=>function(){const r=o.apply(this,arguments);try{const x=dfx,d=x&&x.d;if(d&&d.g==="v"&&!x.dvm){x.dvm=1;const lg=d.lg==="en"?"en":"fr",e=dvL(lg)[d.i];if(e&&e[0]===d.w)dvMark(lg,d.i)}}catch(e){}return r})(dfDraw);
+</script>
+<script>
+// ===== 27/12/2026 : Sprint final — les mots tapés par chaque joueur (classement du jour, tour par tour, tournoi, duels, salon) =====
+// Une liste de 8 cases séparées par des virgules (case vide = mot pas trouvé). En ligne : table sprint_words
+// (script sprint-reponses.sql). Dans un salon, la liste voyage directement avec la réponse, sans Supabase.
+Object.assign(T.fr,{swBy:"trouvé par",swNo:"personne"});
+Object.assign(T.en,{swBy:"found by",swNo:"nobody"});
+document.head.insertAdjacentHTML("beforeend","<style>.ewm>.dtw{flex:none}.ewr.d .ewm em b{color:#fff;font-weight:900;letter-spacing:.8px}"+
+ ".spR .swl{grid-column:1/-1}.swl{font-size:13px;font-weight:700;color:var(--mut);line-height:1.35;padding:0 0 2px 2px}.swl b{color:var(--ok);font-weight:900;letter-spacing:.8px}"+
+ ".ssW+.swl{margin:-2px 0 8px 46px}.swF{display:flex;flex-direction:column;gap:1px;background:var(--card);border-radius:12px;padding:8px 12px;margin:0 0 6px;text-align:left}.swF small{font-size:13px;font-weight:700;color:var(--mut)}.swF small b{color:var(--ok);letter-spacing:.8px}.swF .wdef{align-self:flex-start}</style>");
+const SWK="nmSwP",SWC={},SWMY={};
+// mes mots de la manche qui vient de se terminer
+function swMy(){try{return rounds&&rounds.length===8?rounds.map(r=>r.done?(r.my||r.w):"").join(","):""}catch(e){return""}}
+// liste reçue → 8 cases ; un mot n'est gardé que s'il a exactement les lettres du mot du jeu
+function swP(s,W){const a=String(s||"").split(",");if(!W||a.length!==W.length)return null;return a.map((x,i)=>/^[a-z]+$/.test(x)&&key(x)===key(W[i])?x:"")}
+// envoi (gardé sur le téléphone tant que ce n'est pas passé)
+function swGet(){try{const a=JSON.parse(localStorage.getItem(SWK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function swSet(a){try{a.length?localStorage.setItem(SWK,JSON.stringify(a.slice(-40))):localStorage.removeItem(SWK)}catch(e){}}
+function swPut(c,w){if(!ME||!c||!w)return;const u=ME.id;swSet(swGet().filter(x=>!(x.u===u&&x.c===c)).concat([{u,c,w}]));swFlush()}
+let swRun=null;
+function swFlush(){if(swRun)return swRun;if(!ME||!sb||!SESS||!swGet().length)return Promise.resolve();
+ swRun=(async()=>{try{for(let n=0;n<60;n++){const p=swGet().find(x=>ME&&x.u===ME.id);if(!p)break;const r=await sb.rpc("sprint_words_put",{p_ctx:p.c,p_words:p.w});if(r.error)break;delete SWC[p.c];swSet(swGet().filter(x=>!(x.u===p.u&&x.c===p.c)))}}catch(e){}finally{swRun=null}})();return swRun}
+// lecture : renvoie ce qu'on a déjà ; si c'est vieux ou absent, relit puis prévient (cb) en cas de changement
+function swUse(c,cb){const k=SWC[c],id=ME?ME.id:"";if(k&&k.id===id&&Date.now()-k.at<30000)return k.rows;const old=k&&k.id===id?k.rows:null;
+ if(sb){SWC[c]={id,at:Date.now(),rows:old};(async()=>{try{await swFlush();const r=await sb.rpc("sprint_words_get",{p_ctx:c});if(r.error)throw r.error;const n=(r.data||[]).map(x=>({n:x.pseudo,me:!!x.me,w:x.words}));
+   SWC[c]={id,at:Date.now(),rows:n};if(JSON.stringify(n)!==JSON.stringify(old||[])&&cb)cb(n)}catch(e){}})()}
+ return old}
+const swOf=(rows,W,me,n)=>{const x=(rows||[]).find(z=>me?z.me:!z.me&&z.n===n);return x?swP(x.w,W):null};
+// ligne sous un mot : seulement les réponses différentes du mot du jeu
+function swL(w,P){const a=P.filter(p=>p.w&&p.w!==w);return a.length?'<div class="swl">'+a.map(p=>esc(p.n)+" : <b>"+esc(p.w.toUpperCase())+"</b>").join(" · ")+"</div>":""}
+
+// ----- fenêtre « détail d'un joueur » : la liste des mots, avec sa vraie réponse -----
+let dtTok=0;
+function dtWords(R,k,w){const v=w?swP(w,R.map(r=>r.w)):null;let n=0;
+ const h=R.map((r,i)=>{const ok=k>>i&1,m=ok&&v&&v[i]&&v[i]!==r.w?v[i]:"";if(ok)n++;
+  return'<div class="ewr'+(ok?" d":" dtx")+'"><span class="exn'+(ok?" y":"")+'">'+r.w.length+"</span>"+(m?'<div class="ewm"><span class="dtw">'+esc(m.toUpperCase())+"</span><em>"+t("a3Gw")+" <b>"+esc(r.w.toUpperCase())+"</b></em></div>":'<span class="dtw">'+esc(r.w.toUpperCase())+"</span>")+"<small>"+(ok?"✓":"✗")+"</small></div>"}).join("");
+ return'<p class="dtV" data-dtk="'+dtTok+'"><b>'+t("words",n)+'</b></p><div class="ewl">'+h+"</div>"}
+// q : {w:"liste"} ou {c:contexte, me, n:pseudo}
+dtShow=(o=>function(m,x,nm,cx,q){const k=m==="w"?wDec(x):null,R=cx&&cx.rounds;if(k===null||!R)return o.apply(this,arguments);
+ const tok=++dtTok,W=R.map(r=>r.w),pick=rows=>{const z=(rows||[]).find(y=>q.me?y.me:!y.me&&y.n===q.n);return z&&z.w},
+  draw=w=>modal(nm,dtWords(R,k,w),[{l:t("close"),c:"p",f:closeModal}]);
+ if(!q||!q.c)return draw(q&&q.w);
+ draw(pick(swUse(q.c,rows=>{if(tok===dtTok&&!$("modal").classList.contains("hide")&&$("mb").querySelector('[data-dtk="'+tok+'"]'))draw(pick(rows))})))})(dtShow);
+
+// ----- tour par tour -----
+tbSpH=(o=>function(d,lg,e1,e2,two,m,title,c){const h=o.apply(this,arguments);if(!h||!c||!d||!d.rounds)return h;
+ const rows=swUse(c,()=>{if(tbOpen("tbRP")&&tbCur===m.id&&$("tbRT").textContent===t("tbRT",+c.split("|")[2]))openTbR(+c.split("|")[2])}),W=d.rounds.map(r=>r.w),a=swOf(rows,W,true),b=two?swOf(rows,W,false,m.opp_name):null;
+ if(!a&&!b)return h;let i=0;return h.replace(/<div class="spR">[\s\S]*?(?=<div class="spR">|<\/div><\/div>$)/g,x=>{const l=swL(W[i],[{n:t("chYou"),w:a&&a[i]},{n:m.opp_name,w:b&&b[i]}]),last=i===W.length-1;i++;return l?last?x+l:x.replace(/<\/div>$/,l+"</div>"):x})})(tbSpH);
+tbPend=(o=>function(x,r){try{if(x&&x.g==="w"&&r&&!r.z)swPut((x.tn?"n|":"t|")+x.id+"|"+x.tour+"|"+x.idx,swMy())}catch(e){}return o.apply(this,arguments)})(tbPend);
+
+// ----- partie du jour -----
+dFinish=(o=>function(){const k=daily,on=!!(k&&!k.done&&!k.champ&&!k.ss&&DGM[k.g]==="w"),r=o.apply(this,arguments);try{if(on&&k.done)swPut("d|"+k.day+"|"+k.g,swMy())}catch(e){}return r})(dFinish);
+
+// ----- duels (les deux joueurs doivent avoir un compte) -----
+chRes=(o=>function(){const r=o.apply(this,arguments);try{if(chl&&chl.g==="w")chl.mw=swMy()}catch(e){}return r})(chRes);
+chBuild=(o=>function(){const r=o.apply(this,arguments);if(r&&r.g==="w"&&chl&&chl.mw)SWMY[r.i]=chl.mw;return r})(chBuild);
+chRecOut=(o=>function(z){const r=o.apply(this,arguments);try{if(SWMY[z.i])swPut("u|"+z.i,SWMY[z.i])}catch(e){}return r})(chRecOut);
+chAfter=(o=>function(){const r=o.apply(this,arguments);try{if(chl&&chl.opp&&chl.g==="w"&&chl.mw)swPut("u|"+chl.opp.i,chl.mw)}catch(e){}return r})(chAfter);
+function swDuel(e){const z=e.o,an=e.ans||[];if(z.g!=="w"||!z.W)return;const iN=e.role==="in";if(iN?!e.me||e.st!=="done":!an.length)return;const B=$("chB").querySelector(".sol");if(!B)return;
+ const rows=swUse("u|"+z.i,()=>{if(pgOn("chP")&&chCur&&chCur.i===e.i)chView(chFind(e.i)||chCur,chOwn)});if(!rows||!rows.length)return;
+ const me=swOf(rows,z.W,true),ops=(iN?[z.n]:[...new Set(an.map(a=>a.n))]).map(n=>({n,w:swOf(rows,z.W,false,n)})).filter(p=>p.w);
+ const P=(me?[{n:t("chYou"),w:me}]:[]).concat(ops);if(!P.length)return;const L=i=>swL(z.W[i],P.map(p=>({n:p.n,w:p.w[i]})));
+ if(z.y){B.querySelectorAll(".ssW").forEach((x,i)=>x.insertAdjacentHTML("afterend",L(i)));return}
+ const l=B.querySelector(".wl");if(!l)return;let h;
+ if(P.length===2){const c=(p,i)=>p.w[i]?'<span class="spOk"><i>✓</i></span>':'<span class="spKo">✗</span>';
+  h='<div class="spT"><div class="spH"><span>'+t("spWord")+"</span>"+P.map(p=>"<span>"+esc(p.n)+"</span>").join("")+"</div>"+z.W.map((w,i)=>'<div class="spR"><span>'+wdH(w,z.d,"c")+"</span>"+P.map(p=>c(p,i)).join("")+L(i)+"</div>").join("")+"</div>"}
+ else h=z.W.map((w,i)=>{const f=P.filter(p=>p.w[i]);return'<div class="swF">'+wdH(w,z.d)+"<small>"+(f.length?t("swBy")+" "+f.map(p=>esc(p.n)+(p.w[i]!==w?" (<b>"+esc(p.w[i].toUpperCase())+"</b>)":"")).join(", "):t("swNo"))+"</small></div>"}).join("");
+ l.insertAdjacentHTML("beforebegin",h);l.remove()}
+chView=(o=>function(e){const r=o.apply(this,arguments);try{if(e&&e.o)swDuel(e)}catch(x){}return r})(chView);
+
+// ----- salon : l'hôte ne garde que le bon format -----
+const swX=w=>/^[a-z]{0,10}(,[a-z]{0,10}){7}$/.test(String(w||""))?String(w):"";
+
+// ----- tournoi : toucher un joueur ouvre le détail de ses mots -----
+let SWTN=[];
+$("tnRB").addEventListener("click",e=>{const b=e.target.closest("[data-swt]");if(!b||e.target.closest(".wdef"))return;const z=SWTN[+b.dataset.swt];if(z)dtShow("w",z.x,z.n+" · "+gNoEm(t("mW")),{rounds:z.r},{c:z.c,me:z.me,n:z.n0})});
+
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="home"||id==="rankP")swFlush()}catch(e){}return r})(onShow);
 </script>
 </body></html>
