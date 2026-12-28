@@ -14043,4 +14043,313 @@ rank=(o=>function(g){const r=o.apply(this,arguments);try{if(ME&&(!DST||DST.id!==
  dstLoad().then(()=>{const e=document.querySelector("#rkSer .epB");if(e&&DGM[rkG])e.outerHTML=a3Ser()}).catch(()=>{})}}catch(e){}return r})(rank);
 const st=document.createElement("style");st.textContent=".pmB.epB svg{color:var(--ac)}";document.head.appendChild(st)}
 </script>
+<script>
+// ===== Badges (28/12/2026) : ouverture automatique le vendredi 1er janvier 2027 à minuit (heure de Paris) =====
+// Avant cette date, seul le compte admin les voit. Interrupteur : écran Admin › Badges (table bd_cfg de Supabase).
+// Les badges sont recalculés à partir des résultats déjà enregistrés (badge_data) : ils comptent donc pour le passé.
+// Un palier gagné ne redescend jamais (badge_save garde le plus haut).
+// Règle pour la suite : ajouter un palier à la FIN d'une liste de seuils, jamais au milieu (sinon les couleurs se décalent).
+{const BD_OPEN="2027-01-01",BD_CK="nmBdCfg",BD0="2026-11-03";
+Object.assign(T.fr,{bdT:"Badges",bdSt:"{n} gagnés sur {m}",bdSt0:"tes exploits récompensés",bdMine:"🏅 Mes badges",bdOf:"badges sur {n}",bdOf1:"badge sur {n}",bdPal:"{n} paliers sur {m}",
+ bdNear:"Tout près du but",bdFams:"Les 5 familles",bdF0:"Exploits du jour",bdF1:"Fidélité",bdF2:"Compétition",bdF3:"Entre amis",bdF4:"Secrets",
+ bdF0s:"les coups d'éclat des parties du jour",bdF1s:"séries et épreuves jouées",bdF2s:"médailles, titres et courses",bdF3s:"salons, duels et tour par tour",bdF4s:"à toi de les découvrir",
+ bdCnt:"{n} badges sur {m}",bdCnt1:"{n} badge sur {m}",bdSec:"+ {n} secret(s)",bdNext:"prochain : {n}",bdMax:"✓ badge terminé",bdSerH:"Une série par épreuve",bdSerS:"Jours de suite sur la même épreuve, sans gel : 7, 30, 100 et 365 jours, puis 2, 3 et 4 ans.",
+ bdM1:"blanc",bdM2:"bronze",bdM3:"argent",bdM4:"or",bdM5:"platine",bdM6:"rubis",bdM7:"diamant",bdHid:"? ? ?",bdHidS:"Continue de jouer pour le découvrir",bdSecS:"Le nom et l'exploit n'apparaissent qu'une fois le badge gagné. Les secrets sont en bonus : ils ne comptent pas dans le total.",
+ bdWearB:"Le porter",bdOffB:"Retirer mon badge",bdWearT:"Mon badge",bdWearGo:"Porter ce badge",bdChg:"Changer de badge",bdPick:"Porter un badge",bdYours:"Tes {n} badges",bdOffS:"Sans badge, la première lettre de ton pseudo revient.",bdLet:"Ta lettre",bdLetS:"La première lettre de ton pseudo, comme avant.",bdFol:"Palier {n}. La couleur suivra tes prochains paliers.",bdUni:"Badge unique",bdNoB:"Tu n'as pas encore de badge à porter.",
+ bdNewT:"Nouveau badge !",bdNewN:"{n} nouveautés pour tes badges !",bdUpT:"Palier supérieur !",bdPalN:"Palier {n}",bdPalX:"Palier {n} · prochain à {m}",bdUpP:"Tu passes au palier <b>{n}</b>.",bdUpX:"Prochain palier : {n}.",bdSee:"Mes badges",
+ bdLaT:"Les badges arrivent !",bdLa1:"Tes exploits passés comptent aussi. Tu as déjà gagné",bdLaN:"badges",bdLaO:"badge",bdLaM:"et {n} autres à découvrir.",bdLaS:"Voir mes badges",
+ bdWeT:"Bienvenue !",bdWe1:"Ton premier badge",bdWeS:"Ton compte est créé, tu fais partie des joueurs de NumériMots. Il reste {n} badges à gagner !",bdPlay:"Jouer",
+ bdFrC:"{n} badges sur {m} · toi : {k}",bdFrC1:"{n} badge sur {m} · toi : {k}",bdFrNo:"{n} n'a pas encore ouvert ses badges.",bdFrHi:"Touche un ami pour voir ses badges.",bdErr:"Badges indisponibles pour l'instant : vérifie ta connexion internet.",bdLd:"Calcul de tes badges…",
+ bdGst:"Les badges se gagnent avec un compte. Crée ton compte (c'est gratuit) ou connecte-toi : tes exploits seront récompensés !",bdSql:"🔧 Admin : les scripts badges-1.sql et badges-2.sql n'ont pas encore été lancés dans Supabase. Personne d'autre ne voit les badges.",
+ bdPrev:"🔧 aperçu admin",bdHow:"<p>Un badge récompense un exploit. Beaucoup ont plusieurs paliers, et la tuile change de couleur à chaque palier :</p>{n}<p>Les badges <b>bleus</b> n'ont qu'un seul palier.</p><p>Tes exploits passés comptent aussi. <b>Un palier gagné ne se perd jamais</b>, même si ta série s'arrête.</p><p>Tu peux porter un badge : il remplace la lettre de ton pseudo sur ton accueil, dans les salons et dans plusieurs classements.</p>",
+ bdRec:"record : {n}",bdD1:"1 jour",bdDN:"{n} jours",bdY1:"1 an",bdYN:"{n} ans",
+ bdAdB:"🏅 Badges",bdAdT:"Badges",bdAdH:"Ouverture aux joueurs",bdAdF:"Fermé",bdAdA:"Auto",bdAdO:"Ouvert",bdAdFs:"Fermé : seul ton compte voit les badges, même après le 1er janvier.",bdAdAs:"Automatique : ouverture à tous le vendredi 1er janvier 2027 à minuit. D'ici là, seul ton compte les voit.",bdAdAs2:"Automatique : les badges sont ouverts à tous depuis le 1er janvier 2027.",bdAdOs:"Ouvert : tous les joueurs voient les badges.",
+ bdAdP:"Voir les fenêtres",bdAdPs:"Des aperçus avec des exemples : rien n'est enregistré.",bdAdP1:"Lancement",bdAdP2:"Badge gagné",bdAdP3:"Palier supérieur",bdAdP4:"Plusieurs à la fois",bdAdP5:"Bienvenue",
+ bdNwT:"Les badges arrivent !",bdNwB:"Bonne année 2027 ! 🎉 Vos exploits sont maintenant récompensés par des badges.\n\n• **29 badges à gagner**, avec jusqu'à 7 paliers, du blanc au diamant, et quelques badges secrets.\n• **Vos exploits passés comptent aussi** : vous avez sûrement déjà des badges.\n• **Portez votre badge préféré** : il s'affiche à la place de la lettre de votre pseudo.\n• Retrouvez-les dans Statistiques › Badges ou depuis votre profil."});
+Object.assign(T.en,{bdT:"Badges",bdSt:"{n} earned out of {m}",bdSt0:"rewards for your feats",bdMine:"🏅 My badges",bdOf:"badges out of {n}",bdOf1:"badge out of {n}",bdPal:"{n} tiers out of {m}",
+ bdNear:"Almost there",bdFams:"The 5 families",bdF0:"Daily feats",bdF1:"Loyalty",bdF2:"Competition",bdF3:"With friends",bdF4:"Secrets",
+ bdF0s:"brilliant moves in the daily game",bdF1s:"streaks and rounds played",bdF2s:"medals, titles and races",bdF3s:"rooms, duels and turn-based matches",bdF4s:"yours to discover",
+ bdCnt:"{n} badges out of {m}",bdCnt1:"{n} badge out of {m}",bdSec:"+ {n} secret(s)",bdNext:"next: {n}",bdMax:"✓ badge completed",bdSerH:"One streak per round",bdSerS:"Days in a row on the same round, no freezes: 7, 30, 100 and 365 days, then 2, 3 and 4 years.",
+ bdM1:"white",bdM2:"bronze",bdM3:"silver",bdM4:"gold",bdM5:"platinum",bdM6:"ruby",bdM7:"diamond",bdHid:"? ? ?",bdHidS:"Keep playing to discover it",bdSecS:"The name and the feat only appear once the badge is earned. Secrets are a bonus: they don't count in the total.",
+ bdWearB:"Wear it",bdOffB:"Remove my badge",bdWearT:"My badge",bdWearGo:"Wear this badge",bdChg:"Change badge",bdPick:"Wear a badge",bdYours:"Your {n} badges",bdOffS:"Without a badge, the first letter of your username comes back.",bdLet:"Your letter",bdLetS:"The first letter of your username, as before.",bdFol:"{n} tier. The colour will follow your next tiers.",bdUni:"One-off badge",bdNoB:"You don't have a badge to wear yet.",
+ bdNewT:"New badge!",bdNewN:"{n} updates to your badges!",bdUpT:"Next tier!",bdPalN:"{n} tier",bdPalX:"{n} tier · next at {m}",bdUpP:"You reach the <b>{n}</b> tier.",bdUpX:"Next tier: {n}.",bdSee:"My badges",
+ bdLaT:"Badges are here!",bdLa1:"Your past feats count too. You have already earned",bdLaN:"badges",bdLaO:"badge",bdLaM:"and {n} more to discover.",bdLaS:"See my badges",
+ bdWeT:"Welcome!",bdWe1:"Your first badge",bdWeS:"Your account is ready: you are now a NumériMots player. {n} badges left to earn!",bdPlay:"Play",
+ bdFrC:"{n} badges out of {m} · you: {k}",bdFrC1:"{n} badge out of {m} · you: {k}",bdFrNo:"{n} hasn't opened their badges yet.",bdFrHi:"Tap a friend to see their badges.",bdErr:"Badges unavailable right now: check your internet connection.",bdLd:"Working out your badges…",
+ bdGst:"You need an account to earn badges. Create one (it's free) or log in, and your feats will be rewarded!",bdSql:"🔧 Admin: the scripts badges-1.sql and badges-2.sql haven't been run in Supabase yet. Nobody else can see the badges.",
+ bdPrev:"🔧 admin preview",bdHow:"<p>A badge rewards a feat. Many have several tiers, and the tile changes colour with each one:</p>{n}<p><b>Blue</b> badges have a single tier.</p><p>Your past feats count too. <b>A tier you have earned is never lost</b>, even if your streak ends.</p><p>You can wear a badge: it replaces the letter of your username on your home screen, in rooms and in several rankings.</p>",
+ bdRec:"best: {n}",bdD1:"1 day",bdDN:"{n} days",bdY1:"1 year",bdYN:"{n} years",
+ bdAdB:"🏅 Badges",bdAdT:"Badges",bdAdH:"Open to players",bdAdF:"Closed",bdAdA:"Auto",bdAdO:"Open",bdAdFs:"Closed: only your account sees the badges, even after 1 January.",bdAdAs:"Automatic: opens to everyone on Friday 1 January 2027 at midnight. Until then, only your account sees them.",bdAdAs2:"Automatic: badges have been open to everyone since 1 January 2027.",bdAdOs:"Open: every player sees the badges.",
+ bdAdP:"See the windows",bdAdPs:"Previews with examples: nothing is saved.",bdAdP1:"Launch",bdAdP2:"New badge",bdAdP3:"Next tier",bdAdP4:"Several at once",bdAdP5:"Welcome",
+ bdNwT:"Badges are here!",bdNwB:"Happy New Year 2027! 🎉 Your feats are now rewarded with badges.\n\n• **29 badges to earn**, with up to 7 tiers, from white to diamond, plus a few secret ones.\n• **Your past feats count too**: you probably have some badges already.\n• **Wear your favourite badge**: it replaces the letter of your username.\n• Find them in Statistics › Badges or from your profile."});
+// ----- la liste -----  f : famille · g : signe · m : signe en petit · s : seuils (absent = badge à un seul palier, bleu)
+const BI={flame:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .5-6 2-9.500z"/>',crown:'<path d="M4 18h16M4 15l-1-9 5 4 4-6 4 6 5-4-1 9z"/>',cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
+ medal:'<circle cx="12" cy="15" r="5.500"/><path d="M9 10L6 3M15 10l3-7M10 3l2 5 2-5"/>',flag:'<path d="M5 21V4M5 4h14v10H5M12 4v10M5 9h14"/>',up:'<path d="M4 17l6-6 4 4 6-8M20 13V7h-6"/>',loop:'<path d="M20 12a8 8 0 1 1-2.340-5.660L20 8.500M20 4v4.500h-4.500"/>',
+ bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',nest:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1.500"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',grid:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
+ friends:'<circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.600 3-6 7-6s7 2.400 7 6"/><circle cx="18" cy="7" r="3"/><path d="M17 13.200c3.500-.4 7 1.800 7 5.800"/>',door:'<path d="M3 21h18M6 21V4h9v17M15 6h3v15M11.500 12v1"/>',turn:'<path d="M7 4L3 8l4 4M3 8h13a5 5 0 0 1 0 10h-3"/>',watch:'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 2.500h5"/>',
+ star:'<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200-5.600-3-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',spark:'<path d="M12 3l2 6.500L21 12l-7 2.500L12 21l-2-6.500L3 12l7-2.500z"/>',x1:'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9 4.500l3 2.500 3-2.500M9 19.500l3-2.500 3 2.500"/>',x2:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',x3:'<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>',x4:'<path d="M12 3l3 5H9zM6.500 13l3 5h-6zM17.500 13l3 5h-6z"/>'};
+const YS=[7,30,100,365,730,1095,1461];
+const BDL=[
+ {id:"sf",f:0,g:"8/8",m:"8",s:[1,10,25,50,100,200,500]},{id:"bi",f:0,g:"2×8",m:"88",s:[1,5,10,15,25,50,100]},{id:"dx",f:0,g:"10",s:[1,10,25,50,100,200,500]},{id:"hv",f:0,g:"5 op.",m:"5",s:[1,3,5,10,15,25,50]},
+ {id:"cf",f:0,g:"1 s",m:"watch",s:[1,1,1,1,3,10,25]},{id:"pr",f:0,g:"nest",s:[1,5,10,25,50,100,200]},{id:"tt",f:0,g:"7/7",m:"7",s:[1,5,10,25,50,100,200]},{id:"jp",f:0,g:"30",s:[1,3,5,10,15,25,50]},
+ {id:"bv",f:1,g:"N"},{id:"sg",f:1,g:"flame",s:YS,d:1},{id:"ej",f:1,g:"cal",s:[100,500,1000,2500,5000,10000,20000]},{id:"jc",f:1,g:"grid",s:[1,10,25,50,100,200,500]},
+ {id:"slf",f:1,g:"Aa",s:YS,d:1,e:"lf"},{id:"sle",f:1,g:"Aa",s:YS,d:1,e:"le"},{id:"sc",f:1,g:"123",s:YS,d:1,e:"c"},{id:"sdf",f:1,g:"bolt",s:YS,d:1,e:"df"},{id:"sde",f:1,g:"bolt",s:YS,d:1,e:"de"},{id:"swf",f:1,g:"×8",s:YS,d:1,e:"wf"},{id:"swe",f:1,g:"×8",s:YS,d:1,e:"we"},
+ {id:"md",f:2,g:"medal",s:[1,10,50,100,500,1000,2000]},{id:"vi",f:2,g:"cup",s:[1,10,50,100,500,1000,2000]},{id:"cw",f:2,g:"crown",s:[1,5,10,25,50,100,200]},{id:"ca",f:2,g:"flag",s:[1,5,10,50,100,200,500]},{id:"tc",f:2,g:"loop",s:[1,5,10,25,50,100]},{id:"rm",f:2,g:"up"},
+ {id:"ms",f:3,g:"door",s:[1,2,5,10,15,25,50]},{id:"tb",f:3,g:"turn",s:[1,10,25,50,100,200,500]},{id:"du",f:3,g:"1v1",m:"1",s:[1,10,25,50,100,200,500]},{id:"am",f:3,g:"friends",n:5},
+ {id:"x5",f:4,g:"spark"},{id:"x6",f:4,g:"star"},{id:"x1",f:4,g:"x1"},{id:"x2",f:4,g:"x2"},{id:"x3",f:4,g:"x3"},{id:"x4",f:4,g:"x4"}];
+const BDD={};BDL.forEach(b=>BDD[b.id]=b);
+const BDN=BDL.filter(b=>b.f<4).length,BDP=BDL.filter(b=>b.f<4).reduce((s,b)=>s+(b.s?b.s.length:1),0);
+const BN={fr:{sf:["Sans faute","8 mots sur 8 au Sprint final"],bi:["Bilingue","8 sur 8 en français et en anglais le même jour"],dx:["Dix sur dix","Un mot de 10 lettres en Chasse aux mots"],hv:["Haute voltige","Compte exact sur un tirage qui demande 5 opérations"],
+  cf:["Coup de foudre","Compte exact en moins de 5, 3, 2 puis 1 seconde"],pr:["Poupées russes","Un défi Mots gigognes réussi"],tt:["Touche-à-tout","Chacun des 7 types de défi réussi"],jp:["Journée parfaite","30 points sur 30 au championnat en une journée"],
+  bv:["Bienvenue","Ton compte NumériMots est créé"],sg:["Série générale","Jours de suite avec au moins une épreuve"],ej:["Épreuves jouées","Toutes épreuves du jour confondues"],jc:["Journée complète","Les 7 épreuves faites le même jour"],
+  md:["Médailles du jour","Finir sur le podium d'une épreuve du jour"],vi:["Victoires d'épreuve","Finir 1er d'une épreuve du jour"],cw:["Champion de la semaine","Gagner le championnat de la semaine"],ca:["Course des as","Gagner une des 6 courses d'une saison"],tc:["Tour complet","Les 6 courses d'une même saison terminées"],rm:["Remontada","Match des champions gagné après avoir perdu la 1re manche"],
+  ms:["Maître du salon","Une victoire dans un salon à plusieurs"],tb:["Bien joué, à toi","Un match au tour par tour gagné"],du:["Duelliste","Un duel d'ami relevé"],am:["Bien entouré","5 amis dans ta liste"]},
+ en:{sf:["Flawless","8 words out of 8 in the Final Sprint"],bi:["Bilingual","8 out of 8 in French and in English on the same day"],dx:["Ten out of ten","A 10-letter word in Word Hunt"],hv:["High wire","Exact target on a draw that needs 5 operations"],
+  cf:["Lightning strike","Exact target in under 5, 3, 2, then 1 second"],pr:["Russian dolls","A Nested Words challenge solved"],tt:["Jack of all trades","Each of the 7 challenge types solved"],jp:["Perfect day","30 championship points out of 30 in one day"],
+  bv:["Welcome","Your NumériMots account is ready"],sg:["Overall streak","Days in a row with at least one round"],ej:["Rounds played","All daily rounds together"],jc:["Full day","All 7 rounds played on the same day"],
+  md:["Daily medals","Finish on the podium of a daily round"],vi:["Round wins","Finish 1st in a daily round"],cw:["Champion of the week","Win the weekly championship"],ca:["Aces' Race","Win one of the 6 races of a season"],tc:["Full lap","All 6 races of a season completed"],rm:["Comeback","Champions' match won after losing the 1st round"],
+  ms:["Room master","A win in a multiplayer room"],tb:["Well played, your turn","A turn-based match won"],du:["Duellist","A friend's duel answered"],am:["In good company","5 friends in your list"]}};
+// noms des secrets (codés pour ne pas les lire par hasard)
+const BX={"x5":{"fr":"WyJWaXJ0dW9zZSIsICI4IG1vdHMgc3VyIDggYXUgU3VwZXIgU3ByaW50IGZpbmFsIE5vcm1hbCBkZSBsYSBDb3Vyc2UgZGVzIGFzIl0=","en":"WyJWaXJ0dW9zbyIsICI4IHdvcmRzIG91dCBvZiA4IGluIHRoZSBOb3JtYWwgU3VwZXIgU3ByaW50IGZpbmFsIG9mIHRoZSBBY2VzJyBSYWNlIl0="},"x6":{"fr":"WyJMw6lnZW5kZSIsICI4IG1vdHMgc3VyIDggYXUgU3VwZXIgU3ByaW50IGZpbmFsIEV4cGVydCBkZSBsYSBDb3Vyc2UgZGVzIGFzIl0=","en":"WyJMZWdlbmQiLCAiOCB3b3JkcyBvdXQgb2YgOCBpbiB0aGUgRXhwZXJ0IFN1cGVyIFNwcmludCBmaW5hbCBvZiB0aGUgQWNlcycgUmFjZSJd"},"x1":{"fr":"WyJCb25uZSBhbm7DqWUgISIsICJVbmUgw6lwcmV1dmUgZHUgam91ciBqb3XDqWUgdW4gMWVyIGphbnZpZXIiXQ==","en":"WyJIYXBweSBOZXcgWWVhciEiLCAiQSBkYWlseSByb3VuZCBwbGF5ZWQgb24gMSBKYW51YXJ5Il0="},"x2":{"fr":"WyJDb3VjaGUtdGFyZCIsICJVbmUgw6lwcmV1dmUgZHUgam91ciBqb3XDqWUgZGFucyBsZSBxdWFydCBkJ2hldXJlIGFwcsOocyBtaW51aXQiXQ==","en":"WyJOaWdodCBvd2wiLCAiQSBkYWlseSByb3VuZCBwbGF5ZWQgd2l0aGluIGEgcXVhcnRlciBvZiBhbiBob3VyIGFmdGVyIG1pZG5pZ2h0Il0="},"x3":{"fr":"WyJBdSBib3V0IGR1IHN1c3BlbnNlIiwgIlVuZSBDaGFzc2UgYXV4IG1vdHMgZ2FnbsOpZSBhdmVjIHVuIG1vdCB2YWxpZMOpIGRhbnMgbGEgZGVybmnDqHJlIHNlY29uZGUiXQ==","en":"WyJEb3duIHRvIHRoZSB3aXJlIiwgIkEgV29yZCBIdW50IHdvbiB3aXRoIGEgd29yZCBjb25maXJtZWQgaW4gdGhlIGxhc3Qgc2Vjb25kIl0="},"x4":{"fr":"WyJUcmlwbMOpIiwgIjFlciBlbiBDaGFzc2UgYXV4IG1vdHMgRlIsIE5vbWJyZSBjaWJsZSBldCBEw6lmaSBGUiBsZSBtw6ptZSBqb3VyIl0=","en":"WyJIYXQtdHJpY2siLCAiMXN0IGluIFdvcmQgSHVudCBGUiwgVGFyZ2V0IE51bWJlciBhbmQgQ2hhbGxlbmdlIEZSIG9uIHRoZSBzYW1lIGRheSJd"}};
+const bdX=k=>{try{return JSON.parse(decodeURIComponent(escape(atob(BX[k][L]||BX[k].fr))))}catch(e){return["?",""]}};
+const bdNm=b=>b.f===4?bdX(b.id)[0]:b.e?t("m"+DGM[b.e].toUpperCase()).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,""):(BN[L]||BN.fr)[b.id][0];
+const bdDs=b=>b.f===4?bdX(b.id)[1]:b.e?"":(BN[L]||BN.fr)[b.id][1];
+const bdFull=b=>b.e?t("bdSer1",bdNm(b))+(DGL[b.e]?" "+DGL[b.e].toUpperCase():""):bdNm(b);
+T.fr.bdSer1="Série · {n}";T.en.bdSer1="Streak · {n}";
+const bdLg=b=>b.e&&DGL[b.e]?' <i class="bdLg">'+DGL[b.e].toUpperCase()+"</i>":"";
+const nfB=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,L==="fr"?"\u202f":",");
+// ----- tuiles -----
+const BM=[["#ffffff","#aebbd0"],["#e09a5b","#a8662f"],["#aab5c6","#6f7d93"],["#ffd24a","#c99a1e"],["#6fe0c8","#2f9c87"],["#ff6f84","#b3304a"],["#b5e8ff","#58a9dc"],["#3d7bd9","#2a5ca8"]],
+ BDIA="linear-gradient(135deg,#f4fcff 0%,#c9efff 34%,#8ed6fb 35%,#b9e8ff 66%,#e6f8ff 67%,#a9e1fd 100%)";
+const bdCo=(b,lv)=>!lv?-1:b&&b.s?Math.min(lv,7)-1:7;
+function bdTile(id,lv,s,mini){const b=id==="?"?{g:"?"}:BDD[id];if(!b)return"";let g=b.f===4&&!lv?"?":mini&&b.m||b.g;const k=bdCo(b,lv),n=Array.from(g).length,ic=BI[g];
+ const st="width:"+s+"px;height:"+s+"px;border-radius:"+Math.round(s*.21)+"px;"+(k<0?"":"background:"+(k===6?BDIA:BM[k][0])+";box-shadow:0 "+(s<44?2:4)+"px 0 "+BM[k][1]+";color:"+(k===7?"#fff":"#14233f")+";")+"font-size:"+Math.round(s*(mini?(n<2?.62:n<3?.52:.42):(n<2?.46:n<4?.36:.28)))+"px";
+ return'<i class="bdI'+(k<0?" no":"")+'" style="'+st+'" aria-hidden="true">'+(ic?'<svg width="'+Math.round(s*(mini?.66:.54))+'" height="'+Math.round(s*(mini?.66:.54))+'" viewBox="'+(g==="friends"?"0 0 26 24":"0 0 24 24")+'" fill="none" stroke="currentColor" stroke-width="'+(mini?2.6:2.2)+'" stroke-linecap="round" stroke-linejoin="round">'+ic+"</svg>":g)+"</i>"}
+// ----- ouverture -----
+let bdCfg=(()=>{try{const v=localStorage.getItem(BD_CK);return v==="o"||v==="f"?v:"a"}catch(e){return"a"}})(),bdCfgAt=0,bdNoSql=false;
+const bdPub=()=>bdCfg==="o"||(bdCfg==="a"&&pToday()>=BD_OPEN),bdOn=()=>!!ME&&(admIs()||bdPub()&&!bdNoSql);
+function bdCfgPut(v){bdCfg=v==="o"||v==="f"?v:"a";try{localStorage.setItem(BD_CK,bdCfg)}catch(e){}bdUI()}
+async function bdCfgLoad(force){if(!sb||(!force&&Date.now()-bdCfgAt<600000))return null;bdCfgAt=Date.now();try{const r=await sb.rpc("bd_cfg_get");if(r.error)throw r.error;bdCfgPut(String(r.data||"a"));return bdCfg}catch(e){if(yrNoFn(e)){bdNoSql=true;bdUI()}return null}}
+// ----- mémoire du téléphone (par compte) -----
+const bdK=k=>"nmBd"+k+"|"+(ME?ME.id:"");
+const bdGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(bdK(k))||"null")||d}catch(e){return d}},bdPut=(k,v)=>{try{localStorage.setItem(bdK(k),JSON.stringify(v))}catch(e){}};
+// L : {list:{badge:palier déjà annoncé}, worn, wp:badge porté pas encore envoyé} · S : épreuves du jour gardées · C : semaines et saisons terminées
+let BD=null,bdBusy=null,bdAt=0,bdDirty=true,bdDay="",bdCmAt=0,bdCmD=true,bdLive={s:0,f:0},bdSS={x5:0,x6:0};
+const bdLoc=()=>bdGet("L",null);
+const bdList=()=>{const o=Object.assign({},(bdLoc()||{}).list||{});if(BD&&ME&&BD.id===ME.id)for(const k in BD.cur)o[k]=Math.max(o[k]||0,BD.cur[k]);return o};
+const bdWorn=()=>{if(!bdOn())return null;const l=bdLoc(),w=l&&l.worn;return w&&BDD[w]&&bdList()[w]?w:null};
+const bdN=o=>BDL.filter(b=>b.f<4&&o[b.id]).length,bdNP=o=>BDL.filter(b=>b.f<4).reduce((s,b)=>s+Math.min(o[b.id]||0,b.s?b.s.length:1),0),bdNX=o=>BDL.filter(b=>b.f===4&&o[b.id]).length;
+// ----- calcul -----
+function bdRuns(S,gel){// jours joués → meilleure série, série en cours, jour où chaque longueur a été atteinte pour la 1re fois
+ const d=[...S].sort(),at=[],td=pToday();let run=0,best=0,g=0,c=0;if(!d.length)return{best:0,cur:0,at};const P=new Set(d);
+ for(let x=d[0],n=0;x<=td&&n<20000;x=addDay(x,1),n++){const z=gel&&x>=GZ0;if(gel&&x===GZ0){g=1;c=0}
+  if(P.has(x)){run++;if(z&&++c>=7){g=Math.min(2,g+1);c=0}}else if(x===td)break;else if(z&&g>0&&run>0)g--;else{run=0;c=0}
+  while(best<run)at[best++]=x}
+ return{best,cur:run,at}}
+const bdOps={};
+function bdMin(day){if(day<NC_D)return 0;if(bdOps[day]==null){try{const p=genDaily(day,"c"),S=ncScan(p.P,6);if(S[p.tgt]<9)bdOps[day]=S[p.tgt];else{let k=1;while(k<900&&!(S[p.tgt-k]<9)&&!(S[p.tgt+k]<9))k++;bdOps[day]=100+k}}catch(e){return 0}}return bdOps[day]}// nombre d'opérations minimum, ou 100 + écart quand le compte exact est impossible
+function bdComp(R,pod,X){// R : {jour:{épreuve:{r,cs,m}}}
+ const O={},days=Object.keys(R).sort(),put=(id,a)=>{O[id]={n:a.length,at:a}},A=()=>[];
+ const sf=A(),bi=A(),dx=A(),hv=A(),pr=A(),jp=A(),jc=A(),ej=A(),f=[A(),A(),A(),A()],ty={},x1=A(),x2=A(),x3=A(),x4=A();let bt=null;
+ for(const d of days){const q=R[d],W=g=>!!q[g]&&q[g].r>=8;if(W("wf"))sf.push(d);if(W("we"))sf.push(d);if(W("wf")&&W("we"))bi.push(d);
+  for(const g of["lf","le"])if(q[g]&&q[g].r===10)dx.push(d);
+  const c=q.c;if(c&&c.r===0){if(bt==null||c.cs<bt)bt=c.cs;[500,300,200,100].forEach((v,i)=>{if(c.cs<v)f[i].push(d)});if(d>=NC_D&&bdMin(d)===5)hv.push(d)}
+  for(const g of["df","de"])if(q[g]&&q[g].r>0&&d>=DY0){const k=dyType(d,g);(ty[k]=ty[k]||[]).push(d);if(k==="u")pr.push(d)}
+  if(q.lf&&q.lf.r===10&&q.df&&q.df.r>0&&c&&(c.r===0||c.r<9999&&bdMin(d)===100+c.r))jp.push(d);
+  const n=DG.filter(g=>q[g]).length;if(n===DG.length)jc.push(d);for(let i=0;i<n;i++)ej.push(d);
+  if(d.slice(5)==="01-01")x1.push(d);if(DG.some(g=>q[g]&&q[g].m!=null&&q[g].m<15))x2.push(d)}
+ put("sf",sf);put("bi",bi);put("dx",dx);put("hv",hv);put("pr",pr);put("jp",jp);put("jc",jc);put("ej",ej);
+ const tl=DYT.concat("h","z").map(k=>ty[k]||[]),tn=Math.min(...tl.map(a=>a.length));O.tt={n:tn,at:Array.from({length:tn},(_,i)=>tl.map(a=>a[i]).sort().pop())};
+ {const c1=f[3].length,lv=c1>=25?7:c1>=10?6:c1>=3?5:c1?4:f[2].length?3:f[1].length?2:f[0].length?1:0;O.cf={n:c1,lv,bt,at:[f[0][0],f[1][0],f[2][0],f[3][0],f[3][2],f[3][9],f[3][24]]}}
+ const run=(id,S,gel)=>{const r=bdRuns(S,gel);O[id]={n:r.best,cur:r.cur,at:r.at}};run("sg",days,true);try{const z=serGet();O.sg.cur=Math.max(O.sg.cur,z.cur|0);O.sg.n=Math.max(O.sg.n,O.sg.cur)}catch(e){}
+ BDL.filter(b=>b.e).forEach(b=>run(b.id,days.filter(d=>R[d][b.e])));
+ const td=pToday(),P=pod.filter(x=>x[0]<td).sort((a,b)=>a[0]<b[0]?-1:1),v1=P.filter(x=>x[2]===1);put("md",P.map(x=>x[0]));put("vi",v1.map(x=>x[0]));
+ const by={};v1.forEach(x=>{(by[x[0]]=by[x[0]]||{})[x[1]]=1;const q=(R[x[0]]||{})[x[1]];if((x[1]==="lf"||x[1]==="le")&&q&&q.cs>=2900)x3.push(x[0])});for(const d in by)if(by[d].lf&&by[d].c&&by[d].df)x4.push(d);
+ O.cw={n:X.cw,at:[]};O.rm={n:X.rm};O.ca={n:X.ca,at:X.caAt};O.tc={n:X.tc,at:X.tcAt};O.ms={n:X.ms};O.tb={n:X.tb};O.du={n:X.du};O.am={n:X.am};O.bv={n:1,at:[X.created]};
+ O.x1={n:x1.length,at:x1};O.x2={n:x2.length,at:x2};O.x3={n:x3.length,at:x3};O.x4={n:x4.length,at:x4};O.x5={n:X.x5};O.x6={n:X.x6};return O}
+const bdLv=(b,o)=>!o?0:o.lv!=null?o.lv:b.s?b.s.filter(v=>(o.n||0)>=v).length:(o.n||0)>=(b.n||1)?1:0;
+// semaines de championnat et saisons de la Course des as déjà terminées : lues une seule fois, puis gardées
+async function bdPast(){const C=bdGet("C",{w:{},s:{}}),jobs=[],td=pToday();
+ for(let w=WK0,end=addDay(wkMon(td),-7);w<=end;w=addDay(w,7)){if(C.w[w])continue;jobs.push((async()=>{const d=await chmGet(w);if(!d||d.pending)return;if(d.none){if(w<end)C.w[w]=[0,0];return}if(!d.done)return;if(rvWkHid(w)||yrChHid({w,d}))return;
+  const me=d.solo?!!d.me1:d.champ===1?!!d.me1:!!d.me2,mP=d.me1?1:2,m=(d.m||[])[0];C.w[w]=[me?1:0,me&&!d.solo&&m&&m.w&&m.w!==mP?1:0]})().catch(()=>{}))}
+ const race=async s=>{const Q=[];for(const v of["c","x","f"])if(s>=PALV[v].s0())for(const lg of["fr","en"])Q.push([v,lg]);
+  const a=await Promise.all(Q.map(([v,lg])=>sb.rpc(PALV[v].rpc,{p_season:s,p_lang:lg,p_scope:"top"})));if(a.some(r=>!r||r.error))return null;const me=a.map(r=>(r.data||[]).find(x=>x.me)).filter(x=>x&&x.pos);return[me.filter(x=>x.pos===1).length,me.length,Q.length]};
+ for(let s=1,n=cmCur()-1;s<=n;s++){if(C.s[s])continue;if(s===n&&s>=2&&!rvSeen("c|"+ME.id+"|"+s)&&td<addDay(cmLast(s),5))continue;jobs.push(race(s).then(r=>{if(r)C.s[s]=r}).catch(()=>{}))}
+ if(bdCmD||Date.now()-bdCmAt>1800000){bdCmAt=Date.now();bdCmD=false;const s=cmCur();jobs.push(race(s).then(r=>{if(r)bdLive={s,f:r[1]>=6&&r[2]>=6?1:0}}).catch(()=>{}));
+  [["ss_list","x5"],["ssx_list","x6"]].forEach(([f,k])=>jobs.push(sb.rpc(f).then(r=>{if(!r.error)bdSS[k]=(r.data||[]).filter(x=>x.me&&(x.found|0)>=8).length}).catch(()=>{})))}
+ const id=ME.id;await Promise.all(jobs);if(!ME||ME.id!==id)return null;bdPut("C",C);
+ const W=Object.values(C.w),S=Object.keys(C.s).map(Number).sort((a,b)=>a-b),caAt=[],tcAt=[];S.forEach(s=>{for(let i=0;i<C.s[s][0];i++)caAt.push(cmLast(s));if(C.s[s][1]>=6&&C.s[s][2]>=6)tcAt.push(cmLast(s))});if(bdLive.s===cmCur()&&bdLive.f)tcAt.push(td);
+ return{cw:W.reduce((s,x)=>s+x[0],0),rm:W.reduce((s,x)=>s+x[1],0),ca:caAt.length,caAt,tc:tcAt.length,tcAt,x5:bdSS.x5,x6:bdSS.x6}}
+function bdLoad(){if(bdBusy)return bdBusy;if(!ME||!sb||!SESS||!bdOn())return Promise.resolve(null);const id=ME.id;
+ bdBusy=(async()=>{try{
+  if(BD&&BD.id!==id){BD=null;bdLive={s:0,f:0};bdSS={x5:0,x6:0};bdCmD=true}
+  const S=bdGet("S",{to:"",sc:[],pod:[]}),from=S.to?addDay(S.to,-7):null;
+  const r=await sb.rpc("badge_data",{p_from:from});if(r.error)throw r.error;const D=r.data;if(!D||!ME||ME.id!==id)return null;bdNoSql=false;
+  const old=a=>from?a.filter(x=>x[0]<from):[];const sc=old(S.sc).concat(D.sc||[]),pod=old(S.pod).concat(D.pod||[]);bdPut("S",{to:pToday(),sc,pod});
+  const R={};sc.forEach(([d,g,v,cs,m])=>{if(DG.includes(g))(R[d]=R[d]||{})[g]={r:v|0,cs:cs|0,m}});
+  // résultats du téléphone pas encore arrivés sur le serveur
+  const G=getD(),lim=addDay(pToday(),-7);for(const d in G)if(d>=lim&&d<=pToday())for(const g of DG){const e=G[d][g];if(e&&e.done&&!(R[d]&&R[d][g]))(R[d]=R[d]||{})[g]={r:e.r|0,cs:Math.round((e.t||0)/10),m:null}}
+  const X=await bdPast();if(!X||!ME||ME.id!==id)return null;let dl=0;try{dl=plGet().filter(e=>e.g==="y"&&e.v!=null&&String(e.x||"")[0]==="i").length}catch(e){}
+  const M=bdComp(R,pod,Object.assign(X,{ms:D.ms|0,tb:D.tb|0,du:Math.max(D.du|0,dl),am:D.am|0,created:String(D.created||BD0).slice(0,10)})),cur={};BDL.forEach(b=>{const v=bdLv(b,M[b.id]);if(v)cur[b.id]=v});
+  // liste déjà annoncée : le plus haut entre le téléphone et le serveur
+  const l0=bdLoc();let first=!l0&&!D.list;const L1=l0||{list:{},worn:null};L1.list=L1.list||{};for(const k in D.list||{})if(BDD[k])L1.list[k]=Math.max(L1.list[k]||0,D.list[k]|0);
+  let push=false;if(D.list){if(L1.wp)push=true;else L1.worn=D.worn||null}else if(l0)push=true;
+  if(!first)bdPut("L",L1);BD={id,M,cur,first,created:String(D.created||BD0).slice(0,10)};bdAt=Date.now();bdDay=pToday();bdDirty=false;if(push)bdSave();bdUI();return BD
+ }catch(e){if(yrNoFn(e)){bdNoSql=true;bdUI()}bdAt=Date.now();return null}finally{bdBusy=null}})();return bdBusy}
+async function bdSave(){const l=bdLoc();if(!l||!ME||!sb||!SESS)return;const id=ME.id;l.wp=1;bdPut("L",l);try{const r=await sb.rpc("badge_save",{p_list:l.list,p_worn:l.worn||""});if(r.error||r.data!==true)throw r.error||1;if(ME&&ME.id===id){const n=bdLoc();if(n&&n.worn===l.worn){n.wp=0;bdPut("L",n)}}}catch(e){}}
+function bdAnn(ids){// annoncés : on ne les montrera plus
+ const l=bdLoc()||{list:{},worn:null};(ids||Object.keys(BD.cur)).forEach(k=>l.list[k]=Math.max(l.list[k]||0,BD.cur[k]||0));BD.first=false;bdPut("L",l);bdSave()}
+function bdWear(k){const l=bdLoc()||{list:bdList(),worn:null};if(k)l.list[k]=Math.max(l.list[k]||0,bdList()[k]||1);l.worn=k||null;bdPut("L",l);if(ME)delete BW[ME.pseudo.toLowerCase()];bdSave();bdUI();renderProfB();bdPaint(true)}
+// ----- fenêtres -----
+const bdMn=(b,lv)=>b.s?t("bdM"+Math.min(7,lv)):t("bdUni"),bdMcol=(b,lv)=>BM[Math.max(0,bdCo(b,lv))][0];
+const bdThr=(b,i)=>{const v=b.s[i];if(b.id==="cf")return i<4?(L==="fr"?"moins de "+[5,3,2,1][i]+" s":"under "+[5,3,2,1][i]+" s"):v+" × "+(L==="fr"?"moins de 1 s":"under 1 s");
+ if(b.d)return v<365?t("bdDN",v):v<730?t("bdY1"):t("bdYN",Math.floor(v/365));return nfB(v)};
+const bdBt=(l,f,p)=>({l,c:p?"p":"",f});
+const bdClose=()=>{closeModal();bdUI()};
+function bdWin(k,from,lv){const b=BDD[k],up=from>0,mx=!b.s||lv>=b.s.length;
+ modal(t(up?"bdUpT":"bdNewT"),'<div class="bdW">'+(up?'<div class="bdUp"><span>'+bdTile(k,from,60)+'</span><b>→</b>'+bdTile(k,lv,104)+"</div>":bdTile(k,lv,112))+"<h3>"+esc(bdFull(b))+"</h3>"+(bdDs(b)?"<p>"+esc(bdDs(b))+"</p>":"")+
+  (up?"<p>"+t("bdUpP",bdMn(b,lv))+(mx?"":"<br>"+t("bdUpX",bdThr(b,lv)))+"</p>":b.s?'<p style="color:'+bdMcol(b,lv)+';font-weight:900">'+(mx?t("bdPalN",bdMn(b,lv)):t("bdPalX",bdMn(b,lv),bdThr(b,lv)))+"</p>":"")+"</div>",
+  [bdBt(t("close"),bdClose),bdBt(t("bdWearB"),()=>{closeModal();if(bdDemo)return;bdWear(k);toast(t("bdWearT")+" : "+bdFull(b))},1)]);setTimeout(a3Conf,250)}
+function bdWinN(a){modal(t("bdNewN",a.length),'<div class="bdW"><div class="bdGr">'+a.slice(0,9).map(([k,,lv])=>"<div>"+bdTile(k,lv,56)+"<small>"+esc(bdFull(BDD[k]))+"</small></div>").join("")+"</div>"+(a.length>9?"<p>"+t("bdLaM",a.length-9)+"</p>":"")+"</div>",[bdBt(t("close"),bdClose),bdBt(t("bdSee"),()=>{closeModal();openBd("home")},1)]);setTimeout(a3Conf,250)}
+function bdWinL(o){const a=BDL.filter(b=>o[b.id]&&b.f<4).sort((p,q)=>(o[q.id]||0)-(o[p.id]||0)),n=a.length,sx=BDL.filter(b=>o[b.id]&&b.f===4),all1=a.concat(sx),sh=all1.length<=15?all1:all1.slice(0,15);
+ modal(t("bdLaT"),'<div class="bdW"><p>'+t("bdLa1")+'</p><div class="bdBig"><b>'+n+"</b> "+t(n===1?"bdLaO":"bdLaN")+(sx.length?"<small>"+t("bdSec",sx.length).replace("(s)",sx.length>1?"s":"")+"</small>":"")+'</div><div class="bdG5">'+sh.map(b=>bdTile(b.id,o[b.id],48)).join("")+"</div>"+(all1.length>sh.length?"<p>"+t("bdLaM",all1.length-sh.length)+"</p>":"")+"</div>",[bdBt(t("bdLaS"),()=>{closeModal();openBd("home")},1)]);setTimeout(a3Conf,250)}
+function bdWinB(){modal(t("bdWeT"),'<div class="bdW">'+bdTile("bv",1,112)+"<h3>"+t("bdWe1")+"</h3><p>"+t("bdWeS",BDN-1)+"</p></div>",[bdBt(t("bdPlay"),bdClose),bdBt(t("bdSee"),()=>{closeModal();openBd("home")},1)]);setTimeout(a3Conf,250)}
+// une seule fenêtre à la fois, seulement sur un écran calme (jamais pendant une partie)
+let bdDemo=false,bdT0=null;
+const SAFE=new Set(["home","soloP","dailyP","rankP","statsP","profP","mpMenu","cmLvP","cmRkP","badP","palP","myStP","tbMenu","chMenu"]);
+const bdCalm=()=>{if(!$("modal").classList.contains("hide")||(typeof MP!=="undefined"&&MP))return false;const p=document.querySelector("main>.pg:not(.hide)");return!!p&&SAFE.has(p.id)&&document.visibilityState!=="hidden"};
+function bdPop(n){clearTimeout(bdT0);n=n|0;if(!bdOn()||!BD||!ME||BD.id!==ME.id)return;
+ const l=(bdLoc()||{}).list||{},d=BDL.filter(b=>(BD.cur[b.id]||0)>(l[b.id]||0)).map(b=>[b.id,l[b.id]||0,BD.cur[b.id]]);if(!d.length&&!BD.first)return;
+ if(!bdCalm()){if(n<80)bdT0=setTimeout(()=>bdPop(n+1),1500);return}
+ bdDemo=false;try{const x=nwAll().find(y=>y.id==="bd-27");if(x)nwRead(x)}catch(e){}
+ if(BD.first){const f=bdN(BD.cur)<=1&&BD.created>=BD_OPEN;bdAnn();if(f)bdWinB();else bdWinL(BD.cur);return}
+ bdAnn();if(d.length===1)bdWin(d[0][0],d[0][1],d[0][2]);else bdWinN(d)}
+function bdTick(){if(!bdOn()||!sb||!SESS)return;const o=Date.now()-bdAt;if(BD&&ME&&BD.id===ME.id&&!(bdDirty&&o>15000)&&o<1800000&&bdDay===pToday())return bdPop(0);if(bdNoSql&&o<60000)return;bdLoad().then(r=>{if(r)setTimeout(()=>bdPop(0),900)})}
+// ----- écrans -----
+document.querySelector("main").insertAdjacentHTML("beforeend",'<section id="badP" class="pg hide"><h2 id="bdH"></h2><div id="bdB"></div><button class="btn mb" id="bdBk" style="margin-top:16px"></button></section><section id="badC" class="pg hide"><h2 id="bdCH"></h2><div id="bdCB"></div><button class="btn mb" id="bdCBk" style="margin-top:13px"></button></section><section id="badA" class="pg hide"><h2 id="bdAH"></h2><div id="bdAB"></div><button class="btn mb" id="bdABk"></button></section>');
+["badP","badC","badA"].forEach(x=>HBP.add(x));
+let bdFrom="statsP",bdV=null,bdFrd=null,bdSel=null;
+const bdTot=()=>bdList(),bdBar=(p,c)=>'<span class="bdBa"><span style="width:'+Math.max(0,Math.min(100,Math.round(p*100)))+"%;background:"+c+'"></span></span>';
+function bdProg(b,o){// avancement vers le prochain palier : {p, tx, nx}
+ const lv=o[b.id]||0,m=BD&&ME&&BD.id===ME.id?BD.M[b.id]:null;if(!b.s)return b.n&&!lv&&m?{p:m.n/b.n,tx:m.n+" / "+b.n,lv}:{lv};if(lv>=b.s.length)return{lv,max:1,tx:b.d&&m?t(m.n===1?"bdD1":"bdDN",nfB(m.n)):m&&b.id!=="cf"?nfB(m.n):""};if(!m)return{lv};
+ if(b.id==="cf"&&lv<4)return{lv,p:m.bt?Math.min(.98,[500,300,200,100][lv]/m.bt):0,tx:m.bt?nfS(m.bt):"—"};const n=b.d?m.cur:m.n,g=b.s[lv];return{lv,p:n/g,tx:nfB(n)+" / "+nfB(g),n}}
+const nfS=cs=>(cs/100).toFixed(1).replace(".",L==="fr"?",":".")+" s";
+function bdRow(b,o){const q=bdProg(b,o),lv=q.lv,hid=b.f===4&&!lv,m=BD&&ME&&BD.id===ME.id?BD.M[b.id]:null,dt=!b.s&&lv&&m&&m.at&&m.at[0]?fmtDayS(m.at[0],true):"";
+ return'<button class="bdR" data-bd="'+b.id+'"'+(hid?" disabled":"")+">"+bdTile(b.id,lv,56)+'<span class="bdX"><span class="bdL1"><b>'+(hid?t("bdHid"):esc(bdNm(b))+bdLg(b))+"</b>"+(dt?'<em class="ok">'+esc(dt)+"</em>":q.tx?"<em>"+q.tx+"</em>":"")+"</span>"+(hid||bdDs(b)?"<small>"+(hid?t("bdHidS"):esc(bdDs(b)))+"</small>":"")+
+  (q.p!=null?bdBar(q.p,b.s?BM[lv][0]:"#6ea6f5"):"")+(b.s?'<span class="bdPi">'+b.s.map((_,i)=>'<i'+(i<lv?' style="border:0;background:'+BM[i][0]+'"':"")+"></i>").join("")+"<small>"+(q.max?t("bdMax"):t("bdNext",t("bdM"+(lv+1))))+"</small></span>":"")+"</span></button>"}
+function openBd(from,v){if(from)bdFrom=from;bdFrd=null;bdV=v==null?null:v;bdDraw();show("badP");window.scrollTo(0,0);if(bdOn()&&(!BD||BD.id!==ME.id||bdDirty))bdLoad().then(()=>{if(!$("badP").classList.contains("hide")&&!bdFrd)bdDraw()})}
+function bdDraw(){const B=$("bdB");$("bdBk").textContent=t("back");$("bdH").textContent=t("bdT");if(bdFrd)return bdFDraw();
+ if(!ME){B.innerHTML='<p class="dnote">'+t("bdGst")+'</p><button class="btn p mb" data-bda="su">'+t("signup")+'</button><button class="btn p mb" data-bda="li">'+t("login")+"</button>";return}
+ const o=bdTot(),got=Object.keys(o).length;let h=admIs()&&bdNoSql?'<p class="dnote">'+t("bdSql")+"</p>":admIs()&&!bdPub()?'<p class="dnote" style="margin:-8px 0 10px">'+t("bdPrev")+"</p>":"";
+ if(!got&&!BD){B.innerHTML=h+'<p class="dnote">'+t(bdBusy||!bdAt?"bdLd":"bdErr")+"</p>";return}
+ const F=[0,1,2,3,4],cn=f=>{const a=BDL.filter(b=>b.f===f);return[a.filter(b=>o[b.id]).length,a.length]};
+ if(bdV==null){const n=bdN(o),x=bdNX(o),near=BD?BDL.filter(b=>b.f<4).map(b=>({b,q:bdProg(b,o)})).filter(z=>z.q.p>0&&z.q.p<1&&!z.q.max).sort((a,b)=>b.q.p-a.q.p).slice(0,3):[];
+  const ic=(f,id)=>{const a=BDL.filter(b=>b.f===f&&o[b.id]).sort((p,q)=>o[q.id]-o[p.id])[0]||BDD[id];return bdTile(a.id,o[a.id]||0,46)};
+  h+='<div class="bdTop"><div><span><b>'+n+"</b> "+t(n===1?"bdOf1":"bdOf",BDN)+"</span><small>"+t("bdPal",bdNP(o),BDP)+(x?"<br>"+t("bdSec",x).replace("(s)",x>1?"s":""):"")+"</small></div>"+bdBar(n/BDN,"var(--ok)")+"</div>"+
+   (near.length?'<h3 class="bdh">'+t("bdNear")+'</h3><div class="bdNe">'+near.map(({b,q})=>'<button data-bd="'+b.id+'">'+bdTile(b.id,q.lv,44)+'<span class="bdX"><span class="bdL1"><b>'+esc(bdFull(b))+"</b><em>"+q.tx+"</em></span>"+bdBar(q.p,b.s?BM[q.lv][0]:"#6ea6f5")+"</span></button>").join("")+"</div>":"")+
+   '<h3 class="bdh">'+t("bdFams")+' <button class="info" data-bda="how" aria-label="?">?</button></h3>'+F.map(f=>{const c=cn(f);return'<button class="bdFa" data-bdf="'+f+'">'+ic(f,["sf","sg","md","ms","x1"][f])+"<span><b>"+t("bdF"+f)+"</b><small>"+t("bdF"+f+"s")+"</small></span><em>"+c[0]+"/"+c[1]+"</em></button>"}).join("");
+ }else{const f=bdV,c=cn(f),a=BDL.filter(b=>b.f===f);
+  h+='<div class="bdNv"><button class="btn" data-bdf="'+(f+4)%5+'" aria-label="'+esc(t("bdF"+(f+4)%5))+'">‹</button><div><b>'+t("bdF"+f)+"</b><small>"+t(c[0]===1?"bdCnt1":"bdCnt",c[0],c[1])+'</small></div><button class="btn" data-bdf="'+(f+1)%5+'" aria-label="'+esc(t("bdF"+(f+1)%5))+'">›</button></div>'+
+   a.filter(b=>!b.e).map(b=>bdRow(b,o)).join("")+(f===1?'<h3 class="bdh">'+t("bdSerH")+'</h3><p class="bdn">'+t("bdSerS")+"</p>"+a.filter(b=>b.e).map(b=>bdRow(b,o)).join(""):f===4?'<p class="bdn" style="text-align:center;margin-top:12px">'+t("bdSecS")+"</p>":"")}
+ B.innerHTML=h}
+function bdBack(){if(!bdFrd&&bdV!=null){bdV=null;bdDraw();window.scrollTo(0,0);return}const fr=bdFrd;bdFrd=null;if(fr)return show("frP");backTo(bdFrom)}
+$("bdBk").onclick=bdBack;
+$("bdB").onclick=e=>{const f=e.target.closest("[data-bdf]"),b=e.target.closest("[data-bd]"),a=e.target.closest("[data-bda]");
+ if(f){bdV=+f.dataset.bdf;bdDraw();window.scrollTo(0,0)}else if(b&&!bdFrd)bdInfo(b.dataset.bd);else if(a){const k=a.dataset.bda;if(k==="how")bdHow();else goAuth(k==="su"?"signupP":"loginP","statsP")}};
+const bdHow=()=>modal(t("bdT"),t("bdHow",'<div class="bdLe">'+[1,2,3,4,5,6,7].map(i=>'<span><i style="background:'+(i===7?BDIA:BM[i-1][0])+";box-shadow:0 2px 0 "+BM[i-1][1]+'"></i>'+t("bdM"+i)+"</span>").join("")+"</div>"),[bdBt(t("close"),closeModal,1)]);
+// détail d'un badge
+function bdInfo(k){const b=BDD[k],o=bdTot(),lv=o[k]||0,q=bdProg(b,o),m=BD&&ME&&BD.id===ME.id?BD.M[k]:null;if(b.f===4&&!lv)return;let h='<div class="bdW">';
+ if(b.s)h+=(bdDs(b)?"<p>"+esc(bdDs(b))+"</p>":"<p>"+t("bdSerS")+"</p>")+'<div class="bdTi">'+b.s.map((v,i)=>{const ok=i<lv,d=ok&&m&&m.at&&m.at[["cf"].includes(k)?i:v-1];return'<div class="'+(i===lv?"nx":"")+'">'+bdTile(k,ok?i+1:0,40)+'<span><b style="color:'+(ok?BM[i][0]:"var(--mut)")+'">'+t("bdM"+(i+1)).replace(/^./,c=>c.toUpperCase())+"</b><small>"+bdThr(b,i)+"</small></span><em"+(ok?' class="ok"':"")+">"+(ok?d?esc(fmtDayS(d,true)):"✓":i===lv&&q.tx?q.tx:"")+"</em></div>"}).join("")+"</div>"+(b.d&&m&&m.n?"<p>"+t("bdRec",t(m.n===1?"bdD1":"bdDN",nfB(m.n)))+"</p>":"");
+ else h+=bdTile(k,lv,104)+(bdDs(b)?"<p>"+esc(bdDs(b))+"</p>":"")+(lv&&m&&m.at&&m.at[0]?'<p class="ok">✓ '+esc(fmtDayS(m.at[0],true))+"</p>":q.tx?"<p>"+q.tx+"</p>":"");
+ const w=bdWorn()===k;modal(bdFull(b),h+"</div>",lv?[bdBt(t("close"),closeModal),bdBt(t(w?"bdOffB":"bdWearB"),()=>{closeModal();bdWear(w?null:k);if(!w)toast(t("bdWearT")+" : "+bdFull(b))},1)]:[bdBt(t("close"),closeModal,1)])}
+// choisir le badge porté
+const bdIni=n=>{try{return a3Ini(n).toUpperCase()}catch(e){return(Array.from(String(n||"?").trim())[0]||"?").toUpperCase()}};
+const bdLet=(n,z,c)=>'<i class="bdI rd" style="width:'+z+"px;height:"+z+"px;font-size:"+Math.round(z*.45)+"px;background:"+(c?c[0]:"var(--ac)")+";color:"+(c?c[1]:"#14233f")+'" aria-hidden="true">'+esc(bdIni(n))+"</i>";
+let bdCFrom="profP";function openBdC(from){bdCFrom=from||"profP";bdSel=bdWorn()||"";bdCDraw();show("badC");window.scrollTo(0,0)}
+function bdCDraw(){if(!ME)return;const o=bdTot(),a=BDL.filter(b=>o[b.id]),b=BDD[bdSel];$("bdCH").textContent=t("bdWearT");$("bdCBk").textContent=t("back");
+ $("bdCB").innerHTML='<div class="bdCs">'+(b?bdTile(bdSel,o[bdSel],72):bdLet(ME.pseudo,72))+"<span><b>"+(b?esc(bdFull(b)):t("bdLet"))+"</b><small>"+(b?b.s?t("bdFol",bdMn(b,o[bdSel])):t("bdUni"):t("bdLetS"))+'</small></span></div><h3 class="bdh">'+(a.length?t("bdYours",a.length):t("bdNoB"))+'</h3><div class="bdPk"><button data-bdp=""'+(b?"":' class="on"')+' aria-label="'+t("bdLet")+'">'+bdLet(ME.pseudo,50)+"</button>"+a.map(z=>'<button data-bdp="'+z.id+'"'+(z.id===bdSel?' class="on"':"")+' aria-label="'+esc(bdFull(z))+'">'+bdTile(z.id,o[z.id],50)+"</button>").join("")+'</div><button class="btn p mb" data-bdgo="1"'+(b?"":" disabled")+">"+t("bdWearGo")+'</button><button class="btn mb" data-bdgo="0"'+(bdWorn()?"":" disabled")+">"+t("bdOffB")+'</button><p class="bdn" style="text-align:center">'+t("bdOffS")+"</p>"}
+$("bdCB").onclick=e=>{const p=e.target.closest("[data-bdp]"),g=e.target.closest("[data-bdgo]");if(p){bdSel=p.dataset.bdp;bdCDraw()}else if(g&&!g.disabled){bdWear(g.dataset.bdgo==="1"?bdSel:null);backTo(bdCFrom)}};$("bdCBk").onclick=()=>backTo(bdCFrom);
+// badges d'un ami
+async function openBdF(u,n){bdFrd={u,n,d:null,st:0};bdDraw();show("badP");window.scrollTo(0,0);const f=bdFrd;try{const r=await sb.rpc("badge_friend",{p_user:u});if(r.error)throw r.error;f.d=r.data;f.st=1}catch(e){f.st=2}if(bdFrd===f)bdDraw()}
+function bdFDraw(){const f=bdFrd,o=(f.d&&f.d.list)||{},n=bdN(o),sx=(f.d&&f.d.sec)|0,w=f.d&&f.d.worn;
+ $("bdB").innerHTML='<div class="bdCs">'+(w&&(w==="?"||o[w])?bdTile(w,w==="?"?1:o[w],54):bdLet(f.n,54))+"<span><b>"+esc(f.n)+"</b><small>"+(f.st===1&&f.d?t(n===1?"bdFrC1":"bdFrC",n,BDN).replace("{k}",bdN(bdTot())):"")+"</small></span></div>"+
+  (f.st===0?'<p class="dnote">'+t("frLoad")+"</p>":f.st===2?'<p class="dnote">'+t("bdErr")+"</p>":!f.d?'<p class="dnote">'+t("bdFrNo",esc(f.n))+"</p>":[0,1,2,3].map(k=>{const a=BDL.filter(b=>b.f===k),g=a.filter(b=>o[b.id]);return'<div class="bdFf"><div><b>'+t("bdF"+k)+"</b><em>"+g.length+"/"+a.length+"</em></div>"+(g.length?"<div>"+g.map(b=>'<span title="'+esc(bdFull(b))+'">'+bdTile(b.id,o[b.id],46)+"</span>").join("")+"</div>":"")+"</div>"}).join("")+(sx?'<div class="bdFf"><div><b>'+t("bdF4")+"</b><em>"+sx+"/"+BDL.filter(b=>b.f===4).length+"</em></div><div>"+Array(sx).fill(bdTile("?",1,46)).join("")+"</div></div>":""))}
+// ----- badge porté par les joueurs -----
+const BW={};let bdWq=new Set(),bdWt=null;
+function bdWOf(n){const k=String(n||"").toLowerCase();if(!k)return null;if(ME&&k===ME.pseudo.toLowerCase()){const w=bdWorn();return w?{w,lv:bdList()[w]}:null}const c=BW[k];
+ if(!c||Date.now()-c.at>300000){bdWq.add(n);if(!bdWt)bdWt=setTimeout(bdWGo,120)}return c&&c.w?c:null}
+async function bdWGo(){bdWt=null;const a=[...bdWq].slice(0,60);bdWq=new Set();if(!a.length||!sb||!bdOn())return;a.forEach(n=>{const k=n.toLowerCase();BW[k]=Object.assign(BW[k]||{w:null},{at:Date.now()})});
+ try{const r=await sb.rpc("badge_worn",{p_names:a});if(r.error)throw r.error;const S={};(r.data||[]).forEach(x=>S[x.pseudo.toLowerCase()]=x);let ch=0;a.forEach(n=>{const k=n.toLowerCase(),x=S[k],w=x&&(x.worn==="?"||BDD[x.worn])?x.worn:null;if(BW[k].w!==w||BW[k].lv!==(x?x.lv:0))ch=1;BW[k]={at:Date.now(),w,lv:x?x.lv:0}});if(ch)bdPaint(true)}catch(e){}}
+const bdSlot=(n,z,i)=>{const c=bdWOf(n);return'<span class="bdS" data-bdn="'+esc(n)+'" data-bdz="'+z+'" data-bdi="'+(i|0)+'">'+(c?bdTile(c.w,c.w==="?"?1:Math.max(1,c.lv),z,true):bdLet(n,z,A3C[(i|0)%A3C.length]))+"</span>"};
+const bdTxt=e=>{let s="";e.childNodes.forEach(n=>{if(n.nodeType===3)s+=n.nodeValue});return s.trim()};
+function bdPaint(re){if(re)all(".bdS").forEach(e=>{const h=bdSlot(e.dataset.bdn,+e.dataset.bdz,+e.dataset.bdi),d=document.createElement("div");d.innerHTML=h;if(e.innerHTML!==d.firstChild.innerHTML)e.innerHTML=d.firstChild.innerHTML});
+ if(!bdOn())return;try{bdPWk()}catch(e){}try{bdPCm()}catch(e){}try{bdPSal()}catch(e){}try{bdPMp()}catch(e){}try{bdPFr()}catch(e){}}
+function bdPWk(){all("#rkL .wkr:not(.bdw)").forEach((r,i)=>{const s=r.querySelector(":scope>span"),m=r.querySelector(":scope>small");if(!s||!m)return;r.classList.add("bdw");const n=bdTxt(s),p=m.querySelector("b"),h=m.innerHTML.split(/<br\s*\/?>/i),q=(h[1]||"").split(" · "),tg=r.querySelector(":scope>em");
+ const x=document.createElement("div");x.className="bdT";x.innerHTML='<div class="l1"></div><div class="l2"><span>'+(q[0]||"")+"</span><span>"+q.slice(1).join(" · ")+"</span></div>";s.classList.add("bdNm");const l=x.firstChild;l.appendChild(s);if(tg)l.appendChild(tg);if(p)l.appendChild(p);m.remove();r.appendChild(x);x.insertAdjacentHTML("beforebegin",bdSlot(n,36,i))})}
+function bdPCm(){all("#cmRkL .res:not(.bdc):not(.sep)").forEach((r,i)=>{const a=r.querySelector(".rn"),b=a&&a.querySelector("b"),n=a&&bdTxt(a);if(!b||!n)return;r.classList.add("bdc");b.insertAdjacentHTML("afterend",bdSlot(n,30,i))})}
+function bdAcc(n){try{const R=MP.R;for(const id in R.pl)if(R.pl[id].n===n)return id===MID?!!ME:!!R.pl[id].a}catch(e){}return false}
+function bdPSal(){if(typeof MP==="undefined"||!MP)return;all("#mpP .plr>.av:not(.bdA)").forEach(a=>{const n=bdTxt(a.nextElementSibling||a);if(!bdAcc(n))return;const c=bdWOf(n);if(!c)return;a.classList.add("bdA");a.removeAttribute("style");a.innerHTML=bdTile(c.w,c.w==="?"?1:Math.max(1,c.lv),36,true)})}
+function bdPMp(){if(typeof MP==="undefined"||!MP)return;const T3=[t("mpProv"),t("mpFinal")];all("#mrB h3").forEach(h=>{if(!T3.includes(h.textContent.trim()))return;let r=h.nextElementSibling,i=0;while(r&&r.classList.contains("res")){if(!r.classList.contains("bdc")){const a=r.querySelector(".rn"),b=a&&a.querySelector("b"),n=a&&bdTxt(a);if(b&&n){r.classList.add("bdc");const g=!bdAcc(n);b.insertAdjacentHTML("afterend",g?bdLet(n,30,A3C[i%A3C.length]):bdSlot(n,30,i))}}i++;r=r.nextElementSibling}})}
+function bdPFr(){if(!FRL)return;const F1=FRL.filter(x=>x.state==="friend");let k=0;all("#frL .fr").forEach((r,i)=>{const d=r.querySelector("[data-fr]"),x=d&&F1.find(z=>z.id===d.dataset.fr);if(!x||r.querySelector(".bdFb"))return;const s=r.querySelector(":scope>span");if(!s)return;const b=document.createElement("button");b.className="bdFb";b.dataset.bdu=x.id;b.innerHTML=bdSlot(x.pseudo,38,k++)+"<span>"+esc(x.pseudo)+"</span>";s.replaceWith(b)});
+ const L0=$("frL");if(F1.length&&!L0.querySelector(".bdHi"))L0.insertAdjacentHTML("beforeend",'<p class="bdn bdHi" style="text-align:center;margin-top:10px">'+t("bdFrHi")+"</p>")}
+$("frL").addEventListener("click",e=>{const b=e.target.closest("[data-bdu]");if(!b||!FRL)return;const x=FRL.find(z=>z.id===b.dataset.bdu);if(x)openBdF(x.id,x.pseudo)});
+["rkL","cmRkL","mrB","mpP","frL"].forEach(id=>{const el=$(id);if(el)new MutationObserver(()=>{if(bdOn())bdPaint()}).observe(el,{childList:true,subtree:true})});
+// ----- accueil, profil, statistiques -----
+renderProfB=(o=>function(){const r=o.apply(this,arguments);try{const w=bdWorn(),a=$("prof")&&$("prof").querySelector(".av");if(w&&a){a.classList.add("bdA");a.innerHTML=bdTile(w,bdList()[w],34,true)}}catch(e){}return r})(renderProfB);
+$("pName").insertAdjacentHTML("beforebegin",'<div id="bdPA"></div>');$("pName").insertAdjacentHTML("afterend",'<div id="bdPN"></div>');$("pCode").insertAdjacentHTML("afterend",'<button class="btn" id="bdPC"></button>');$("pFr").insertAdjacentHTML("beforebegin",'<button class="btn p mb" id="bdPM"></button>');
+$("bdPC").onclick=()=>openBdC("profP");$("bdPM").onclick=()=>openBd("profP");
+$("stRec").insertAdjacentHTML("afterend",'<button class="btn p mb ic" id="stBad"><i class="mi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+BI.star+'</svg></i><span class="mt"><span id="stBadT"></span><small class="sub" id="stBadS"></small></span><i class="chv"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></i></button>');
+$("stBad").onclick=()=>openBd("statsP");
+function bdUI(){const on=bdOn(),o=on?bdTot():{},n=bdN(o),w=bdWorn();$("stBad").classList.toggle("hide",!(on||!ME&&bdPub()));$("stBadT").textContent=t("bdT");$("stBadS").textContent=on&&n?t("bdSt",n,BDN):t("bdSt0");
+ ["bdPA","bdPN","bdPC","bdPM"].forEach(k=>$(k).classList.toggle("hide",!on));if(on){$("bdPA").innerHTML=w?bdTile(w,o[w],76):bdLet(ME.pseudo,76);$("bdPN").textContent=w?bdFull(BDD[w])+(BDD[w].s?" · "+bdMn(BDD[w],o[w]):""):"";$("bdPN").style.color=w?(BDD[w].s?bdMcol(BDD[w],o[w]):"#8db8f7"):"";$("bdPC").textContent=t(w?"bdChg":"bdPick");$("bdPM").innerHTML=esc(t("bdMine"))+' <span class="bdCt">'+n+" / "+BDN+"</span>"}
+ const v=id=>!$(id).classList.contains("hide");if(v("badP")&&!bdFrd)bdDraw();if(v("badC")&&ME)bdCDraw();if(v("badA"))bdADraw();
+ const p=$("prof"),a=p&&p.querySelector(".av");if(a&&!!w!==a.classList.contains("bdA"))renderProfB()}
+renderProf=(o=>function(){const r=o.apply(this,arguments);try{bdUI()}catch(e){}return r})(renderProf);
+setMe=(o=>function(){const r=o.apply(this,arguments);try{bdAt=0;bdDirty=true;bdUI()}catch(e){}return r})(setMe);
+setMy=(o=>function(){const r=o.apply(this,arguments);bdDirty=true;return r})(setMy);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(!SAFE.has(id)){if(typeof cmx!=="undefined"&&cmx)bdCmD=true;if(["mpResP","tbRP","chP","cmAn","dfP","frP","chmP","revP"].includes(id))bdDirty=true}else{if(id==="home")bdCfgLoad();if(id==="statsP"||id==="profP")bdUI();bdTick()}}catch(e){}return r})(onShow);
+// le compte admin est reconnu un instant après l'arrivée sur l'accueil
+let bdAdm=false;admUI=(o=>function(){const r=o.apply(this,arguments);try{const a=admIs();if(a!==bdAdm){bdAdm=a;if(a)setTimeout(()=>{bdUI();bdPaint();const p=document.querySelector("main>.pg:not(.hide)");if(p&&SAFE.has(p.id))bdTick()},0)}}catch(e){}return r})(admUI);
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{bdUI();if(bdFrd&&!$("badP").classList.contains("hide"))bdDraw()}catch(e){}return r})(applyLang);
+// nouveauté dans le mégaphone, à partir de l'ouverture (la fenêtre de lancement la remplace pour les joueurs qui ont un compte)
+nwAll=(o=>function(){const a=o.apply(this,arguments);try{if(bdPub()&&!bdNoSql&&!a.some(x=>x.id==="bd-27")){a.push({id:"bd-27",k:BD_OPEN+"|1",d:BD_OPEN,e:"🏅",t:t("bdNwT"),b:t("bdNwB")});a.sort((p,q)=>p.k<q.k?1:p.k>q.k?-1:0)}}catch(e){}return a})(nwAll);
+nwUnread=(o=>function(){const a=o.apply(this,arguments);return ME?a.filter(x=>x.id!=="bd-27"):a})(nwUnread);
+// ----- écran Admin -----
+$("admMl").insertAdjacentHTML("afterend",'<button class="btn mb" id="bdAdm" style="font-size:16px;padding:12px;margin-top:14px"></button>');
+let bdASt="";
+function bdADraw(){$("bdAH").textContent=t("bdAdT");$("bdABk").textContent=t("back");
+ $("bdAB").innerHTML=(bdNoSql?'<p class="dnote">'+t("bdSql")+"</p>":"")+'<div class="ssR"><h3>'+t("bdAdH")+"</h3>"+ssSeg([["f",t("bdAdF")],["a",t("bdAdA")],["o",t("bdAdO")]],bdCfg,"bdq")+"<p>"+t(bdCfg==="f"?"bdAdFs":bdCfg==="o"?"bdAdOs":pToday()>=BD_OPEN?"bdAdAs2":"bdAdAs")+"</p>"+(bdASt?'<p style="color:#fff">'+bdASt+"</p>":"")+'</div><div class="ssR"><h3>'+t("bdAdP")+"</h3><p>"+t("bdAdPs")+"</p>"+[1,2,3,4,5].map(i=>'<button class="btn mb" data-bdw="'+i+'" style="font-size:16px;padding:12px;margin:8px 0 0">'+t("bdAdP"+i)+"</button>").join("")+"</div>"}
+function openBdA(){if(!admIs())return;bdASt=t("ssAdLd");bdADraw();show("badA");bdCfgLoad(true).then(v=>{bdASt=v?"":t("bdErr");bdADraw()})}
+$("bdAdm").onclick=openBdA;$("bdABk").onclick=openAdm;
+$("bdAB").onclick=async e=>{const w=e.target.closest("[data-bdw]"),b=e.target.closest("[data-bdq]");
+ if(w){bdDemo=true;const k=+w.dataset.bdw,o=bdTot();if(k===1)bdWinL(bdN(o)>1?o:{bv:1,sf:2,dx:1,cf:3,sg:2,md:4,vi:3,ms:1});else if(k===2)bdWin("sf",0,1);else if(k===3)bdWin("cw",1,2);else if(k===4)bdWinN([["sf",0,1],["md",3,4],["bi",0,1]]);else bdWinB();return}
+ if(!b||!admIs()||!sb)return;bdASt=t("ssAdLd");bdADraw();try{const r=await sb.rpc("bd_cfg_set",{p_v:b.dataset.bdq});if(r.error)throw r.error;bdCfgPut(String(r.data||b.dataset.bdq));bdCfgAt=Date.now();bdASt=t("ssAdOk")}catch(x){bdASt=t("ssAdKo")}bdADraw()};
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ ".bdI{flex:none;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;line-height:1;vertical-align:middle}.bdI.no{background:var(--bg);border:2px solid #2b4677;color:var(--mut)}.bdI.rd{border-radius:50%}.bdI svg{display:block}"+
+ ".bdTop{background:#0e1a30;border-radius:18px;padding:16px;margin:0 0 16px}.bdTop>div{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800}.bdTop b{font-size:46px;line-height:1;font-weight:900;color:var(--ac)}.bdTop small{white-space:nowrap;font-size:14px;font-weight:800;color:var(--mut);text-align:right;line-height:1.35}.bdTop .bdBa{height:10px;background:var(--card)}"+
+ ".bdBa{display:block;height:8px;border-radius:5px;background:#0e1a30;overflow:hidden;margin-top:7px}.bdBa>span{display:block;height:100%;border-radius:5px}"+
+ "h3.bdh{color:var(--ac);font-size:17px;font-weight:900;margin:18px 0 8px;text-align:left;display:flex;align-items:center;justify-content:space-between}.bdn{font-size:14px;line-height:1.45;font-weight:600;color:var(--mut);margin:0 0 10px}"+
+ ".bdNe{background:var(--card);border-radius:14px;padding:4px 12px}.bdNe button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);font:inherit;text-align:left;padding:10px 0 12px;cursor:pointer}"+
+ ".bdX{flex:1;min-width:0;display:block}.bdL1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bdL1 b{font-size:16px;font-weight:900;line-height:1.25}.bdL1 em{font-style:normal;font-size:14px;font-weight:900;color:var(--ac);white-space:nowrap}.bdL1 em.ok{font-size:13px;color:var(--ok)}.bdNe .bdL1 b{font-size:15px}"+
+ ".bdFa{display:flex;align-items:center;gap:14px;width:100%;border:0;font:inherit;color:var(--tx);text-align:left;background:var(--card);border-radius:14px;box-shadow:0 4px 0 #0e1a30;padding:12px 14px;margin:0 0 13px;cursor:pointer}.bdFa>span{flex:1;min-width:0}.bdFa b{display:block;font-size:18px;font-weight:900}.bdFa small{display:block;font-size:13px;font-weight:700;color:var(--mut)}.bdFa em{font-style:normal;font-size:17px;font-weight:900;color:var(--ac)}"+
+ ".bdNv{display:flex;align-items:center;gap:8px;margin:0 0 14px}.bdNv .btn{flex:0 0 52px;width:52px;height:48px;padding:0;font-size:26px;font-weight:900;border-radius:14px}.bdNv>div{flex:1;text-align:center;line-height:1.25}.bdNv b{display:block;font-size:19px;font-weight:900}.bdNv small{font-size:14px;font-weight:700;color:var(--mut)}"+
+ ".bdR{display:flex;align-items:center;gap:14px;width:100%;border:0;font:inherit;color:var(--tx);text-align:left;background:var(--card);border-radius:14px;padding:12px 14px 14px 12px;margin:0 0 8px;cursor:pointer}.bdR:disabled{cursor:default;opacity:1}.bdX>small{display:block;font-size:14px;font-weight:600;line-height:1.35;color:#b4c4e4}.bdPi{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}.bdPi i{flex:none;width:11px;height:11px;border-radius:3px;border:2px solid #41608f}.bdPi small{font-size:13px;font-weight:700;color:var(--mut);margin-left:4px;white-space:nowrap}"+
+ ".bdLg{font-style:normal;background:#3d7bd9;color:#fff;border-radius:4px;padding:1px 5px;font-size:11px;font-weight:900;vertical-align:2px}"+
+ ".bdW{text-align:center}.bdW h3{margin:16px 0 4px!important;font-size:22px;font-weight:900;color:#fff;text-align:center}.bdW p{margin:6px 0 0;font-size:15px;line-height:1.45;color:#c8d5ee}.bdW p.ok{color:var(--ok);font-weight:800}.bdUp{display:flex;align-items:center;justify-content:center;gap:16px}.bdUp>span{opacity:.55}.bdUp>b{font-size:26px}"+
+ ".bdBig{font-size:21px;font-weight:900;margin:6px 0 12px}.bdBig b{font-size:60px;line-height:1;color:var(--ac)}.bdBig small{display:block;font-size:14px;font-weight:800;color:#8db8f7;margin-top:2px}.bdG5{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;gap:12px 10px}.bdGr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}.bdGr small{display:block;margin-top:8px;font-size:13px;font-weight:800;line-height:1.2;color:#fff}"+
+ ".bdTi{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;text-align:left}.bdTi>div{display:flex;align-items:center;gap:12px;background:#0e1a30;border-radius:12px;padding:6px 12px 8px}.bdTi>div.nx{box-shadow:0 0 0 2px var(--ac)}.bdTi span{flex:1;min-width:0}.bdTi b{display:block;font-size:15px;font-weight:900;line-height:1.2}.bdTi small{font-size:13px;font-weight:700;color:#c8d5ee}.bdTi em{font-style:normal;font-size:13px;font-weight:800;color:var(--ac);white-space:nowrap}.bdTi em.ok{color:var(--ok)}"+
+ ".bdLe{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin:10px 0 14px}.bdLe span{display:flex;align-items:center;gap:9px;font-weight:800}.bdLe i{width:24px;height:24px;border-radius:6px}"+
+ ".bdCs{background:#0e1a30;border-radius:18px;padding:16px;display:flex;align-items:center;gap:16px;margin:0 0 14px}.bdCs span{flex:1;min-width:0}.bdCs b{display:block;font-size:19px;font-weight:900}.bdCs small{font-size:14px;line-height:1.35;font-weight:700;color:#b4c4e4}"+
+ ".bdPk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 2px;justify-items:center;margin:0 0 18px}.bdPk button{border:0;background:none;padding:6px;border-radius:15px;font:inherit;cursor:pointer;line-height:0}.bdPk button.on{box-shadow:0 0 0 3px #fff}"+
+ ".bdFf{background:var(--card);border-radius:14px;padding:12px 14px 14px;margin:0 0 10px}.bdFf>div:first-child{display:flex;justify-content:space-between;font-size:16px}.bdFf b{font-weight:900}.bdFf em{font-style:normal;font-weight:900;color:var(--ac)}.bdFf>div+div{display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:10px}"+
+ "#bdPA{margin:2px 0 8px}#bdPN{font-size:14px;font-weight:800;margin-top:2px}#bdPC{display:inline-block;width:auto;margin:12px auto 0;padding:10px 18px;font-size:15px;background:var(--card)}.bdCt{background:#14233f;color:var(--ac);border-radius:12px;padding:3px 10px;font-size:14px;font-weight:900;margin-left:6px}"+
+ ".av.bdA{background:none!important;border-radius:0!important}.bdS{display:inline-flex;flex:none}"+
+ ".rkr.bdw{gap:10px;padding:9px 14px 10px 12px}.rkr.bdw>b{flex:0 0 18px}.rkr.bdw>.bdS{flex:none;overflow:visible}.bdT{flex:1;min-width:0}.bdT .l1,.bdT .l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bdT .l1{font-size:16px}.bdT .l1 .bdNm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdT .l1>b{font-weight:900;white-space:nowrap}.bdT .l2{font-size:13px;font-weight:700;color:var(--mut);margin-top:1px}.bdT .l2 span{white-space:nowrap}"+
+ ".res.bdc{align-items:center}.res.bdc .rn{align-items:center;gap:8px}.res.bdc .rn .bdI{font-style:normal}.res.bdc .rn>b{min-width:20px}"+
+ ".bdFb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--tx);font:inherit;text-align:left;padding:2px 0;cursor:pointer}.bdFb>span:last-child{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr .bdS{flex:none;overflow:visible}"+
+ "</style>");
+window.NMBD={get BD(){return BD},bdLoad,bdPop,bdTick,bdComp,bdList,openBd,openBdC,bdMin,BDL,bdFull,bdDs,bdLv};
+bdUI();bdPaint();{let n=0;const f=()=>{if(sb){bdCfgLoad();if(!$("home").classList.contains("hide"))bdTick()}else if(++n<30)setTimeout(f,1500)};setTimeout(f,1800)}
+}
+</script>
 </body></html>
