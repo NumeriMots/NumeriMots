@@ -14354,4 +14354,211 @@ window.NMBD={get BD(){return BD},bdLoad,bdPop,bdTick,bdComp,bdList,openBd,openBd
 bdUI();bdPaint();{let n=0;const f=()=>{if(sb){bdCfgLoad();if(!$("home").classList.contains("hide"))bdTick()}else if(++n<30)setTimeout(f,1500)};setTimeout(f,1800)}
 }
 </script>
+<script>
+// ===== 30/12/2026 : parties « Deux langues » (français + anglais) — lot 1 : Partie classique en solo et en salon, Grand Prix, Sprint final en salon =====
+// Règles : une seule langue par tirage. Paquets de lettres et défis répartis à égalité, ordre au hasard. Sprint : 4 mots dans une langue, puis 4 dans l'autre.
+// Le calcul mental (sans langue) n'apparaît pas dans ces parties. Partie du jour et Course des as : pas concernées.
+// En solo : party.two + party.lgs (langue de chaque manche). En salon : R.l2 + R.hl. Dans un Sprint deux langues, chaque mot porte sa langue (lg).
+// Aussi dans ce lot : menu de la Partie classique solo en 2 étapes, et dernière manche en défis (R.fin="d") pour la Partie classique en salon.
+{
+Object.assign(T.fr,{dic2:"🇫🇷\u2060🇬🇧\u00a0Deux\u00a0langues",hy2S:"des manches en français, d'autres en anglais",hyChip:"Deux langues",
+ hyLg:"La langue",hyBoth:"Les deux",hyLfr:"Toutes les manches en français.",hyLen:"Toutes les manches en anglais.",hyL2n:"Autant de manches en français qu'en anglais. Le jeu choisit l'ordre.",hyL2q:"Une Chasse aux mots en français, une en anglais. Le jeu choisit l'ordre et la langue du défi.",
+ hyWfr:"Mot français",hyWen:"Mot anglais",hyDfr:"Défi en français",hyDen:"Défi en anglais",hyVfr:"Réponds en français",hyVen:"Réponds en anglais",hyFr:"Français",hyEn:"Anglais",
+ hyIfr:"En français !",hyIen:"En anglais !",hyLL2fr:"Les 2 prochaines Chasses aux mots se jouent avec des mots français.",hyLL2en:"Les 2 prochaines Chasses aux mots se jouent avec des mots anglais.",
+ hyLL1fr:"Cette Chasse aux mots se joue avec des mots français.",hyLL1en:"Cette Chasse aux mots se joue avec des mots anglais.",hyLA2fr:"Les 2 prochains mots mélangés sont français.",hyLA2en:"Les 2 prochains mots mélangés sont anglais.",
+ hyLA1fr:"Ce mot mélangé est français.",hyLA1en:"Ce mot mélangé est anglais.",hyLDfr:"Ce défi se joue en français.",hyLDen:"Ce défi se joue en anglais.",hyLVfr:"Traduis le mot anglais en français.",hyLVen:"Traduis le mot français en anglais.",
+ hySfr:"Français, puis anglais",hySen:"Anglais, puis français",hySPfr:"4 mots français pour commencer, puis 4 mots anglais.",hySPen:"4 mots anglais pour commencer, puis 4 mots français.",hySkip:"Touche l'écran pour passer",
+ hyPr:"Au programme",hyPl:"{n} Chasses aux mots",hyPa:"{n} mots mélangés",hyPd:"{n} défis",hyPd1:"1 défi",hyPw:"Sprint final, 8 mots",hyPy:"Super Sprint final, 8 mots",hyPc:"{n} Nombre cible en plus. Le jeu tire l'ordre des langues au hasard.",hyOr:"ou",
+ hyWS:"4 mots français et 4 mots anglais, à la suite.",hyFd2:"🎯 2 défis",hyFd1:"🎯 1 défi",hyFd2S:"À la place du Sprint final : 2 autres défis, 7 points chacun.",hyFd1S:"À la place du Sprint final : un autre défi, 7 points.",
+ hyNx:"Prochaine manche : {n}",hyRes:"FR + EN"});
+Object.assign(T.en,{dic2:"🇫🇷\u2060🇬🇧\u00a0Both\u00a0languages",hy2S:"some rounds in French, others in English",hyChip:"Both languages",
+ hyLg:"Language",hyBoth:"Both",hyLfr:"Every round in French.",hyLen:"Every round in English.",hyL2n:"As many rounds in French as in English. The game picks the order.",hyL2q:"One Word Hunt in French, one in English. The game picks the order and the language of the challenge.",
+ hyWfr:"French word",hyWen:"English word",hyDfr:"Challenge in French",hyDen:"Challenge in English",hyVfr:"Answer in French",hyVen:"Answer in English",hyFr:"French",hyEn:"English",
+ hyIfr:"In French!",hyIen:"In English!",hyLL2fr:"The next 2 Word Hunts are played with French words.",hyLL2en:"The next 2 Word Hunts are played with English words.",
+ hyLL1fr:"This Word Hunt is played with French words.",hyLL1en:"This Word Hunt is played with English words.",hyLA2fr:"The next 2 scrambled words are French.",hyLA2en:"The next 2 scrambled words are English.",
+ hyLA1fr:"This scrambled word is French.",hyLA1en:"This scrambled word is English.",hyLDfr:"This challenge is in French.",hyLDen:"This challenge is in English.",hyLVfr:"Translate the English word into French.",hyLVen:"Translate the French word into English.",
+ hySfr:"French, then English",hySen:"English, then French",hySPfr:"4 French words to start, then 4 English words.",hySPen:"4 English words to start, then 4 French words.",hySkip:"Tap the screen to skip",
+ hyPr:"On the programme",hyPl:"{n} Word Hunts",hyPa:"{n} scrambled words",hyPd:"{n} challenges",hyPd1:"1 challenge",hyPw:"Final Sprint, 8 words",hyPy:"Super Sprint final, 8 words",hyPc:"Plus {n} Target Number rounds. The game picks the order of the languages at random.",hyOr:"or",
+ hyWS:"4 French words and 4 English words, one set after the other.",hyFd2:"🎯 2 challenges",hyFd1:"🎯 1 challenge",hyFd2S:"Instead of Final Sprint: 2 other challenges, 7 points each.",hyFd1S:"Instead of Final Sprint: another challenge, 7 points.",
+ hyNx:"Next round: {n}",hyRes:"FR + EN"});
+// règles : Partie classique et salons
+T.fr.rSO+="<p>🇫🇷🇬🇧 <b>Deux langues</b> : dans les réglages, choisis « Les deux ». Tu joues autant de Chasses aux mots en français qu'en anglais, dans un ordre au hasard, et le Sprint final enchaîne 4 mots dans une langue puis 4 dans l'autre. La langue est toujours indiquée : jaune pour le français, bleu pour l'anglais. Le calcul mental n'apparaît pas dans ces parties.</p>";
+T.en.rSO+="<p>🇫🇷🇬🇧 <b>Both languages</b>: in the settings, choose “Both”. You play as many Word Hunts in French as in English, in random order, and Final Sprint gives you 4 words in one language, then 4 in the other. The language is always shown: yellow for French, blue for English. Mental maths doesn't appear in these games.</p>";
+T.fr.rM+="<p>🇫🇷🇬🇧 <b>Deux langues</b> : en Partie classique et en Grand Prix, l'hôte peut mélanger les deux langues, à égalité et dans un ordre au hasard. Le Sprint final de la Partie rapide et de la Partie personnalisée existe aussi en deux langues : 4 mots dans l'une, puis 4 dans l'autre.</p><p>🎯 <b>Dernière manche</b> : en Partie classique, l'hôte peut remplacer le Sprint final par des défis (2 en partie complète, 1 en partie courte), jamais les mêmes que plus tôt dans la partie.</p>";
+T.en.rM+="<p>🇫🇷🇬🇧 <b>Both languages</b>: in the Classic game and Grand Prix, the host can mix both languages, equally and in random order. Final Sprint in Quick play and Custom games also comes in both languages: 4 words in one, then 4 in the other.</p><p>🎯 <b>Last round</b>: in the Classic game, the host can replace Final Sprint with challenges (2 in a complete game, 1 in a short game), never the same as earlier in the game.</p>";
+
+document.head.insertAdjacentHTML("beforeend","<style>"+
+ ".hyB{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:8px 12px;font-weight:900;font-size:19px;line-height:1.2;margin:0 0 4px}.hyB.lf{background:var(--ac);color:#14233f}.hyB.le{background:#3d7bd9;color:#fff}"+
+ ".hyB b{border-radius:7px;padding:3px 8px;font-size:16px}.hyB.lf b{background:#14233f;color:var(--ac)}.hyB.le b{background:#fff;color:#1d4a8c}.acard .hyB{order:-1}#dfP .hyB,#drawP .hyB{margin:0 0 10px}"+
+ ".hyT{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:23px;border-radius:7px;font-size:13px;font-weight:900;padding:0 6px;letter-spacing:0;vertical-align:middle;flex:none}.hyT.lf{background:var(--ac);color:#14233f}.hyT.le{background:#8fb8ff;color:#14233f}"+
+ ".btn.p .hyT.lf{background:#14233f;color:var(--ac)}"+
+ ".hyD{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 4px}.hyD span{height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}.hyD .lf{background:var(--ac);color:#14233f}.hyD .le{background:#8fb8ff;color:#14233f}.hyD span.no{opacity:.45}"+
+ "#gm.hyEn #tiles .tile:not([data-u]),#dfP.hyEn #dfTiles .tile:not([data-u]),#drawP.hyEn #slots .tile:not(.e){background:#3d7bd9;color:#fff;box-shadow:0 4px 0 #2a5aa3!important}#gm.hyEn #tiles .tile[data-u],#dfP.hyEn #dfTiles .tile[data-u]{box-shadow:none!important}"+
+ ".hyG{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.hyR .seg .btn{font-size:15px}"+
+ ".hyP{background:#0e1a30;border-radius:16px;padding:14px;margin:0 0 14px}.hyP h3{margin:0 0 6px!important}.hyP div{display:flex;align-items:center;gap:8px;padding:7px 0;font-weight:800;font-size:15px}.hyP div>span:first-child{flex:1}.hyP div+div{border-top:1px solid var(--card)}.hyP p{margin:8px 0 0;color:var(--mut);font-size:14px;font-weight:700;line-height:1.4}"+
+ "#hyS{position:fixed;inset:0;z-index:66;background:#080e1a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px;animation:hyIn .18s ease-out}@keyframes hyIn{from{opacity:0}}"+
+ "#hyS .t{width:132px;height:132px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900}#hyS .t.lf{background:var(--ac);color:#14233f;box-shadow:0 8px 0 #c99a1e}#hyS .t.le{background:#3d7bd9;color:#fff;box-shadow:0 8px 0 #2a5aa3}"+
+ "#hyS .w{display:flex;align-items:center;gap:14px}#hyS .w .t{width:104px;height:104px;font-size:46px;border-radius:22px}#hyS .w i{font-style:normal;font-size:34px;font-weight:900;color:#c9d6ef}"+
+ "#hyS h2{margin:6px 0 0;font-size:32px;color:#fff;line-height:1.15}#hyS p{margin:0;color:#c9d6ef;font-size:17px;font-weight:700;line-height:1.45;max-width:320px}#hyS small{color:var(--mut);font-size:13px;font-weight:700}"+
+ ".hyN{text-align:center;font-weight:800;margin:0 0 10px}.ewr>.hyT,.ssW>.hyT,.res>.hyT{margin-right:2px}"+
+ "@media (max-height:700px){.hyB{font-size:16px;padding:5px 10px}.hyB b{font-size:14px;padding:2px 7px}.hyD span{height:18px;font-size:12px}#gm .hyD:not(.hide)+#dotsL{display:none}#gm:has(.hyD:not(.hide)) #hyBg{display:none}}"+
+ "</style>");
+
+// ----- outils -----
+const hyOt=l=>l==="en"?"fr":"en",hyRl=()=>Math.random()<.5?"fr":"en",hyC=l=>l==="en"?"le":"lf",hyTg=l=>'<span class="hyT '+hyC(l)+'">'+(l==="en"?"EN":"FR")+"</span>";
+const HYD={};// dictionnaires chargés (utile hors connexion, quand la liste complète n'est pas disponible)
+const hyLoad=()=>Promise.all(["fr","en"].map(l=>preDict(l).then(d=>HYD[l]=d))),hyDic=l=>D[l]||HYD[l]||null;
+function hyUse(l){dl=l;const d=hyDic(l);if(d)dict=d}
+const hySolo=()=>!!(party&&party.two&&!(MP&&MP.R)&&!tbx&&!cmx&&!daily);
+const hyRoom=()=>{const R=MP&&MP.R;return R&&(R.mo==="o"||R.mo==="g"&&R.ty!=="b")?R:null};// Partie classique ou Grand Prix (hors Bataille de défis)
+const hyWl=()=>!!(rounds&&rounds.length===8&&rounds[0]&&rounds[0].lg);
+// langue de l'épreuve en cours dans une partie deux langues, sinon null
+function hyLg(){const g=mode;if(g==="w"&&hyWl())return queue.length&&rounds[queue[cur]]?rounds[queue[cur]].lg:rounds[rounds.length-1].lg;
+ if(g==="c")return null;if(hySolo())return party.lgs[party.i]||null;const R=hyRoom();return R&&R.l2?(R.hl&&R.hl[R.i])||null:null}
+// programme : langue de chaque manche (st = suite des manches). Les paquets de lettres vont par deux (un par langue), les défis aussi.
+function hyPlan(st){st=st.slice();const used=new Set(st.filter(g=>dfIs(g)&&g!=="k"));
+ st.forEach((g,i)=>{if(g==="k"){const n=sh(DF7.filter(z=>z!=="k"&&!used.has(z)))[0];used.add(n);st[i]=n}});
+ const lg=st.map(()=>null),P=[];st.forEach((g,i)=>{if(g!=="l"&&g!=="a")return;if(i&&st[i-1]===g)P[P.length-1].push(i);else P.push([i])});
+ const Q=st.map((g,i)=>dfIs(g)?[i]:null).filter(Boolean);
+ [P,Q].forEach(A=>{for(let k=0;k<A.length;k+=2){const a=hyRl();A[k].forEach(i=>lg[i]=a);if(A[k+1])A[k+1].forEach(i=>lg[i]=hyOt(a))}});
+ st.forEach((g,i)=>{if(g==="w")lg[i]=hyRl()});return{st,lg}}
+// annonce avant la manche i : seulement quand la langue change (ou après un Nombre cible), et toujours avant un Sprint
+function hyAn(st,lg,i){const g=st[i],l=lg[i];if(!l)return null;if(g==="w")return{l,s:1};if(i&&lg[i-1]===l)return null;const two=st[i+1]===g&&lg[i+1]===l;
+ return{l,k:g==="l"?(two?"hyLL2":"hyLL1"):g==="a"?(two?"hyLA2":"hyLA1"):g==="v"?"hyLV":"hyLD"}}
+
+// ----- mots du Sprint : 4 dans la langue f, puis 4 dans l'autre ; jamais les mêmes lettres des deux côtés -----
+function hySprint(f){const K=new Set(),r=[];[f,hyOt(f)].forEach(l=>[5,6,7,8].forEach(n=>{const S=wlP(l,n);let w,k=0;do w=S[Math.floor(Math.random()*S.length)];while(K.has(key(w))&&++k<60);K.add(key(w));r.push({w,l:scr(w),lg:l})}));return{rounds:r}}
+// thèmes du Super Sprint qui existent dans les deux langues
+const HYTH=[["Les oiseaux","Birds"],["Les insectes et petites bêtes","Insects and creepy-crawlies"],["Les pâtisseries et desserts","Desserts and sweets"],["Les boissons","Drinks"],["Les épices et condiments","Herbs and spices"],["Les arbres","Trees"],["La pêche et les fruits de mer","Fish and seafood"],["Au restaurant","At the restaurant"],["Le jardinage","Gardening"],["Le bricolage","Tools and DIY"],["La musique","Music"],["Le théâtre et le cirque","Theatre and circus"],["L'histoire et le Moyen Âge","Castles and knights"],["La mythologie et les contes","Myths and fairy tales"],["L'informatique","Computers"],["Les mathématiques","Mathematics"],["Les sentiments et émotions","Feelings"],["La justice et la police","Crime and justice"],["Le cheval et la ferme","On the farm"],["La chambre et le sommeil","Bedroom and sleep"],["La famille","Family"],["Les couleurs","Colours"],["Les matières et matériaux","Materials"],["Les bateaux et la navigation","Boats and the sea"],["Les bijoux et pierres précieuses","Jewellery"],["Les qualités","Qualities"],["Les métiers","Jobs"],["Les animaux","Animals"],["La cuisine et ses ustensiles","In the kitchen"],["Les sports","Sports"],["Les fruits et légumes","Fruit and vegetables"],["La maison","Around the house"],["L'école","School"],["La mer et la plage","At the seaside"],["Les instruments de musique","Musical instruments"],["Les pays","Countries and territories"],["Les vêtements","Clothes"],["Le corps humain","The human body"],["Les fleurs","Flowers"],["Les moyens de transport","Transport"],["L'espace","Space"],["Le football","Football"],["Les jeux et jouets","Games and toys"],["L'hôpital et la médecine","At the hospital"],["Les livres et la littérature","Books and writing"],["L'argent et la banque","Money and business"],["Les sciences et la chimie","Science"],["La rivière et les paysages","Nature and landscapes"],["Le temps et le calendrier","Time and calendar"],["La préhistoire et les dinosaures","Prehistory and dinosaurs"],["L'Antiquité","Ancient world"],["Les pirates et les trésors","Pirates and treasure"],["Halloween et les monstres","Halloween"],["Les plats et la gastronomie","Food"],["Les fêtes et anniversaires","Family celebrations"],["Les verbes d'action","Verbs of action"]];
+function hySuper(y,f){const o=hyOt(f),K=new Set(),N=[7,8,9,10],one=S=>{const c=S.filter(w=>!K.has(key(w))),a=c.length?c:S,w=a[Math.floor(Math.random()*a.length)];K.add(key(w));return w};let th2=null,A,B;
+ if(y==="x"){A=N.map(n=>one(wlP(f,n)));B=N.map(n=>one(wlP(o,n)))}
+ else{const I=HYTH.map((p,i)=>i).filter(i=>SSTS.fr.some(z=>z[0]===HYTH[i][0])&&SSTS.en.some(z=>z[0]===HYTH[i][1]));let m=[];try{m=JSON.parse(localStorage.getItem("nmHyTh")||"[]");if(!Array.isArray(m))m=[]}catch(e){m=[]}
+  const fr=I.filter(i=>!m.includes(i)),L0=fr.length?fr:I,i=L0[Math.floor(Math.random()*L0.length)];try{localStorage.setItem("nmHyTh",JSON.stringify(m.concat([i]).slice(-Math.floor(I.length*.6))))}catch(e){}
+  th2={fr:HYTH[i][0],en:HYTH[i][1]};const wd=l=>evDec(SSTS[l].find(z=>z[0]===th2[l])[1]),wf=wd(f),wo=wd(o);A=N.map(n=>one(wf.filter(w=>w.length===n)));B=N.map(n=>one(wo.filter(w=>w.length===n)))}
+ const mk=(a,l)=>ssDet(a,l).map(r=>({w:r.w,l:r.l,lg:l}));return{rounds:mk(A,f).concat(mk(B,o)),th:th2?th2.fr+" / "+th2.en:"",th2}}
+
+// ----- écran d'annonce -----
+let hyTo=null,hyGo=null;
+function hyHide(){clearTimeout(hyTo);hyTo=null;hyGo=null;const e=$("hyS");if(e)e.remove()}
+function hyShow(a,ms,cb,skip){hyHide();const e=document.createElement("div"),o=hyOt(a.l),T0=l=>'<div class="t '+hyC(l)+'">'+(l==="en"?"EN":"FR")+"</div>";e.id="hyS";e.setAttribute("role","status");
+ e.innerHTML=(a.s?'<div class="w">'+T0(a.l)+'<i aria-hidden="true">→</i>'+T0(o)+"</div><h2>"+t("hyS"+a.l)+"</h2><p>"+t("hySP"+a.l)+"</p>":T0(a.l)+"<h2>"+t("hyI"+a.l)+"</h2><p>"+t(a.k+a.l)+"</p>")+(skip?"<small>"+t("hySkip")+"</small>":"");
+ try{document.activeElement&&document.activeElement.blur()}catch(x){}document.body.appendChild(e);const go=()=>{hyHide();if(cb)cb()};hyGo=skip?go:null;hyTo=setTimeout(go,ms)}
+document.addEventListener("click",e=>{if(!e.target.closest("#hyS"))return;e.preventDefault();e.stopPropagation();if(hyGo)hyGo()},true);
+
+// ----- bandeaux, couleurs et pastilles pendant le jeu -----
+document.querySelector("#gm .acard").insertAdjacentHTML("afterbegin",'<div id="hyBg" class="hyB hide"></div>');
+$("dots").insertAdjacentHTML("afterend",'<div id="hyBd" class="hyD hide"></div>');
+$("dfArea").insertAdjacentHTML("beforebegin",'<div id="hyBf" class="hyB hide"></div>');
+$("drawH").insertAdjacentHTML("afterend",'<div id="hyBt" class="hyB hide"></div>');
+function hyPaint(){const l=hyLg(),df=dfIs(mode),v=mode==="v",B=(id,on,k)=>{const e=$(id);e.classList.toggle("hide",!on);if(!on)return;e.className="hyB "+hyC(l);const h="<b>"+(l==="en"?"EN":"FR")+"</b><span>"+t(k+l)+"</span>";if(e.innerHTML!==h)e.innerHTML=h};
+ B("hyBg",!!l&&!df,"hyW");B("hyBt",!!l&&!df,"hyW");B("hyBf",!!l&&df,v?"hyV":"hyD");
+ [["gm",!df],["drawP",!df],["dfP",df]].forEach(([id,k])=>$(id).classList.toggle("hyEn",k&&l==="en"));
+ const w=mode==="w"&&hyWl(),d=$("hyBd");d.classList.toggle("hide",!w);if(w){const h=[0,4].map(i=>{const z=rounds[i].lg;return'<span class="'+hyC(z)+(z===l?"":" no")+'">'+t(z==="en"?"hyEn":"hyFr")+"</span>"}).join("");if(d.innerHTML!==h)d.innerHTML=h}}
+function hyChip(){const R=hyRoom(),on=mode==="w"&&hyWl()||hySolo()||!!(R&&R.l2);if(!on)return;all(".gh .stg .chp.lg").forEach(e=>e.innerHTML='<span class="lgb">FR</span><span class="lgb">EN</span>'+(MP||ssCur()?"":"<span>"+t("hyChip")+"</span>"))}
+setStage=(o=>function(){const r=o.apply(this,arguments);try{hyChip();hyPaint()}catch(e){}return r})(setStage);
+// à chaque mot du Sprint, le jeu passe au dictionnaire de la langue du mot
+draw=(o=>function(){const w=mode==="w"&&hyWl();if(w&&queue.length)hyUse(rounds[queue[cur]].lg);const r=o.apply(this,arguments);
+ try{hyPaint();if(w&&queue.length&&!over){const K=ssCur(),d=mpr?MP.R.d:party,th=K&&d&&d.th2?d.th2[rounds[queue[cur]].lg]:"";if(th)$("len").textContent=t("ssTh",th)+" · "+t("nLetters",rounds[queue[cur]].w.length)}}catch(e){}return r})(draw);
+rdS=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(rdS);
+dfDraw=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(dfDraw);
+beginL=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(beginL);
+
+// ----- la manche « Sprint deux langues » (solo et salon) -----
+function hyWd(){if(mode!=="w")return null;if(mpr){const d=MP&&MP.R&&MP.R.d;return mpr.g==="w"&&d&&d.rounds&&d.rounds[0].lg?d:null}
+ if(!hySolo()||party.steps[party.i]!=="w")return null;const f=party.lgs[party.i],G=party.y?hySuper(party.y,f):hySprint(f);party.th=G.th||"";party.th2=G.th2||null;return G}
+startW=(o=>function(){const solo=!mpr&&hySolo()&&mode==="w";if(solo&&!wSeen())return wIntro(startW);const G=hyWd();if(!G)return o.apply(this,arguments);
+ // salon : les deux dictionnaires doivent être là avant de commencer
+ if(mpr&&!(hyDic("fr")&&hyDic("en"))){const rid=mpr.rid;mpr.ld=1;mpWaitShow();hyLoad().then(()=>{if(!mpr||mpr.rid!==rid||!MP||MP.R.rid!==rid||MP.R.ph!=="play")return;mpr.ld=0;mode="w";startW()});return}
+ clearTimeout(tmo);clearTimeout(dtm);chArm();const K=ssCur(),inf=!!(K&&K.inf);
+ rounds=G.rounds.map(r=>({w:r.w,l:r.l.slice(),lg:r.lg,done:0}));queue=rounds.map((_,i)=>i);cur=0;score=0;over=false;hyUse(rounds[0].lg);setStage();gameUI();
+ if(inf){clearInterval(timer);$("time").textContent="∞";$("time").classList.remove("low");$("lend").classList.remove("hide")}else runTimer(120,$("time"),timeUp);
+ dT0();playM(inf?A.linf:A.theme);if(!dict||!dict.ok)msg(t("offline"),"ko")})(startW);
+
+// ----- résultats : la langue de chaque mot (étiquette et dictionnaire des définitions) -----
+function hyRows(rows,L0){rows.forEach((e,i)=>{const l=L0[i];if(!l||e.querySelector(".hyT"))return;e.querySelectorAll("[data-wl]").forEach(z=>z.dataset.wl=l);const n=e.firstElementChild;if(n)n.insertAdjacentHTML(n.classList.contains("exn")?"afterend":"beforebegin",hyTg(l))})}
+function hyHTML(h,sel,L0){const x=document.createElement("template");x.innerHTML=h;hyRows(x.content.querySelectorAll(sel),L0);const d=document.createElement("div");d.appendChild(x.content);return d.innerHTML}
+results=(o=>function(why,html){if(over)return o.apply(this,arguments);const two=hySolo(),w=mode==="w"&&hyWl();if(w)html=hyHTML(html,".ewl>.ewr",rounds.map(r=>r.lg));
+ const a=[].slice.call(arguments);a[1]=html;const r=o.apply(this,a);
+ try{if(two&&party){const nx=party.i+1,S=getS(),k=party.type;if(nx<party.steps.length){if(S[k]){S[k].two=1;S[k].lgs=party.lgs;putS(S)}
+   const l=party.lgs[nx],b=$("next");if(l){const s=b.textContent.replace(/\s*▶\s*$/,"");b.innerHTML=esc(s)+" "+(party.steps[nx]==="w"?hyTg(l)+" "+hyTg(hyOt(l)):hyTg(l))+" ▶"}}}}catch(e){}return r})(results);
+mpSol=(o=>function(){const h=o.apply(this,arguments),d=MP&&MP.R&&MP.R.d;return d&&d.g==="w"&&d.rounds[0].lg?hyHTML(h,".res",d.rounds.map(r=>r.lg)):h})(mpSol);
+// statistiques : un Sprint mixte n'entre ni dans les records FR, ni dans les records EN ; la partie compte, sans langue
+plMk=(o=>function(){return mode==="w"&&hyWl()?null:o.apply(this,arguments)})(plMk);
+plParty=(o=>function(){const k=dl;if(party&&party.two)dl=null;try{return o.apply(this,arguments)}finally{dl=k}})(plParty);
+
+// ----- Partie classique en solo : la durée, puis les réglages -----
+const HYK="nmCls";let hyTy="n",hyTok=0,hyCf=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(HYK)||"{}")||{}}catch(e){}return{l:["fr","en","2"].includes(o.l)?o.l:(L==="en"?"en":"fr"),f:o.f==="s"?"s":"w",y:o.y==="x"?"x":"n"}})();
+const hySv=()=>{try{localStorage.setItem(HYK,JSON.stringify(hyCf))}catch(e){}};
+$("origP").insertAdjacentHTML("afterend",'<section id="hyP" class="pg hide"><h2 id="hyPT"></h2><div id="hyPB"></div><button class="btn go" id="hyGo"></button><button class="btn mb" id="hyBk" style="margin-top:14px"></button></section>');HBP.add("hyP");
+function hyPg(){const q=hyTy==="q",S=ssOpen(),box=(h,s,p)=>'<div class="ssO"><h4>'+h+"</h4>"+s+"<p>"+p+"</p></div>";$("hyPT").textContent=t(q?"pQ":"pN");$("hyGo").textContent=t("a3Go");$("hyGo").disabled=false;$("hyBk").textContent=t("back");
+ let h='<div class="ssR hyR">'+box(t("hyLg"),ssSeg([["fr",t("mpoFr")],["en",t("mpoEn")],["2",t("hyBoth")]],hyCf.l,"hyl"),t(hyCf.l==="2"?(q?"hyL2q":"hyL2n"):"hyL"+hyCf.l))+"</div>";
+ if(S){const s=hyCf.f==="s";h+='<div class="ssR hyR">'+box(t("ssLast")+(ssPub()?"":' <small style="color:var(--mut);font-weight:700">('+t("ssPrev")+")</small>"),ssSeg([["w",t("ssLw")],["s",t("ssLs")]],hyCf.f,"hyf"),t(s?"ssPfS":"ssPfW"))+(s?box(t("ssLv"),ssSeg(ssLvA(),hyCf.y,"hyy"),t(hyCf.y==="x"?"ssXs":"ssNs")):"")+"</div>"}
+ $("hyPB").innerHTML=h}
+$("hyPB").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.hyl)hyCf.l=d.hyl;else if(d.hyf)hyCf.f=d.hyf;else if(d.hyy)hyCf.y=d.hyy;else return;hySv();hyPg()};
+$("hyBk").onclick=()=>{hyTok++;rsv();show("origP")};
+all("[data-p]").forEach(b=>b.onclick=()=>{hyTy=b.dataset.p;hyPg();show("hyP")});
+// l'ancien encadré « La dernière manche » de la première page laisse sa place à la page des réglages
+ssPfD=function(){$("ssPf").classList.add("hide");if(!$("hyP").classList.contains("hide"))hyPg()};
+$("hyGo").onclick=()=>{const ty=hyTy,go=()=>{closeModal();hyLaunch(ty)};getS()[ty]?modal(t("pO"),"<p>"+t("over")+"</p>",[{l:t("no"),f:closeModal},{l:t("yes"),c:"p",f:go}]):go()};
+function hyReset(){trn=null;chNav=false;dfNav=false;ssq=null;daily=null;chl=null;dur={l:30,c:45}}
+async function hyLaunch(ty){hyReset();ssPf=hyCf.f;ssPfL=hyCf.y;const b=$("hyGo"),k=++hyTok;b.disabled=true;b.textContent=t("loading");const st=ty==="n"?mkNS():mkQS();
+ if(hyCf.l==="2")await hyLoad();else await preDict(hyCf.l);
+ if(k!==hyTok||$("hyP").classList.contains("hide"))return;clrS(ty);hyPg();
+ if(hyCf.l==="2"){const P0=hyPlan(st);party={type:ty,steps:P0.st,lgs:P0.lg,two:1,i:0,total:0,y:ssPY()};dl="fr";dict=hyDic("fr");runStep()}
+ else{party={type:ty,steps:st,i:0,total:0,y:ssPY()};goDict(hyCf.l)}}
+// reprendre une partie deux langues
+["n","q"].forEach(ty=>{const o=$("res"+ty).onclick;$("res"+ty).onclick=async function(e){const x=getS()[ty];if(!x||!x.two||!Array.isArray(x.lgs))return o.call(this,e);const k=++hyTok,b=this;b.disabled=true;b.textContent=t("loading");await hyLoad();b.disabled=false;rsv();
+ if(k!==hyTok||$("origP").classList.contains("hide"))return;hyReset();party={type:ty,steps:x.st,lgs:x.lgs,two:1,ran:1,i:x.i,total:x.total,sec:x.sec||0,y:x.y||null};dl="fr";dict=hyDic("fr");runStep()}});
+rsv=(o=>function(){const r=o.apply(this,arguments);try{const S=getS();["n","q"].forEach(k=>{if(S[k]&&S[k].two)$("res"+k).textContent+=" · "+t("hyRes")})}catch(e){}return r})(rsv);
+runStep=(o=>function(){if(!hySolo())return o.apply(this,arguments);const P0=party;
+ if(P0.i===0&&P0.ran){const N=hyPlan(P0.type==="n"?mkNS():mkQS());P0.steps=N.st;P0.lgs=N.lg}P0.ran=1;// « Rejouer » : nouvel ordre
+ const l=P0.lgs[P0.i],i=P0.i,s=this,a=arguments,go=()=>{if(party!==P0||P0.i!==i)return;o.apply(s,a)};if(l)hyUse(l);const A0=hyAn(P0.steps,P0.lgs,i);if(!A0)return go();
+ const an=()=>hyShow(A0,2200,go,true);if(A0.s&&!wSeen()){mode="w";return wIntro(an)}an()})(runStep);
+applyLang=(o=>function(){const r=o.apply(this,arguments);try{if(!$("hyP").classList.contains("hide"))hyPg()}catch(e){}return r})(applyLang);
+
+// ----- salon : préparation -----
+const hyIs=R=>!!R&&(R.mo==="o"||R.mo==="g"&&R.ty!=="b")&&!!R.l2;
+mpSubT=(o=>function(){const r=o.apply(this,arguments),R=MP&&MP.R;return hyIs(R)?r+" · "+t("dic2"):r})(mpSubT);
+mpOptH=(o=>function(g,lg,tm,at,dis){let h=o.apply(this,arguments);if(g!=="w")return h;const pre=at==="mr"?"pd-":"",k='<button class="btn" data-'+at+'="'+pre+'lg-r"',k2='<button class="btn p" data-'+at+'="'+pre+'lg-r"',x=h.includes(k)?k:k2;
+ return h.replace('<div class="row">','<div class="row hyG">').replace(x,'<button class="btn'+(lg==="2"?" p":"")+'" data-'+at+'="'+pre+'lg-2"'+(dis||"")+">"+t("dic2")+"</button>"+x)+(lg==="2"?'<p class="dnote" style="margin-top:8px">'+t("hyWS")+"</p>":"")})(mpOptH);
+function hyProg(R){const n=R.ty==="n",g=R.mo==="g",d=R.fin==="d",E=(a,b)=>a+" "+hyTg("fr")+" "+b+" "+hyTg("en"),row=(l,v)=>"<div><span>"+l+"</span>"+v+"</div>",k=g?(n?4:2):(n?2:1)+(d?(n?2:1):0);
+ return'<div class="hyP"><h3>'+t("hyPr")+"</h3>"+row(t(g?"hyPa":"hyPl",n?8:2),E(n?4:1,n?4:1))+row(k>1?t("hyPd",k):t("hyPd1"),k>1?E(k/2,k/2):hyTg("fr")+" "+t("hyOr")+" "+hyTg("en"))+(g||d?"":row(t(R.ssl?"hyPy":"hyPw"),E(4,4)))+"<p>"+t("hyPc",n?4:2)+"</p></div>"}
+mpSetup=(o=>function(){const r=o.apply(this,arguments);try{const R=MP.R,h=MP.host,dis=h?"":" disabled",X=$("mpBody");if(R.l2||R.lq==="2")hyLoad().catch(()=>{});
+  if(R.scr==="dict"&&(R.mo==="o"||R.mo==="g")){const b=X.querySelector('[data-ms="back"]');if(b)b.insertAdjacentHTML("beforebegin",'<button class="btn p mb" data-ms="2"'+dis+"><span>"+t("dic2")+'</span><small class="sub">'+t("hy2S")+"</small></button>")}
+  if(R.scr==="ready"){if(hyIs(R)){const m=X.querySelector(".mdc");if(m)m.insertAdjacentHTML("afterend",hyProg(R))}
+   if(R.mo==="o"){const q=R.ty==="q",on=h?ssOpen():ssPub()||!!R.ssv,v=R.fin==="d"?"d":R.ssl?"s":"w",old=X.querySelectorAll('[data-ms^="ssl-"]');old.forEach(b=>{const z=b.closest(".ssO");if(z)z.remove()});
+    const x=ssOpt(t("ssLast"),ssSeg([["hyf-w",t("ssLw")]].concat(on||R.ssl?[["hyf-s",t("ssLs")]]:[],[["hyf-d",t(q?"hyFd1":"hyFd2")]]),"hyf-"+v,"ms",dis),t(v==="d"?(q?"hyFd1S":"hyFd2S"):q?(R.ssl?"ssB36":"ssB28"):R.ssl?"ssB68":"ssB52"))+(v==="s"?ssOptL(R.ssl,"ms","ssl-",dis):""),g=X.querySelector(".btn.go");
+    g?g.insertAdjacentHTML("beforebegin",x):X.insertAdjacentHTML("beforeend",x)}}}catch(e){}return r})(mpSetup);
+{const o=$("mpBody").onclick;$("mpBody").onclick=function(e){const b=e.target.closest("[data-ms]");if(e.target.closest("[data-info]")||!b||b.disabled||!MP||!MP.host)return o.call(this,e);const R=MP.R,k=b.dataset.ms;
+ if(R.scr==="modes"){R.l2=0;R.fin=null;R.hl=null}
+ if(R.scr==="dict"&&(R.mo==="o"||R.mo==="g")){if(k==="2"){R.l2=1;R.dl=null;R.scr="ready";hyLoad().catch(()=>{});return mpPush()}R.l2=0}
+ if(k==="hyf-w"){R.fin=null;R.ssl=null;return mpPush()}if(k==="hyf-d"){R.fin="d";R.ssl=null;return mpPush()}if(k==="hyf-s"){if(!ssOpen())return;R.fin=null;R.ssl=R.ssl||"n";return mpPush()}
+ if(k==="back"&&R.scr==="ready"&&hyIs(R)){R.l2=0;R.dl=null}
+ return o.call(this,e)}}
+// ----- salon : chaque manche (côté hôte). L'annonce passe par l'état du salon : tous les téléphones la voient en même temps, puis la manche démarre pour tous -----
+mpRound=(o=>function(){const R=MP.R,M=MP,s=this,a=arguments,cl=R.mo==="o"||R.mo==="g"&&R.ty!=="b";clearTimeout(M.hyT);R.hy=null;
+ if(cl&&R.i===0&&R.hyG!==R.gid){R.hyG=R.gid;let st=R.st.slice();
+  if(R.mo==="o"&&R.fin==="d"&&st[st.length-1]==="w"){const n=R.ty==="n"?2:1,used=st.filter(dfIs),pool=sh(DF7.filter(z=>!used.includes(z)&&!(R.l2&&z==="k")));if(R.l2&&used.includes("k")){const i=st.indexOf("k");st[i]=pool.pop()}st=st.slice(0,-1).concat(pool.slice(0,n))}
+  if(R.l2){const P0=hyPlan(st);R.st=P0.st;R.hl=P0.lg}else{R.st=st;R.hl=null}}
+ const g=R.st[R.i];let an=null,go=()=>o.apply(s,a);
+ if(!cl)R.l2=R.dl==="2"&&g==="w"?1:0;
+ if(cl&&R.l2){R.dl=R.hl[R.i]||null;an=hyAn(R.st,R.hl,R.i)}
+ if(g==="w"&&R.l2){const f=cl?R.dl:hyRl(),y=R.mo==="o"?R.ssl:R.ssy;if(!cl){R.dl=f;an={l:f,s:1}}
+  go=()=>{R.last=null;R.bz=null;const S=y==="n"||y==="x";R.tm=S&&R.mo!=="o"&&R.sstm===0?0:null;const G=S?hySuper(y,f):hySprint(f);mpPlay(S?{g:"w",y,th:G.th,th2:G.th2,rounds:G.rounds}:{g:"w",rounds:G.rounds})}}
+ if(!an)return go();R.hy={id:R.gid+"|"+R.i+"|"+(R.rid||0),l:an.l,k:an.k||"",s:an.s||0};mpPush();M.hyT=setTimeout(()=>{if(MP!==M||!R.hy||M.R!==R)return;R.hy=null;go()},2300)})(mpRound);
+let hyId="";
+mpRender=(o=>function(){const r=o.apply(this,arguments);try{const R=MP&&MP.R,h=R&&R.hy;if(h){if(h.id!==hyId){hyId=h.id;hyShow({l:h.l==="en"?"en":"fr",k:/^hyL[LADV][12]?$/.test(h.k)?h.k:"hyLD",s:h.s},4000,null,false)}}else if($("hyS")&&MP)hyHide();if(R&&(hyIs(R)||R.lq==="2"))hyLoad().catch(()=>{})}catch(e){}return r})(mpRender);
+mpQuit=(o=>function(){const M=MP;if(M)clearTimeout(M.hyT);const r=o.apply(this,arguments);hyHide();hyId="";return r})(mpQuit);
+mpToSetup=(o=>function(){if(MP){clearTimeout(MP.hyT);if(MP.R)MP.R.hy=null}return o.apply(this,arguments)})(mpToSetup);
+// résultats d'une manche en salon : langue des mots et de la prochaine manche (ssWho est appelée à chaque affichage des résultats)
+ssWho=(o=>function(){const r=o.apply(this,arguments);try{const R=MP&&MP.R,d=R&&R.d;if(!R||$("mpResP").classList.contains("hide"))return r;
+  if(R.last&&R.last.g==="w"&&d&&d.g==="w"&&d.rounds[0].lg)hyRows($("mrB").querySelectorAll(".ssWh>.ssW"),d.rounds.map(x=>x.lg));
+  if(hyIs(R)&&R.hl&&R.ph==="res"){const i=R.i+1,l=R.hl[i],g=R.st[i];if(l&&!$("mrBtn").querySelector(".hyT")){const tg=g==="w"?hyTg(l)+" "+hyTg(hyOt(l)):hyTg(l),b=$("mrBtn").querySelector('[data-mr="next"]');
+    if(b)b.innerHTML=esc(b.textContent.replace(/\s*▶\s*$/,""))+" "+tg+" ▶";else $("mrBtn").insertAdjacentHTML("afterbegin",'<p class="hyN">'+esc(t("hyNx",gNoEm(t(g==="w"&&R.ssl?"mY":"m"+g.toUpperCase()))))+" "+tg+"</p>")}}}catch(e){}return r})(ssWho);
+// enregistrement d'une partie de salon en deux langues : sans langue ; si la base refuse, on renvoie avec une langue pour ne pas perdre le résultat
+mpSub=(o=>async function(a,gid){const R=MP&&MP.R,two=!!R&&(hyIs(R)||R.mo==="q"&&R.lq==="2");if(!two||!a)return o.apply(this,arguments);let r=await o.call(this,Object.assign({},a,{p_dict:null}),gid);if(r&&r.error)r=await o.call(this,Object.assign({},a,{p_dict:"fr"}),gid);return r})(mpSub);
+window.NMHY={hyPlan,hySprint,hySuper,hyAn,HYTH,hyLoad,get cf(){return hyCf}};
+try{applyLang()}catch(e){}
+}
+</script>
 </body></html>
