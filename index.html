@@ -3426,7 +3426,10 @@ function tbLeftS(ms){if(ms<=0)return t("tbLate");if(ms<3600000)return t("tbMn",M
 const tbDue=m=>(Date.parse(m.status==="invite"?m.created_at:m.tour_at)||Date.now())+TBD-Date.now();
 // Super Sprint au dernier tour : id du match -> niveau (n ou x), lu avec tb_ss_list
 var TBSS={};function tbY(m){const y=m&&TBSS[m.id||m];return y==="n"||y==="x"?y:null}
-const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+(m.steps&&String(m.steps).slice(-1)!=="w"?" · "+t(m.kind==="n"?"tbFd2":"tbFd1"):tbY(m)?" · "+t("ssLs")+" "+ssL(tbY(m)):"")+" · "+FLAG[m.dict];
+// Match en deux langues (30/12/2026) : id du match -> langue de chaque épreuve, écrite comme steps (f, e ou -), lu avec tb_l2_list
+var TBL2={},tbLgT=()=>"",tbWdT=()=>"";function tbL2(m){const s=m&&TBL2[m.id||m];return s?String(s).split("|"):null}
+function tbLg(m,k,i){const a=tbL2(m),c=a&&a[k-1]&&a[k-1][i];return c==="f"?"fr":c==="e"?"en":null}
+const tbKindS=m=>t(m.kind==="n"?"pN":"pQ")+(m.steps&&String(m.steps).slice(-1)!=="w"?" · "+t(m.kind==="n"?"tbFd2":"tbFd1"):tbY(m)?" · "+t("ssLs")+" "+ssL(tbY(m)):"")+" · "+(tbL2(m)?t("hyTbN"):FLAG[m.dict]);
 function tbPlan(st,names){const c=st.split("").filter(g=>g==="c").length,l=st.split("").filter(g=>g==="l").length,d=st.split("").filter(g=>TBDF.includes(g)),p=[];
  if(c)p.push("🔢 "+t("tbPlanC"));if(l)p.push("🔤 "+t(l>1?"tbPlanL2":"tbPlanL"));
  if(d.length)p.push("🎯 "+(names?d.map(g=>t("m"+g.toUpperCase())).join(" + "):d.length>1?t("tbPlanDn",d.length):t("tbPlanD1")));
@@ -3507,7 +3510,7 @@ function renderTbM(){const m=tbRow(tbCur);if(!m)return;const st=tbSt(m),N=st.len
   b+=B("aband",t("tbAbandon"),"dng")}
  else{h+='<div class="win">'+esc(tbEndS(m))+"</div>";if(m.status==="done"||m.status==="declined"||m.status==="expired")b=B("rev",t("tbRev"),"p")}
  if(m.status==="run"||m.status==="done"){h+="<h3>"+t("tbToursT")+"</h3>";
-  for(let k=1;k<=N;k++){const s=st[k-1],x=D&&D[k-1],cur=m.status==="run"&&k===m.tour,fut=m.status==="run"?k>m.tour:k>m.tour||(m.status==="done"&&!x),rv=x&&x.rv;let r="",sub=tbPlan(s,rv);
+  for(let k=1;k<=N;k++){const s=st[k-1],x=D&&D[k-1],cur=m.status==="run"&&k===m.tour,fut=m.status==="run"?k>m.tour:k>m.tour||(m.status==="done"&&!x),rv=x&&x.rv;let r="",sub=tbPlan(s,rv,rv?m:null,k);
    if(rv&&x.me&&x.me.pts!=null)r="+"+x.me.pts+" <small>–</small> +"+((x.opp&&x.opp.pts)||0);else if(rv)r="—";
    else if(cur){sub+="<small>"+esc(m.my_done?t("tbMeOk"):t("tbMeTo"))+" · "+esc(m.opp_done?t("tbOppOk",m.opp_name):t("tbOppTo",m.opp_name))+"</small>";r=t("tbCur")}
    const hm=!!(x&&x.me&&x.me.res&&x.me.res.length),ho=!!(x&&x.opp&&x.opp.res&&x.opp.res.length),on=!!(x&&(hm||(rv&&(ho||(x.me&&x.me.pts!=null)))));if(rv&&!on)r="—";
@@ -3523,7 +3526,7 @@ $("tbPBtn").onclick=e=>{const b=e.target.closest("[data-tba]");if(!b)return;cons
  if(k==="dec")return ask("tbDeclineQ",async()=>{const r=await sb.rpc("tb_answer",{p_match:m.id,p_ok:false});if(r.error)throw r.error;await tbLoad();openTb()});
  if(k==="cancel")return ask("tbCancelQ",leave);
  if(k==="aband")return ask("tbAbandonQ",leave);
- if(k==="rev")return go(async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,nm,undefined,tbFinOf(m));if(id){await tbLoad();openTbM(id)}})};
+ if(k==="rev")return go(async()=>{const id=await tbCreate(m.opp,m.kind,tbL2(m)?"2":m.dict,nm,undefined,tbFinOf(m));if(id){await tbLoad();openTbM(id)}})};
 async function busy2(b,f){if(b.disabled)return;b.disabled=true;try{await f()}catch(e){modal(t("oops"),"<p>"+esc(errT(e))+"</p>",[{l:t("ok"),c:"p",f:closeModal}])}finally{b.disabled=false}}
 // ----- résultats d'un tour -----
 function tbPts(st,a,b){return st.split("").map((g,i)=>{const x=a&&a[i],y=b&&b[i];if(!TBDF.includes(g))return[x&&!x.z?x.p|0:0,y&&!y.z?y.p|0:0];
@@ -3532,14 +3535,14 @@ function tbVal(g,e,lg){if(!e)return t("tbNotYet");if(e.z)return t("tbQuit0");if(
  if(g==="l")return e.r?wdH(e.x,lg)+" ("+e.r+")":e.x?refH(e.x):t("noWord");if(g==="c")return e.r>=9999?t("noAns"):esc(e.x)+" · "+(e.r===0?t("exactS"):t("near",e.r));return t("words",e.r)}
 function tbDrawH(d,lg,g){if(!d)return"";if(TBDF.includes(g))return dfSolHTML(d);
  if(g==="c")return'<div class="plates">'+d.P.map(v=>'<div class="plate" style="cursor:default">'+v+'</div>').join("")+'</div><div class="tgt">'+String(d.tgt).split("").map(x=>"<b>"+x+"</b>").join("")+'</div><p style="text-align:center;color:var(--mut)">'+t("solution")+"</p>"+solHTML(solve(d.P,d.tgt));
- if(g==="w")return'<div class="wl">'+d.rounds.map(r=>wdH(r.w,lg,"c")).join("")+"</div>";
+ if(g==="w")return'<div class="wl">'+d.rounds.map(r=>wdH(r.w,r.lg||lg,"c")).join("")+"</div>";
  const E=D[lg]?exL(d.l,D[lg].list,lg):{b:[]};return dfTilesH(d.l)+(E.b.length?E.h:"")}
-function openTbR(k){const m=tbRow(tbCur),x=tbDet&&tbDet.tours[k-1];if(!m||!x)return;const st=tbSt(m)[k-1],lg=m.dict,me=x.me&&x.me.res||[],op=x.rv&&x.opp?x.opp.res||[]:null,P=tbPts(st,me,op),dr={};(x.draws||[]).forEach(z=>dr[z.i]=z.d);
+function openTbR(k){const m=tbRow(tbCur),x=tbDet&&tbDet.tours[k-1];if(!m||!x)return;let lg=m.dict;const st=tbSt(m)[k-1],me=x.me&&x.me.res||[],op=x.rv&&x.opp?x.opp.res||[]:null,P=tbPts(st,me,op),dr={};(x.draws||[]).forEach(z=>dr[z.i]=z.d);
  $("tbRT").textContent=t("tbRT",k);let h='<p class="tbm">'+esc(t("tbVs",m.opp_name))+" · "+tbKindS(m)+"</p>";
  if(!x.rv)h+='<p class="mpw">'+esc(t("tbWaitRes",m.opp_name))+"</p>";
  const row=(n,e,p,me2,win,miss,g)=>'<div class="res'+(me2?" me":"")+'"><span class="rn"><b>'+(win?"🏆":"")+"</b>"+esc(n)+'</span><span class="rv"><b>'+(miss||(!e&&x.rv)?t("tbNoPlay"):tbVal(g,e,lg))+"</b>"+(x.rv||me2?" · +"+p+" "+t("pts"):"")+"</span></div>";
- st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);if(g==="w"&&dr[i]){const z=tbSpH(dr[i],lg,e1,e2,!!x.rv,m,t("tbEp",i+1,st.length)+" · "+t("mW"),"t|"+m.id+"|"+k+"|"+i);if(z){h+=z+row(t("chYou"),e1,p1,true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+"</div>";return}}
-  h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
+ st.split("").forEach((g,i)=>{if(!x.rv&&!(i<me.length))return;const e1=me[i],e2=op&&op[i],[p1,p2]=P[i],df=TBDF.includes(g);lg=tbLg(m,k,i)||m.dict;if(g==="w"&&dr[i]){const z=tbSpH(dr[i],lg,e1,e2,!!x.rv,m,t("tbEp",i+1,st.length)+" · "+t("mW")+tbLgT(m,k,i,g),"t|"+m.id+"|"+k+"|"+i);if(z){h+=z+row(t("chYou"),e1,p1,true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+"</div>";return}}
+  h+='<div class="tbe"><h3>'+t("tbEp",i+1,st.length)+" · "+t("m"+g.toUpperCase())+tbLgT(m,k,i,g)+"</h3>"+(dr[i]?tbDrawH(dr[i],lg,g):"")+
    row(t("chYou"),e1,x.rv||!df?p1:"?",true,x.rv&&p1>p2,x.me&&x.me.missed,g)+(x.rv?row(m.opp_name,e2,p2,false,p2>p1,x.opp&&x.opp.missed,g):"")+
    (x.rv&&df&&e1&&e2&&e1.ok&&e2.ok?'<p class="dnote" style="margin:6px 0 0">'+t("tbFast")+" : "+esc(p1?t("chYou"):m.opp_name)+"</p>":"")+"</div>"});
  if(x.rv){const a=P.reduce((s,z)=>s+z[0],0),b=P.reduce((s,z)=>s+z[1],0);h+='<div class="tbsc"><div class="me"><small>'+esc(t("chYou"))+"</small><b>+"+a+'</b></div><i>'+t("tbTot")+'</i><div><small>'+esc(m.opp_name)+"</small><b>+"+b+"</b></div></div>"}
@@ -3559,15 +3562,15 @@ function tbCand(g,lg){if(g==="c")return{g,...ncDraw(Math.random,NCW)};
  if(g==="w"){const S=lg==="fr"?F:W,pk={},rs=[];[5,6,7,8].forEach(n=>pk[n]=sh(S[n]).slice(0,2));[0,1].forEach(k=>[5,6,7,8].forEach(n=>{const w=pk[n][k];rs.push({w,l:scr(w)})}));return{g,rounds:rs}}
  return dfGen(g,lg)}
 async function tbBegin(m,i){if(!sb||!SESS)return modal(t("oops"),"<p>"+t("eAuth")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
- const st=tbSt(m)[m.tour-1],g=st[i];modal(t("tbT"),"<p>"+t(g==="l"||g==="w"?"loading":"frLoad")+"</p>",[]);
+ const st=tbSt(m)[m.tour-1],g=st[i],l2=!!tbL2(m),lg=tbLg(m,m.tour,i)||m.dict;modal(t("tbT"),"<p>"+t(g==="l"||g==="w"?"loading":"frLoad")+"</p>",[]);
  const fail=()=>modal(t("oops"),"<p>"+t("tbNetB")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);
  try{await tbFlush()}catch(e){return fail()}
- if(g==="l"||g==="w")dict=await loadDict(m.dict);
- let x;try{const r=await sb.rpc("tb_begin",{p_match:m.id,p_idx:i,p_cand:g?await ssTbCand(m,g):null});if(r.error)throw r.error;x=r.data||{}}catch(e){return fail()}
+ if(g==="l"||g==="w")dict=await loadDict(lg);
+ let x;try{const r=await sb.rpc(l2?"tb_begin_l2":"tb_begin",{p_match:m.id,p_idx:i,p_cand:g?await ssTbCand(m,g,i):null});if(r.error)throw r.error;x=r.data||{}}catch(e){return fail()}
  if(x.e||x.tour!==m.tour||x.idx!==i||!x.d||x.d.g!==g){closeModal();await tbLoad();const n=tbRow(m.id);if(n&&n.status==="run"&&n.tour===m.tour&&x.e==="done")return tbBack(m.id);toast(t("tbSync"));return openTbM(m.id)}
- tbx={id:m.id,opp:m.opp_name,tour:x.tour,nt:tbSt(m).length,idx:i,n:st.length,st,g,d:x.d,dl:m.dict,t0:0,lt:0,sent:0};
+ tbx={id:m.id,opp:m.opp_name,tour:x.tour,nt:tbSt(m).length,idx:i,n:st.length,st,g,d:x.d,dl:lg,l2,t0:0,lt:0,sent:0};
  ctok++;sfxStop();dfStop();clearTimeout(tmo);clearTimeout(dtm);clearInterval(timer);pending=null;stopM();
- party=null;trn=null;daily=null;chl=null;chNav=false;dfNav=false;dur={l:30,c:45};mode=g;dl=m.dict;closeModal();
+ party=null;trn=null;daily=null;chl=null;chNav=false;dfNav=false;dur={l:30,c:45};mode=g;dl=lg;closeModal();
  if(g==="c")return startC();if(TBDF.includes(g))return startDf(g);g==="w"?startW():startL()}
 function tbStartL(){clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(timer);over=true;best="";tried="";const tok=++ctok,L0=tbx.d.l.slice();ld=[];nv=nc=10;
  $("vcRow").classList.add("hide");setStage();rdS();$("drawH").textContent=t("tbDrawH");$("dmsg").textContent="";show("drawP");
@@ -9606,7 +9609,7 @@ function wpH(e){const k=wMask(e);if(k==null)return"";let h='<span class="wpd">';
 function tbSpH(d,lg,e1,e2,two,m,title){if(!d||!d.rounds)return"";const a=wMask(e1),b=two?wMask(e2):null;if(a==null&&b==null)return"";
  const sh=tbSt(m).length===4,pt=w=>sh?Math.ceil(w.length/2):w.length,c=(k,i,w)=>k==null?'<span class="spU">?</span>':(k>>i)&1?'<span class="spOk"><i>✓</i>+'+pt(w)+"</span>":'<span class="spKo">✗</span>';
  let h='<div class="tbe"><h3>'+title+'</h3><div class="spT'+(two?"":" one")+'"><div class="spH"><span>'+t("spWord")+"</span><span>"+esc(t("chYou"))+"</span>"+(two?"<span>"+esc(m.opp_name)+"</span>":"")+"</div>";
- d.rounds.forEach((r,i)=>{h+='<div class="spR"><span>'+wdH(r.w,lg,"c")+"</span>"+c(a,i,r.w)+(two?c(b,i,r.w):"")+"</div>"});
+ d.rounds.forEach((r,i)=>{h+='<div class="spR"><span>'+tbWdT(r.lg)+wdH(r.w,r.lg||lg,"c")+"</span>"+c(a,i,r.w)+(two?c(b,i,r.w):"")+"</div>"});
  return h+"</div>"}
 // tour par tour : objectif avant le Sprint final (dernier tour), tant que le joueur ne l'a pas joué
 function tbGoalH(m,st,N){try{if(m.status!=="run"||m.tour!==N||st[N-1]!=="w"||m.my_done)return"";
@@ -10252,7 +10255,7 @@ function l3TbFin(m,next){next=next||(()=>openTb());tbCur=m.id;
  const sc='<div class="l3sc"><div class="'+(me>op?"w":"")+'"><small>'+esc(t("chYou"))+"</small><b>"+me+'</b></div><div class="'+(op>me?"w":"")+'"><small>'+nm+"</small><b>"+op+"</b></div></div>"+(F||A?'<p class="l3n">'+t("l3ScF")+"</p>":"");
  let tl="",last=0;
  if(D){let rows="";for(let k=1;k<=N;k++){const x=D[k-1];if(!x||!x.rv)continue;last=k;const a=x.me&&x.me.pts!=null?x.me.pts|0:0,b=x.opp&&x.opp.pts!=null?x.opp.pts|0:0;
-   rows+="<p><span>"+k+" · "+tbPlan(st[k-1])+'</span><i class="'+(a>b?"w":"")+'">+'+a+'</i><i class="'+(b>a?"w":"")+'">+'+b+"</i></p>"}
+   rows+="<p><span>"+k+" · "+tbPlan(st[k-1],false,m,k)+'</span><i class="'+(a>b?"w":"")+'">+'+a+'</i><i class="'+(b>a?"w":"")+'">+'+b+"</i></p>"}
   if(rows)tl='<div class="l3tl"><p class="h"><span>'+t("l3TourH")+"</span><i>"+esc(t("chYou"))+"</i><i>"+nm+"</i></p>"+rows+"</div>"}
  if(F&&win)box+=l3Box("📊",t("l3FBox"),t("l3FBoxS"));
  else if(loss&&!F&&gap>0)box+=l3Box("⚡",t("l3MissT"),esc(t("l3Miss",l3Pts(gap))));
@@ -10264,7 +10267,7 @@ function l3TbFin(m,next){next=next||(()=>openTb());tbCur=m.id;
  l3Run({k:l3TfK(m.id),chip:t("l3TbC"),icon:"⚔️",l1:esc(t("l3TbEnd",m.opp_name)),fin,conf:win&&!F&&!A,bind:()=>{
   $("l3Go").onclick=()=>{rvClr();next()};try{rxFill();rxLoad("t",[m.id])}catch(e){}
   if($("l3Det"))$("l3Det").onclick=()=>{rvClr();tbCur=m.id;openTbR(last)};
-  $("l3Rev").onclick=()=>{const b=$("l3Rev");busy2(b,async()=>{const id=await tbCreate(m.opp,m.kind,m.dict,m.opp_name,undefined,tbFinOf(m));if(id){rvClr();await tbLoad();openTbM(id)}})}}})}
+  $("l3Rev").onclick=()=>{const b=$("l3Rev");busy2(b,async()=>{const id=await tbCreate(m.opp,m.kind,tbL2(m)?"2":m.dict,m.opp_name,undefined,tbFinOf(m));if(id){rvClr();await tbLoad();openTbM(id)}})}}})}
 // celui qui joue le dernier tour en second : d'abord son résultat seul, puis la révélation
 function l3TbMine(m,k){const x=tbDet.tours[k-1],sv=x.rv;x.rv=false;try{openTbR(k)}finally{x.rv=sv}
  $("tbRT").textContent=t("tbRT",k)+" ";
@@ -14414,7 +14417,7 @@ const hyRoom=()=>{const R=MP&&MP.R;return R&&(R.mo==="o"||R.mo==="g"&&R.ty!=="b"
 const hyWl=()=>!!(rounds&&rounds.length===8&&rounds[0]&&rounds[0].lg);
 // langue de l'épreuve en cours dans une partie deux langues, sinon null
 function hyLg(){const g=mode;if(g==="w"&&hyWl())return queue.length&&rounds[queue[cur]]?rounds[queue[cur]].lg:rounds[rounds.length-1].lg;
- if(g==="c")return null;if(hySolo())return party.lgs[party.i]||null;const R=hyRoom();return R&&R.l2?(R.hl&&R.hl[R.i])||null:null}
+ if(g==="c")return null;if(tbx)return tbx.l2?tbx.dl:null;if(hySolo())return party.lgs[party.i]||null;const R=hyRoom();return R&&R.l2?(R.hl&&R.hl[R.i])||null:null}
 // programme : langue de chaque manche (st = suite des manches). Les paquets de lettres vont par deux (un par langue), les défis aussi.
 function hyPlan(st){st=st.slice();const used=new Set(st.filter(g=>dfIs(g)&&g!=="k"));
  st.forEach((g,i)=>{if(g==="k"){const n=sh(DF7.filter(z=>z!=="k"&&!used.has(z)))[0];used.add(n);st[i]=n}});
@@ -14454,17 +14457,18 @@ function hyPaint(){const l=hyLg(),df=dfIs(mode),v=mode==="v",B=(id,on,k)=>{const
  B("hyBg",!!l&&!df,"hyW");B("hyBt",!!l&&!df,"hyW");B("hyBf",!!l&&df,v?"hyV":"hyD");
  [["gm",!df],["drawP",!df],["dfP",df]].forEach(([id,k])=>$(id).classList.toggle("hyEn",k&&l==="en"));
  const w=mode==="w"&&hyWl(),d=$("hyBd");d.classList.toggle("hide",!w);if(w){const h=[0,4].map(i=>{const z=rounds[i].lg;return'<span class="'+hyC(z)+(z===l?"":" no")+'">'+t(z==="en"?"hyEn":"hyFr")+"</span>"}).join("");if(d.innerHTML!==h)d.innerHTML=h}}
-function hyChip(){const R=hyRoom(),on=mode==="w"&&hyWl()||hySolo()||!!(R&&R.l2);if(!on)return;all(".gh .stg .chp.lg").forEach(e=>e.innerHTML='<span class="lgb">FR</span><span class="lgb">EN</span>'+(MP||ssCur()?"":"<span>"+t("hyChip")+"</span>"))}
+function hyChip(){const R=hyRoom(),on=mode==="w"&&hyWl()||hySolo()||!!(tbx&&tbx.l2)||!!(R&&R.l2);if(!on)return;all(".gh .stg .chp.lg").forEach(e=>e.innerHTML='<span class="lgb">FR</span><span class="lgb">EN</span>'+(MP||tbx||ssCur()?"":"<span>"+t("hyChip")+"</span>"))}
 setStage=(o=>function(){const r=o.apply(this,arguments);try{hyChip();hyPaint()}catch(e){}return r})(setStage);
 // à chaque mot du Sprint, le jeu passe au dictionnaire de la langue du mot
 draw=(o=>function(){const w=mode==="w"&&hyWl();if(w&&queue.length)hyUse(rounds[queue[cur]].lg);const r=o.apply(this,arguments);
- try{hyPaint();if(w&&queue.length&&!over){const K=ssCur(),d=mpr?MP.R.d:party,th=K&&d&&d.th2?d.th2[rounds[queue[cur]].lg]:"";if(th)$("len").textContent=t("ssTh",th)+" · "+t("nLetters",rounds[queue[cur]].w.length)}}catch(e){}return r})(draw);
+ try{hyPaint();if(w&&queue.length&&!over){const K=ssCur(),d=mpr?MP.R.d:tbx?tbx.d:party,th=K&&d&&d.th2?d.th2[rounds[queue[cur]].lg]:"";if(th)$("len").textContent=t("ssTh",th)+" · "+t("nLetters",rounds[queue[cur]].w.length)}}catch(e){}return r})(draw);
 rdS=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(rdS);
 dfDraw=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(dfDraw);
 beginL=(o=>function(){const r=o.apply(this,arguments);try{hyPaint()}catch(e){}return r})(beginL);
 
 // ----- la manche « Sprint deux langues » (solo et salon) -----
 function hyWd(){if(mode!=="w")return null;if(mpr){const d=MP&&MP.R&&MP.R.d;return mpr.g==="w"&&d&&d.rounds&&d.rounds[0].lg?d:null}
+ if(tbx)return!tbx.tn&&tbx.l2&&tbx.g==="w"&&tbx.d.rounds[0].lg?tbx.d:null;// match au tour par tour (lot 2)
  if(!hySolo()||party.steps[party.i]!=="w")return null;const f=party.lgs[party.i],G=party.y?hySuper(party.y,f):hySprint(f);party.th=G.th||"";party.th2=G.th2||null;return G}
 startW=(o=>function(){const solo=!mpr&&hySolo()&&mode==="w";if(solo&&!wSeen())return wIntro(startW);const G=hyWd();if(!G)return o.apply(this,arguments);
  // salon : les deux dictionnaires doivent être là avant de commencer
@@ -14557,6 +14561,62 @@ ssWho=(o=>function(){const r=o.apply(this,arguments);try{const R=MP&&MP.R,d=R&&R
     if(b)b.innerHTML=esc(b.textContent.replace(/\s*▶\s*$/,""))+" "+tg+" ▶";else $("mrBtn").insertAdjacentHTML("afterbegin",'<p class="hyN">'+esc(t("hyNx",gNoEm(t(g==="w"&&R.ssl?"mY":"m"+g.toUpperCase()))))+" "+tg+"</p>")}}}catch(e){}return r})(ssWho);
 // enregistrement d'une partie de salon en deux langues : sans langue ; si la base refuse, on renvoie avec une langue pour ne pas perdre le résultat
 mpSub=(o=>async function(a,gid){const R=MP&&MP.R,two=!!R&&(hyIs(R)||R.mo==="q"&&R.lq==="2");if(!two||!a)return o.apply(this,arguments);let r=await o.call(this,Object.assign({},a,{p_dict:null}),gid);if(r&&r.error)r=await o.call(this,Object.assign({},a,{p_dict:"fr"}),gid);return r})(mpSub);
+// ===== 30/12/2026 : parties « Deux langues » — lot 2 : le match au tour par tour =====
+// La langue de chaque épreuve est tirée par Supabase à la création (table tb_l2, script deux-langues-tour-par-tour.sql) : la même pour les deux joueurs.
+// Sur le téléphone : TBL2 (match -> langues), tbL2(m), tbLg(m,tour,épreuve). Un tel match commence ses épreuves avec tb_begin_l2.
+{
+Object.assign(T.fr,{hyTbN:"🇫🇷\u2060🇬🇧\u00a0Deux\u00a0langues",hyTbSql:"Impossible pour l'instant : le script deux-langues-tour-par-tour.sql n'a pas encore été lancé dans Supabase."});
+Object.assign(T.en,{hyTbN:"🇫🇷\u2060🇬🇧\u00a0Both\u00a0languages",hyTbSql:"Not possible yet: the script deux-langues-tour-par-tour.sql hasn't been run in Supabase."});
+T.fr.rTB+="<p>🇫🇷🇬🇧 <b>Deux langues</b> : en créant le match, tu peux mélanger le français et l'anglais, à égalité pour les Chasses aux mots. La langue de chaque épreuve est tirée au hasard, la même pour vous deux, et tu la découvres juste avant de jouer. Le Sprint final enchaîne 4 mots dans une langue, puis 4 dans l'autre. Pas de calcul mental dans ces matchs.</p>";
+T.en.rTB+="<p>🇫🇷🇬🇧 <b>Both languages</b>: when you create the match, you can mix French and English, with as many Word Hunts in each. The language of each round is drawn at random, the same for both of you, and you find out just before playing. Final Sprint gives you 4 words in one language, then 4 in the other. No mental maths in these matches.</p>";
+document.head.insertAdjacentHTML("beforeend","<style>#tbLg [data-tl=\"2\"]{grid-column:1/-1}#tbAnn .hyB{margin:0 0 12px}.tbt .hyT,.l3tl .hyT{min-width:26px;height:19px;font-size:11px;padding:0 4px}.tbe h3 .hyT{margin-left:4px}.spR .hyT{min-width:24px;height:18px;font-size:11px;padding:0 3px;border-radius:5px;margin-right:5px}.spT:has(.hyT) .spR>span:first-child{white-space:nowrap}</style>");
+
+// ----- langues de mes matchs, chargées avec la liste -----
+const TBLK="nmTbL2";let l2Ok=false;try{const o=JSON.parse(localStorage.getItem(TBLK)||"{}");if(o&&typeof o==="object"&&!Array.isArray(o))TBL2=o}catch(e){}
+const l2Sv=()=>{try{localStorage.setItem(TBLK,JSON.stringify(TBL2))}catch(e){}};
+async function l2Load(){l2Ok=false;if(!ME||!sb||!SESS)return false;try{const r=await sb.rpc("tb_l2_list");if(r.error)return l2Ok=ssNoFn(r.error);const o={};(r.data||[]).forEach(x=>o[x.id]=x.lgs);TBL2=o;l2Sv();return l2Ok=true}catch(e){return false}}
+tbLoad=(o=>async function(){const p=l2Load(),r=await o.apply(this,arguments);await p;return r})(tbLoad);
+
+// ----- nouveau match : 3e choix de langue -----
+$("tbLg").insertAdjacentHTML("beforeend",'<button class="btn" data-tl="2"><span></span><small></small></button>');
+{const b=document.querySelector('#tbLg [data-tl="2"]');b.onclick=()=>{tbNw.l="2";drawTbNew()};
+ drawTbNew=(o=>function(){const r=o.apply(this,arguments);b.querySelector("span").textContent=t("dic2");b.querySelector("small").textContent=t("hy2S");return r})(drawTbNew)}
+tbCreate=(o=>async function(f,k,l,nm,msgId,fin){if(l!=="2")return o.apply(this,arguments);
+ if(fin===undefined&&msgId==="tbNMsg")fin=tbNw.fn==="s"?"s"+tbSsN:tbNw.fn;if(!["d","sn","sx"].includes(fin))fin="w";
+ const say=m=>{if(msgId)am(msgId,m);else modal(t("tbT"),"<p>"+esc(m)+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);return null},r=await sb.rpc("tb_create_l2",{p_friend:f,p_kind:k,p_fin:fin});
+ if(r.error){if(ssNoFn(r.error))return say(t("hyTbSql"));throw r.error}
+ const x=(r.data||[])[0]||{};if(x.status==="ok"&&x.id){TBL2[x.id]=x.lgs;l2Sv();if(fin[0]==="s")TBSS[x.id]=fin[1];toast(t("tbSent",nm));nfAskSoon();return x.id}
+ return say(x.status==="full"?t("tbFull"):x.status==="fullfr"?t("tbFullFr",nm):x.status==="notfriend"?t("tbNotFr",nm):x.status==="auth"?t("eAuth"):t("eGen"))})(tbCreate);
+
+// ----- page du match : langues des tours déjà joués (celles des tours à venir restent secrètes) -----
+tbPlan=(o=>function(st,names,m,k){if(!m||!k||!tbL2(m))return o.apply(this,arguments);const g=st.split(""),L0=g.map((x,i)=>tbLg(m,k,i)),p=[],i=g.indexOf("l"),n=g.filter(x=>x==="l").length;
+ if(g.includes("c"))p.push("🔢 "+t("tbPlanC"));if(n)p.push("🔤 "+t(n>1?"tbPlanL2":"tbPlanL")+" "+hyTg(L0[i]));
+ const d=g.map((x,j)=>TBDF.includes(x)?j:-1).filter(j=>j>-1);if(d.length)p.push("🎯 "+(names?d.map(j=>t("m"+g[j].toUpperCase())+" "+hyTg(L0[j])).join(" + "):(d.length>1?t("tbPlanDn",d.length):t("tbPlanD1"))+" "+d.map(j=>hyTg(L0[j])).join(" ")));
+ const w=g.indexOf("w");if(w>-1)p.push("🏁 "+t("tbPlanW")+" "+hyTg(L0[w])+" "+hyTg(hyOt(L0[w])));return p.join(" + ")})(tbPlan);
+
+// ----- avant l'épreuve : la langue, annoncée avant de la commencer (quitter ici ne coûte rien) -----
+$("tbAG").insertAdjacentHTML("afterend",'<div id="hyBa" class="hyB hide"></div>');
+const l2Ban=(l,g)=>{const e=$("hyBa");e.className="hyB "+(l?hyC(l):"hide");e.innerHTML=l?"<b>"+(l==="en"?"EN":"FR")+"</b><span>"+t((g==="v"?"hyV":"hyD")+l)+"</span>":""};
+tbAnnShow=(o=>function(m,i){const r=o.apply(this,arguments);l2Ban(tbLg(m,m.tour,i),tbSt(m)[m.tour-1][i]);return r})(tbAnnShow);
+tnAnnShow=(o=>function(){const r=o.apply(this,arguments);l2Ban(null);return r})(tnAnnShow);
+let l2Re=0;// on revient dans un tour déjà commencé : la langue est rappelée
+tbPlay=(o=>function(){l2Re=1;return o.apply(this,arguments)})(tbPlay);
+tbBegin=(o=>async function(m,i){const s=this,a=arguments,re=l2Re;l2Re=0;
+ // sans la liste des langues à jour, on ne commence pas : on pourrait se tromper de langue
+ if(!l2Ok&&ME&&sb&&SESS){modal(t("tbT"),"<p>"+t("frLoad")+"</p>",[]);if(!await l2Load())return modal(t("oops"),"<p>"+t("tbNetB")+"</p>",[{l:t("ok"),c:"p",f:closeModal}]);closeModal()}
+ const st=tbSt(m)[m.tour-1].split(""),g=st[i],l=tbLg(m,m.tour,i);if(!l||g!=="l"&&g!=="w")return o.apply(s,a);
+ const ld=hyLoad(),go=async()=>{modal(t("tbT"),"<p>"+t("loading")+"</p>",[]);try{await ld}catch(e){}return o.apply(s,a)},lg=st.map((x,j)=>tbLg(m,m.tour,j));if(re&&i)lg[i-1]=null;
+ const A0=hyAn(st,lg,i);if(!A0)return go();const an=()=>hyShow(A0,2200,go,true);
+ if(g==="w"&&!tbY(m)&&!wSeen()){mode="w";return wIntro(an)}an()})(tbBegin);
+ssTbCand=(o=>async function(m,g,i){const l=tbLg(m,m.tour,i);if(!l)return o.apply(this,arguments);if(g==="l")return{g,l:tbLetters(l),lg:l};if(g!=="w")return dfGen(g,l);
+ if(!await tbSsLoad())throw new Error("net");const y=tbY(m);if(!y)return{g,rounds:hySprint(l).rounds};const G=hySuper(y,l);return{g,y,th:G.th,th2:G.th2,rounds:G.rounds}})(ssTbCand);
+
+// ----- fin d'une épreuve : la langue de la suivante -----
+results=(o=>function(){const x=tbx&&!tbx.tn&&tbx.l2?tbx:null,r=o.apply(this,arguments);try{if(x&&tbx===x){const m=tbRow(x.id),i=x.idx+1,l=m&&i<x.n?tbLg(m,x.tour,i):null,b=$("next");
+  if(l&&!b.querySelector(".hyT"))b.innerHTML=esc(b.textContent.replace(/\s*▶\s*$/,""))+" "+hyTg(l)+" ▶"}}catch(e){}return r})(results);
+tbLgT=(m,k,i,g)=>{const l=tbLg(m,k,i);return l?" "+(g==="w"?hyTg(l)+" "+hyTg(hyOt(l)):hyTg(l)):""};
+tbWdT=l=>l?hyTg(l):"";
+}
 window.NMHY={hyPlan,hySprint,hySuper,hyAn,HYTH,hyLoad,get cf(){return hyCf}};
 try{applyLang()}catch(e){}
 }
