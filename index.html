@@ -14662,4 +14662,66 @@ dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
   return ok(w[0],dfN(e[0]),V.p)&&ok(w[1],dfN(e[2]),V.c)
  }catch(e){}return false})(dfCheck);
 </script>
+<script>
+// ===== Thème (30/12/2026) : autres bonnes réponses acceptées (FR et EN) =====
+// Mots justes mais absents des listes : prénoms, villes, pluriels, etc. (CHARLIE, LENS, OGRES…), trouvés en passant tous les
+// tirages possibles au crible. Clé : titre du thème → mots acceptés en plus. Règle inchangée : deux mots du thème avec les 10 lettres.
+// Ces mots ne servent jamais à faire un tirage et ne s'affichent pas comme solution : DFT, dfSet et dfPairs ne changent pas.
+const DFTALT={
+ fr:{
+  "Les légumes":"crosnes",
+  "Les animaux de la ferme":"mulet",
+  "Les couleurs":"grenat",
+  "Les capitales":"juba manama",
+  "Les villes de France":"lens langres vernon antony clichy vire revel nyons die",
+  "Les prénoms":"aline alix alexis amelie anais anthony ariane arnaud boris camilo carla carole charlie claude cleo daniel denise desire didier edith elena ella eloise elodie emile esther evan eve gabin helena ilan isaure jonas lena leonie leonce lilian lilou lise lisa loane loic luce lucien maelle malo marina marine marion mathis matteo melina nadia nadine nael nino nolan olga perrine rachel raoul regis remi renaud renee romane roxane ruben sandra selena simone solene teo ugo valerie yoann elias elina eline karim ali amir amine samir liam sam neil iris lara laure leane lia maia mona nais nola rosa soren thea vera irma ivo milo marin mario",
+  "Les vêtements":"veston",
+  "Les moyens de transport":"autobus",
+  "La mythologie grecque et romaine":"leda ariane charon cephee selene dice",
+  "Les fleuves et rivières":"aisne loing oudon drave negro",
+  "La météo":"nuees orages",
+  "Les contes et légendes":"reines ogres loups betes nains elfes mages",
+  "Le petit-déjeuner":"crepes sucres fruits pommes cacaos toasts tasses bacons sirops",
+  "Le jardin":"graines vers jets sols pots bacs",
+  "L'informatique":"bus",
+  "La préhistoire":"chasseur",
+  "La forêt":"aulne",
+  "La pêche":"sardine",
+  "Les verbes de la cuisine":"parer"},
+ en:{
+  "Birds":"raptor",
+  "Colours":"ocher madder",
+  "Capital cities":"juba manama",
+  "US states and cities":"enid revere ames",
+  "First names":"agnes alan allen alma amelie andrea andrew anne annie ashton aubrey barney bella billy bryan carol celia charlie claire dawn dean declan delia doreen doris elena elias elijah elliot elsa fiona gary gene graham hilary hope howard imogen jackie jade jean jemma joe june katie lance lauren lea leah leslie linda lisa lydia lyla maddie marie marion mila miles mina mona monica myra pete phyllis rachel ray rhys rosa rosie ross sandy saul sean selina shane sharon sheila sidney steve viola",
+  "Musical instruments":"pianos organs flutes banjos violas cellos bugles sitars tablas kazoos bongos congas shawms",
+  "Clothes":"coats jean sock boot shoe pant clog vests gowns robes capes saris kilts togas suits belts veils",
+  "The human body":"hearts nails breast bowel armpit penis",
+  "Drinks":"hock",
+  "Transport":"airbus minicab minivan sub",
+  "Greek and Roman myths":"erato naiad oread tyche muses",
+  "Rivers":"segura nith",
+  "Games":"polo",
+  "English-language writers":"seth ford",
+  "Jewellery":"chains tiaras crowns cameos charms pearls medals clasps jewels",
+  "School":"rulers chairs boards chalks papers paints pupils grades essays globes tutors",
+  "Cinema":"short",
+  "Christmas":"trees stars snows angels scarfs frosts robins choirs cribs",
+  "Breakfast":"cereals mueslis yogurts butters muffins waffles kippers coffees bananas",
+  "Comic book characters":"nebula",
+  "The garden":"shear borders hoes trowels barrows manures nettles spades hedges patios fences snails aphids mowers gnomes swings tulips robins tiller weeder",
+  "Mountains":"poles ledges climber",
+  "Computers":"bus",
+  "Holidays":"tents hotels pools trips hikes tours",
+  "Music words":"tone",
+  "Football":"spot",
+  "Love":"eros",
+  "The building site":"sander slater hoist"}};
+dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
+ try{if(!d||d.g!=="t"||!Array.isArray(d.l))return false;const e=(DFT[d.lg]||[])[d.th],x=e&&(DFTALT[d.lg]||{})[e[0]];if(!x)return false;
+  const w=norm(String(a||"")).replace(/[^a-z ]/g,"").trim().split(/\s+/);if(w.length!==2||w[0]===w[1])return false;
+  const S=dfSet(d.lg,d.th),X=x.split(" "),ok=v=>S.has(v)||X.includes(v);
+  return ok(w[0])&&ok(w[1])&&key(w[0]+w[1])===key(d.l.join(""))
+ }catch(e){}return false})(dfCheck);
+</script>
 </body></html>
