@@ -14724,4 +14724,22 @@ dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
   return ok(w[0])&&ok(w[1])&&key(w[0]+w[1])===key(d.l.join(""))
  }catch(e){}return false})(dfCheck);
 </script>
+<script>
+// ===== Orthographe, lot du 30/12/2026 : formes qui s'entendent pareil acceptées (FR et EN) =====
+// Le joueur n'a que le son : en français, RYTHMES s'entend comme RYTHME. Pluriels acceptés pour les 450 mots de la liste, sauf ceux
+// de SANS (invariables, infinitifs, SOUPIRAIL → soupiraux…). Puis verbes homophones, orthographe de 1990, et homophones ou variantes en anglais.
+// Volontairement refusés, car ce sont les fautes que le défi piège : CAPPUCINO, COROLAIRE, CALENDER, CHAMPAIGN, MINISCULE, SUPERCEDE, BROCOLI (EN).
+// La réponse affichée reste celle de la liste ; les listes et les tirages ne changent pas.
+{const add=(lg,w,v)=>{const D=DFALT.s[lg]||(DFALT.s[lg]={});D[w]=[...new Set((D[w]||[]).concat(v))]};
+ const SANS="acquerir interrompre immediatement dorenavant aujourdhui soupirail acquiescer accommoder aggraver exasperer embarrasser apprehender harceler solennel professionnel occasionnel exceptionnel enrhume abasourdi".split(" ");
+ const PL={rougegorge:["rougesgorges"],porcepic:["porcsepics"],camaieu:["camaieux","camaieus"]};
+ DFSP.fr.slice(0,450).forEach(e=>{const w=dfN(e[0]);if(!SANS.includes(w)&&!/[sxz]$/.test(w))add("fr",w,PL[w]||[w+"s"])});
+ "asphyxie catastrophe rythme pyramide metamorphose choregraphie anesthesie gangrene oxygene apostrophe calligraphie consonne concurrence cylindre diphtongue eclipse orchestre palissade parachute silhouette ankylose crypte gouache hypotheque paraffine syllabe".split(" ").forEach(w=>add("fr",w,[w+"nt"]));
+ const F={accueil:"accueille accueilles accueillent",recueil:"recueille recueilles recueillent",zigzag:"zigzague zigzagues zigzaguent",
+  alambic:"alambique alambiques alambiquent",ricochet:"ricochais ricochait ricochaient",courrier:"couriez courriez",zodiaque:"zodiac zodiacs",
+  nenuphar:"nenufars",zephyr:"zephirs",joaillier:"joailler joaillers",eczema:"exema exemas",saccharine:"saccarine saccarines"};
+ const E={humorous:"humerus",wield:"wheeled",villain:"villein",pharaoh:"faro",guarantee:"guaranty",correspondence:"correspondents",
+  sergeant:"serjeant",liquefy:"liquify",chameleon:"chamaeleon",bougainvillea:"bougainvillaea"};
+ for(const w in F)add("fr",w,F[w].split(" "));for(const w in E)add("en",w,E[w].split(" "));}
+</script>
 </body></html>
