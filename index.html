@@ -2434,15 +2434,15 @@ function mpOnAns(p){const R=MP.R;if(!p||!p.a||R.ph!=="play"||p.rid!==R.rid||!R.i
 function mpPgSend(){const p={rid:MP.R.rid,d:Object.keys(MP.ans)};MP.pg=p;mpSend("pg",p);mpWaitRefresh()}
 function mpCheckDone(){const R=MP.R;if(R.ph!=="play"||(R.d&&dfIs(R.d.g)&&R.mo!=="g"))return;if(R.ids.filter(id=>id===MID||(R.pl[id]&&R.pl[id].on)).every(id=>MP.ans[id]))mpPublish()}
 const mpInv=(g,x)=>x.m||(g==="c"?x.r>=9999:!x.r);
-function mpPublish(){const R=MP.R;if(R.ph!=="play")return;clearTimeout(MP.dlt);if(R.mo==="g")return gpPublish();const g=R.d.g,q=R.mo==="q";
+function mpPublish(){const R=MP.R;if(R.ph!=="play")return;clearTimeout(MP.dlt);if(R.mo==="g")return gpPublish();const g=R.d.g,q=R.mo==="q",sp=q&&g==="w"&&spOn();
  const rows=R.ids.filter(id=>R.pl[id]).map(id=>{const a=MP.ans[id];return a?{id,n:R.pl[id].n,...a}:{id,n:R.pl[id].n,p:0,r:g==="c"?9999:0,x:"",t:0,m:1}});
- const key=x=>{const v=mpInv(g,x);return q?[v?1:0,g==="c"?x.r:-x.r,v?0:x.t]:[x.m?1:0,-x.p,x.t]};
+ const key=x=>{const v=mpInv(g,x);return q?[v?1:0,g==="c"?x.r:sp?-x.p:-x.r,v?0:x.t]:[x.m?1:0,-x.p,x.t]};
  rows.sort((a,b)=>{const A=key(a),B=key(b);for(let k=0;k<3;k++)if(A[k]!==B[k])return A[k]-B[k];return 0});
  rows.forEach((x,i)=>{const pv=rows[i-1];x.pos=i&&(q?key(pv).join()===key(x).join():pv.p===x.p)?pv.pos:i+1});
  const before={};if(!q)mpStand().forEach(z=>before[z.id]=z.pos);
  if(!q)rows.forEach(x=>{if(R.pl[x.id])R.pl[x.id].tot+=x.p});
  const mv={};if(!q&&R.i>0)mpStand().forEach(z=>{if(before[z.id])mv[z.id]=before[z.id]-z.pos});
- R.last={g,i:R.i,rid:R.rid,rows,mv};R.ph=q||R.i>=mpN()-1?"end":"res";mpPush()}
+ R.last={g,i:R.i,rid:R.rid,rows,mv};if(sp)R.last.sp=1;R.ph=q||R.i>=mpN()-1?"end":"res";mpPush()}
 // déroulement de la manche (chaque joueur sur son téléphone)
 function mpDraw(){const R=MP.R;mpAbortLocal();mode="l";dl=R.dl;ld=R.ld.slice();nv=R.nv;nc=R.nc;if(!ld.length)MP.ldn=0;
  $("vcRow").classList.remove("hide");setStage();rdS();if(!MP.host)$("vow").disabled=$("con").disabled=true;
@@ -2487,7 +2487,7 @@ function mpResShow(){const R=MP.R,Z=R.last;if(!Z)return R.ph==="pick"?mpPickShow
  $("mrT").textContent=q?t("mpQ")+" · "+t("m"+g.toUpperCase()):(end?t("partyEnd")+" · ":"")+t("round",Z.i+1,mpN())+" · "+t("m"+g.toUpperCase());
  let w="";if(end){const top=q?Z.rows.filter(x=>x.pos===1&&!mpInv(g,x)):mpStand(1).filter(x=>x.pos===1&&x.tot>0),nm=andJ(top.map(x=>x.n));if(top.length)w=top.length>1?t("mpTie",nm):t(q?"mpWinQ":"mpWin",nm)}
  $("mrW").innerHTML=w?'<div class="win">'+esc(w)+"</div>":"";
- const own=MP.html[Z.rid],row=x=>'<div class="res'+(g==="w"?" wp":"")+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+esc(x.n)+(on(x.id)?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+(x.m?t("mpMiss"):rkVal(g,{result:x.r,detail:x.x},true))+"</b>"+(q?(mpInv(g,x)?"":" · "+fmtT(x.t)):" · +"+x.p+" "+t("pts"))+"</span>"+(g==="w"&&!x.m?wpH({r:x.r,x:x.x}):"")+"</div>";
+ const own=MP.html[Z.rid],row=x=>'<div class="res'+(g==="w"?" wp":"")+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+esc(x.n)+(on(x.id)?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+(x.m?t("mpMiss"):rkVal(g,{result:x.r,detail:x.x},true))+"</b>"+(q?(mpInv(g,x)?"":(Z.sp?" · "+x.p+" "+t("pts"):"")+" · "+fmtT(x.t)):" · +"+x.p+" "+t("pts"))+"</span>"+(g==="w"&&!x.m?wpH({r:x.r,x:x.x}):"")+"</div>";
  let b=(own?'<h3 class="ct">'+esc(own.why)+"</h3>"+own.html:'<h3 class="ct">'+t("solT")+"</h3>"+mpSol())+"<h3>"+t("mpRoundRes")+"</h3>"+Z.rows.map((x,i)=>dtTag(R.mo==="g"?gpRow(x,g):row(x),dtHas(g,x.x,x.m),"mrw",i)).join("")+(Z.rows.some(x=>dtHas(g,x.x,x.m))?'<p class="dnote dtH">'+t("dtHint")+"</p>":"");
  if(!q){const s=mpStand(end);b+="<h3>"+t(end?"mpFinal":"mpProv")+"</h3>"+s.map(x=>'<div class="res'+(x.id===MID?" me":"")+'"><span class="rn"><b>'+x.pos+".</b>"+(Z.mv?gpMv(Z,x.id):"")+esc(x.n)+(x.on?"":"<small> · "+t("mpOffl")+"</small>")+'</span><span class="rv"><b>'+x.tot+" "+t("pts")+"</b></span></div>").join("")}
  if(end&&MP.played[R.gid])b+='<p class="dnote" id="mrSave" style="margin-top:10px">'+(ME?MP.saved[R.gid]==="ok"?"✓ "+t("mpSaved"):"":t("mpNoSave"))+"</p>";
@@ -13865,7 +13865,7 @@ let dtTok=0;
 function dtWords(R,k,w){const v=w?swP(w,R.map(r=>r.w)):null;let n=0;
  const h=R.map((r,i)=>{const ok=k>>i&1,m=ok&&v&&v[i]&&v[i]!==r.w?v[i]:"";if(ok)n++;
   return'<div class="ewr'+(ok?" d":" dtx")+'"><span class="exn'+(ok?" y":"")+'">'+r.w.length+"</span>"+(m?'<div class="ewm"><span class="dtw">'+esc(m.toUpperCase())+"</span><em>"+t("a3Gw")+" <b>"+esc(r.w.toUpperCase())+"</b></em></div>":'<span class="dtw">'+esc(r.w.toUpperCase())+"</span>")+"<small>"+(ok?"✓":"✗")+"</small></div>"}).join("");
- return'<p class="dtV" data-dtk="'+dtTok+'"><b>'+t("words",n)+'</b></p><div class="ewl">'+h+"</div>"}
+ return'<p class="dtV" data-dtk="'+dtTok+'"><b>'+t("words",n)+(n?" · "+t("spLet",spLet(R.map(r=>r.w.length),k)):"")+'</b></p><div class="ewl">'+h+"</div>"}
 // q : {w:"liste"} ou {c:contexte, me, n:pseudo}
 dtShow=(o=>function(m,x,nm,cx,q){const k=m==="w"?wDec(x):null,R=cx&&cx.rounds;if(k===null||!R)return o.apply(this,arguments);
  const tok=++dtTok,W=R.map(r=>r.w),pick=rows=>{const z=(rows||[]).find(y=>q.me?y.me:!y.me&&y.n===q.n);return z&&z.w},
@@ -17058,5 +17058,43 @@ tout de suite|now,instantly,directly
 function dvAlt(lg,w){if(!DVALC[lg]){const M=DVALC[lg]=new Map();DVALT[lg].trim().split("\n").forEach(l=>{const p=l.split("|");M.set(p[0],p[1].split(","))})}return DVALC[lg].get(w)}
 dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
  try{if(!d||d.g!=="v")return false;const lg=d.lg==="en"?"en":"fr",x=dvAlt(lg,d.w);return !!x&&dvOk({lg,a:x},a)}catch(e){}return false})(dfCheck);
+</script>
+<style>
+/* 31/12/2026 : podium du Sprint final, une ligne de plus pour les lettres */
+.pod.spP .pb{padding-block:6px}.pod.spP .p1 .pb{height:114px}.pod.spP .p2 .pb{height:94px}.pod.spP .p3 .pb{height:82px}.pod.spP .pb small s{text-decoration:none;font-weight:800}
+</style>
+<script>
+// ===== 31/12/2026 : classement des Sprints finals =====
+// Partie du jour, à partir du 31/12/2026 : nombre de mots, puis nombre de lettres, puis temps. L'ordre vient de Supabase (script
+// sprint-lettres.sql) ; ici, seulement l'affichage des lettres. Les journées d'avant gardent l'ancienne règle (mots, puis temps).
+// Duels et Partie rapide en salon (Sprint final et Super Sprint final) : nombre de points (1 par lettre), puis temps. Un duel créé
+// avant le 31/12 n'a pas la marque pt : il garde l'ancienne règle.
+const SPD="2026-12-31",spOn=()=>pToday()>=SPD;
+Object.assign(T.fr,{spLet:"{n} lettres",spPt1:"1 point",spPtN:"{n} points",spDu:"Classement aux points : 1 par lettre des mots trouvés"});
+Object.assign(T.en,{spLet:"{n} letters",spPt1:"1 point",spPtN:"{n} points",spDu:"Ranked on points: 1 per letter of the words found"});
+function spLet(L,k){let n=0;L.forEach((v,i)=>{if(k>>i&1)n+=v});return n}
+// ----- classement du jour -----
+let spRk=0;
+rkVal=(o=>function(m,x,open){const r=o.apply(this,arguments);if(!spRk||m!=="w"||!x||!x.result)return r;const k=wDec(x.detail);if(k===null)return r;
+ return r+(spRk===2?"<br><s>":" · ")+t("spLet",spLet([5,6,7,8,5,6,7,8],k))+(spRk===2?"</s>":"")})(rkVal);
+a3Rk=(o=>function(list,m,open){if(m!=="w"||!open||!RKD||RKD.list!==list||RKD.day<SPD)return o.apply(this,arguments);
+ try{spRk=2;const h=o.apply(this,arguments);return h.replace('<div class="pod">','<div class="pod spP">').replace(/<br><s>([^<]*)<\/s><\/b> · /g," · $1</b><br>")}finally{spRk=0}})(a3Rk);
+// ----- duels -----
+chBuild=(o=>function(){const r=o.apply(this,arguments);if(r&&r.g==="w"&&spOn())r.pt=1;return r})(chBuild);
+const spDu=(g,A,B)=>g==="w"&&!!(A&&A.pt||B&&B.pt);
+chCmp=(o=>function(g,A,B){if(!spDu(g,A,B))return o.apply(this,arguments);const a=A.r?A.s|0:0,b=B.r?B.s|0:0;if(a!==b)return a>b?1:-1;return!a||A.t===B.t?0:A.t<B.t?1:-1})(chCmp);
+chVerd=(o=>function(g,A,B,you){if(!spDu(g,A,B)||!you)return o.apply(this,arguments);const c=chCmp(g,A,B),d=Math.abs((A.r?A.s|0:0)-(B.r?B.s|0:0));if(!c)return t("chTie");
+ return d?t(c>0?"chWin":"chLose",B.n,d===1?t("spPt1"):t("spPtN",d)):t(c>0?"chWinT":"chLoseT",B.n,fmtT(Math.abs(A.t-B.t)))})(chVerd);
+chDuelH=(o=>function(g,A,B,you){if(!spDu(g,A,B))return o.apply(this,arguments);
+ // Super Sprint final : le grand score du duel est en points
+ const y=ssDu&&you,h=y?o.call(this,g,{...A,r:A.r?A.s|0:0},{...B,r:B.r?B.s|0:0},you):o.apply(this,arguments);return h+'<p class="dnote" style="margin-top:8px">'+esc(t("spDu"))+"</p>"})(chDuelH);
+// ----- règles -----
+{const R=(l,k,a,b)=>{const v=T[l][k];if(typeof v!=="string"||!v.includes(a)){try{console.warn("Règles, passage introuvable : "+l+"."+k)}catch(e){}return}T[l][k]=v.replace(a,()=>b)};
+ R("fr","rD","au nombre de mots trouvés au Sprint final. En cas d'égalité","au nombre de mots trouvés au Sprint final (à nombre de mots égal, celui qui a le plus de lettres). En cas d'égalité");
+ R("en","rD","number of words found in Final Sprint. Ties are","number of words found in Final Sprint (with the same number of words, the most letters). Ties are");
+ R("fr","rML","une seule manche ; à égalité, le plus rapide passe devant.","une seule manche (le Sprint final se classe aux points, 1 par lettre) ; à égalité, le plus rapide passe devant.");
+ R("en","rML","a single round; on a tie, the fastest comes first.","a single round (Final Sprint is ranked on points, 1 per letter); on a tie, the fastest comes first.");
+ R("fr","rDU","🏅 À résultat égal, le plus rapide l'emporte.","🏅 Au Sprint final, c'est le nombre de points qui compte (1 par lettre). À résultat égal, le plus rapide l'emporte.");
+ R("en","rDU","🏅 On equal results, the fastest wins.","🏅 In Final Sprint, points decide (1 per letter). On equal results, the fastest wins.")}
 </script>
 </body></html>
