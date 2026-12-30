@@ -14621,4 +14621,17 @@ window.NMHY={hyPlan,hySprint,hySuper,hyAn,HYTH,hyLoad,get cf(){return hyCf}};
 try{applyLang()}catch(e){}
 }
 </script>
+<script>
+// ===== Le mot code (30/12/2026) : autres bonnes réponses acceptées (FR et EN) =====
+// Certaines réponses collaient aux 4 indices et aux lettres du tirage, mais étaient refusées (BUBBLE pour BUBBLES,
+// POLICE pour POLICIER…). Elles s'ajoutent à DFALT sans remplacer les variantes déjà en place.
+// Pluriels : seulement les mots dont le tirage contient un S en leurre (les indices ne disent pas singulier ou pluriel).
+// La réponse affichée reste celle de la liste ; les listes et les tirages ne changent pas.
+{const add=(g,lg,o)=>{const D=DFALT[g][lg];for(const k in o)D[k]=[...new Set((D[k]||[]).concat(o[k]))]};
+ const pl=ws=>Object.fromEntries(ws.map(w=>[w,[w+"s"]]));
+ add("h","fr",{policier:["police"],sculpteur:["sculpture"],maitresse:["maitre","maitres"],meteorite:["meteore"],samourai:["samurai"],cascadeur:["cascade"]});
+ add("h","fr",pl(["gardien","eclair","tetine","cratere","martien","cricket","peloton","banquise","detroit","cortege","fraction","tempura","bouffon"]));
+ add("h","en",{bubbles:["bubble"],fireworks:["firework"],noodles:["noodle"],dominoes:["domino"]});
+ add("h","en",pl(["rocket","crater","casino","rattle","lollipop","campfire","kestrel","poodle","hammock","toboggan","chalet","haircut","wrestler","geyser","sparkler","tagine","samosa","tempura"]));}
+</script>
 </body></html>
