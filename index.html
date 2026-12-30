@@ -14646,4 +14646,20 @@ try{applyLang()}catch(e){}
  add("h","en",{staircase:["stairs"],yoghurt:["yogurt"],medallist:["medalist"],cauldron:["caldron"],moussaka:["mousaka"],
   narwhal:["narwal","narwhale"],biryani:["biriani","biriyani"],shawarma:["shwarma"],smoothie:["smoothy"]});}
 </script>
+<script>
+// ===== Mots gigognes (30/12/2026) : autres bonnes réponses acceptées (FR et EN) =====
+// Certains mots collaient à la définition et aux lettres du tirage, mais étaient refusés (ROCHE pour ROCHER, CHAIR pour CHAIRMAN…).
+// Clé : réponse de la liste (sans accents ni espaces) → [variantes]. p = nom propre, c = nom commun. Il faut toujours trouver les deux mots.
+// La réponse affichée reste celle de la liste ; les listes et les tirages ne changent pas.
+const DFUALT={
+ fr:{p:{},c:{zombie:["zombi"],rocher:["roche","roc"],canard:["cane"]}},
+ en:{p:{basel:["basle"],bern:["berne"],canute:["cnut"]},
+     c:{zombie:["zombi"],service:["serve"],chairman:["chair"],chicken:["hen"],cobweb:["web"],bazaar:["bazar"],kebab:["kabab"]}}};
+dfCheck=(o=>function(d,a){if(o.apply(this,arguments))return true;
+ try{if(!d||d.g!=="u")return false;const V=DFUALT[d.lg],e=dfU(d);if(!V||!e)return false;
+  const w=norm(String(a||"")).replace(/[^a-z ]/g,"").trim().split(/\s+/);if(w.length!==2)return false;
+  const ok=(x,r,T)=>x===r||(T[r]||[]).includes(x);
+  return ok(w[0],dfN(e[0]),V.p)&&ok(w[1],dfN(e[2]),V.c)
+ }catch(e){}return false})(dfCheck);
+</script>
 </body></html>
