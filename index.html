@@ -1046,7 +1046,7 @@ function genT(p,R=Math.random){for(let k=0;k<3000;k++){const a=sh(p,R),n=3+Math.
 const lockC=b=>["undo","rst"].forEach(id=>$(id).disabled=b);
 const setTg=(d,k)=>{$("tg").innerHTML=d.map((x,i)=>"<b"+(i===k?' class="rl"':"")+">"+x+"</b>").join("")};
 function startC(){mode="c";clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(timer);over=true;const tok=++ctok;chArm();
- if(mpr){P=MP.R.d.P.slice();tgt=MP.R.d.tgt}else if(tbx){P=tbx.d.P.slice();tgt=tbx.d.tgt}else if(cmx){P=cmx.d.P.slice();tgt=cmx.d.tgt}else if(daily){const g=genDaily(daily.day,"c");P=g.P;tgt=g.tgt}else if(chl&&chl.opp){P=chl.opp.P.slice();tgt=chl.opp.T}else{const g=ncDraw(Math.random,NCW);P=g.P;tgt=g.tgt;if(chl){chl.P=P.slice();chl.T=tgt}}items=P.map(v=>({v,u:0}));lines=[];sa=sz=so=null;cl=true;bv=null;score=0;shown=0;rv=true;ctu=false;
+ if(mpr){P=MP.R.d.P.slice();tgt=MP.R.d.tgt}else if(tbx){P=tbx.d.P.slice();tgt=tbx.d.tgt}else if(cmx){P=cmx.d.P.slice();tgt=cmx.d.tgt}else if(daily){const g=genDaily(daily.day,"c");P=g.P;tgt=g.tgt}else if(chl&&chl.opp){P=chl.opp.P.slice();tgt=chl.opp.T}else{const g=ncDraw(Math.random,ncxOn()?NCXS:NCW);P=g.P;tgt=g.tgt;if(chl){chl.P=P.slice();chl.T=tgt}}items=P.map(v=>({v,u:0}));lines=[];sa=sz=so=null;cl=true;bv=null;score=0;shown=0;rv=true;ctu=false;
  setStage();show("cGame");ghOn();$("ctime").textContent=dur.c?fmt(dur.c):"∞";$("ctime").classList.remove("low");msg("","","cmsg");lockC(true);setTg([0,0,0]);rdC();revealC(tok)}
 async function revealC(tok){
  for(let i=0;i<6;i++){await wait(i?550:700);if(tok!==ctok)return;shown=i+1;sfx(A.clic);rdC()}
@@ -2574,7 +2574,7 @@ function chDel(i){chPut(chGet().filter(x=>x.i!==i))}
 const chFind=i=>chGet().find(x=>x.i===i);
 function chSave(e){const a=chGet().filter(x=>x.i!==e.i);a.push(e);chPut(a)}
 // manche en cours : défi reçu (opp) ou manche enregistrée pour pouvoir défier quelqu'un
-function chArm(){if(chl&&chl.opp&&!chl.go){chl.go=1;return}chl=!party&&!daily&&!mpr&&!trn&&!tbx&&!cmx?{g:mode,dl:mode==="c"?null:dl,ev:[],t0:0,lt:0}:null}
+function chArm(){if(chl&&chl.opp&&!chl.go){chl.go=1;return}chl=!party&&!daily&&!mpr&&!trn&&!tbx&&!cmx&&!ncxOn()?{g:mode,dl:mode==="c"?null:dl,ev:[],t0:0,lt:0}:null}
 function chScr(ws){const r=rngOf("dcdl-defi|"+ws.join(","));return ws.map(w=>({w,l:scr(w,r),done:0}))}
 function startChL(){clearTimeout(tmo);clearTimeout(dtm);stopM();clearInterval(timer);over=true;best="";tried="";const tok=++ctok,L0=chl.opp.l.split("");ld=[];nv=nc=10;
  $("vcRow").classList.add("hide");setStage();rdS();$("drawH").textContent=t("chDraw",chl.opp.n);$("dmsg").textContent="";show("drawP");
@@ -7376,7 +7376,7 @@ function cmLbl(i,g){const k=CMST[i];if(k==="c")return t("nC");if(k==="a")return 
 function cmDayL(s){const[y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString(L==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}
 function cmLeftS(n){const p=pParts(new Date()),sec=cmDays(pToday(),cmLast(n))*86400+86400-(+p.hour*3600+ +p.minute*60+ +p.second);if(sec<=0)return"";
  const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),mn=Math.max(1,Math.floor(sec%3600/60));return d?t("cmDH",d,h):t("cmHM",h,mn)}
-function cmCand(i,lg,s,avoid){const k=CMST[i],X=CM.lv==="x";if(k==="c")return ncCm(s,X);
+function cmCand(i,lg,s,avoid){const k=CMST[i],X=CM.lv==="x";if(k==="c")return ncCm(s,X,i,lg);
  if(k==="a"){const S=lg==="en"?W:F,a=S[CML[i]],w=a[Math.floor(Math.random()*a.length)];return{g:"a",w,l:X?cmLeur(w,lg):scr(w)}}
  const df=cmDf(s,lg),av=avoid==null?[]:[].concat(avoid);let g=df[cmDi(i)];
  if(av.indexOf(g)>=0){const L=cmDL(s);g=L.find(x=>av.indexOf(x)<0&&df.indexOf(x)<0)||L.find(x=>av.indexOf(x)<0)||g}return g==="k"&&+s===1?dfGenK0():dfGen(g,lg)}
@@ -7807,7 +7807,7 @@ function ixGate(g,go){const K=IX[g],o=ixGet();if(!K||mpr||cmx||!o||o[g])return f
  modal("📖 "+t("m"+K),'<p class="dnote" style="margin:0 0 6px">'+t("ixFirst")+"</p>"+t("i"+K),[{l:t("wGot"),c:"p",f:ok}]);M.onclick=e=>{if(e.target.id==="modal")ok()};return true}
 {const o=startL;startL=function(){const a=arguments;if(ixGate("l",()=>startL.apply(this,a)))return;return o.apply(this,a)}}
 {const o=startDL;startDL=function(){const a=arguments;if(ixGate("l",()=>startDL.apply(this,a)))return;return o.apply(this,a)}}
-{const o=startC;startC=function(){const a=arguments;if(ixGate("c",()=>startC.apply(this,a)))return;return o.apply(this,a)}}
+{const o=startC;startC=function(){const a=arguments;if(!ncxOn()&&ixGate("c",()=>startC.apply(this,a)))return;return o.apply(this,a)}}
 {const o=startDf;startDf=function(g){const a=arguments;if(ixGate(g,()=>startDf.apply(this,a)))return;return o.apply(this,a)}}
 // e-mail de bienvenue : envoyé une seule fois par la fonction Supabase « bienvenue » (la base garde la trace)
 function welc(u){try{if(!sb||!u||!u.email_confirmed_at||!NET||localStorage.getItem("fwwelc:"+u.id))return}catch(e){return}
@@ -9354,7 +9354,8 @@ try{rvCm=(o=>function(){cmSetLv("n");return o.apply(this,arguments)})(rvCm)}catc
 
 // ----- chiffres en expert : le calcul en une ligne -----
 const XPC={tk:[]};
-const xpOn=()=>!!(cmx&&cmx.xp&&mode==="c");
+var ncx=null;const ncxOn=()=>!!(ncx&&mode==="c"&&!cmx&&!mpr&&!tbx&&!daily&&!party&&!(chl&&chl.opp));// ncx : partie Expert en solo (31/12/2026)
+const xpOn=()=>!!(mode==="c"&&(cmx?cmx.xp:ncxOn()));
 const xpTxt=()=>XPC.tk.map(x=>x.k==="n"||x.k==="o"?x.v:x.k).join(" ");
 function xpR(){if(!xpOn())return;items.forEach(x=>x.u=0);XPC.tk.forEach(x=>{if(x.k==="n"&&items[x.i])items[x.i].u=1});sa=sz=so=null;rdC();
  $("xpS").innerHTML=esc(xpTxt())+(cl||over?"":" <i>|</i>")}
@@ -9831,10 +9832,10 @@ xnEval=function(){const V={},need=new Set(),val=k=>k==null?null:k.p!=null?items[
  for(const L of XN.ln){let x=val(L.a),y=val(L.b),r=null;if(x!=null&&y!=null){if((L.o==="−"||L.o==="÷")&&x<y){const z=x;x=y;y=z}
    r=L.o==="+"?x+y:L.o==="−"?x-y:L.o==="×"?x*y:y?x/y:NaN;if(!(r>0)||!Number.isInteger(r))r=null}V[L.id]=r;if(r==null&&need.has(L.id))bad=1}
  return{v:XN.ans&&!bad?val(XN.ans):null,V}};
+const xnSnap=()=>{const r=xnEval(),vv=k=>k.p!=null?items[k.p].v:r.V[k.l];
+ return{v:r.v==null?null:r.v,ln:XN.ln.map((L,i)=>{let a=xnTx(L.a),b=xnTx(L.b);const x=vv(L.a),y=vv(L.b);if((L.o==="−"||L.o==="÷")&&x!=null&&y!=null&&x<y){const z=a;a=b;b=z}return{x:XNL[i],a,o:L.o,b,r:r.V[L.id]}}),ans:XN.ans?xnTx(XN.ans):""}};
 $("xpOk").onclick=()=>{if(!xpOn()||cl||over)return;XN.arm=false;if(!XN.ans){msg(t("xnNoAns"),"ko","cmsg");return xpR()}
- const r=xnEval(),vv=k=>k.p!=null?items[k.p].v:r.V[k.l];
- cmx.xpN={ln:XN.ln.map((L,i)=>{let a=xnTx(L.a),b=xnTx(L.b);const x=vv(L.a),y=vv(L.b);if((L.o==="−"||L.o==="÷")&&x!=null&&y!=null&&x<y){const z=a;a=b;b=z}return{x:XNL[i],a,o:L.o,b,r:r.V[L.id]}}),ans:xnTx(XN.ans)};
- bv=r.v==null?null:r.v;if(bv===tgt)bt=Math.min(dEl(),45000);cEnd()};
+ const N=xnSnap();(cmx||ncx).xpN=N;bv=N.v;if(bv===tgt)bt=cmx?Math.min(dEl(),45000):Math.min(performance.now()-RT0,dur.c?dur.c*1000:1/0);cEnd()};
 // libellé du bouton : Valider en Expert, Terminer sinon
 startC=(o=>function(){const r=o.apply(this,arguments);try{$("cdone").textContent=t(cmx&&cmx.xp?"xpOk":"done")}catch(e){}return r})(startC);
 Object.assign(T.fr,{
@@ -17096,5 +17097,119 @@ chDuelH=(o=>function(g,A,B,you){if(!spDu(g,A,B))return o.apply(this,arguments);
  R("en","rML","a single round; on a tie, the fastest comes first.","a single round (Final Sprint is ranked on points, 1 per letter); on a tie, the fastest comes first.");
  R("fr","rDU","🏅 À résultat égal, le plus rapide l'emporte.","🏅 Au Sprint final, c'est le nombre de points qui compte (1 par lettre). À résultat égal, le plus rapide l'emporte.");
  R("en","rDU","🏅 On equal results, the fastest wins.","🏅 In Final Sprint, points decide (1 per letter). On equal results, the fastest wins.")}
+</script>
+<style>
+/* 31/12/2026 : Nombre cible Expert en solo */
+#cGame.cxp #xpA.au{min-height:60px;padding-top:7px;padding-bottom:7px;align-content:center}#cGame.cxp #xpA.au.fil{box-shadow:0 0 0 3px #4cd68a}.xnAu{flex-basis:100%;font-size:12px;color:var(--mut);font-weight:700}
+.ncH{text-align:center;color:var(--mut);font-size:14px;line-height:1.4;margin:0 0 14px}
+.ncBi{background:#0e1a30;border-radius:14px;padding:12px 14px;margin:4px 0 14px;text-align:center;font-size:14px;font-weight:700;line-height:1.45;color:var(--mut)}.ncBi b{display:block;color:var(--ac);font-weight:900}
+.ncCa{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:6px 8px 6px 10px;margin:0 0 6px;border-radius:12px;background:var(--card);font-size:18px;font-weight:800}.ncCa span{flex:1}.ncCa i{font-style:normal;min-width:76px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:9px;background:var(--ac);color:#14233f;font-weight:900;display:flex;align-items:center;justify-content:center}.ncCa i.x{background:#0e1a30;color:var(--ko)}
+</style>
+<script>
+// ===== 31/12/2026 : Nombre cible Expert en solo (Partie rapide et Entraînement) ; Course des as Expert à partir de la saison 6 =====
+// Solo : ncx (déclaré avec xpOn) est rempli quand la partie est en Expert. Compte exact toujours possible, une seule tentative,
+// pas de points : trouvé (avec le temps) ou raté. Rien n'est envoyé aux statistiques : le bilan reste sur le téléphone (NC_BK).
+// Course des as Expert, à partir de NX_S (saison 6) : case Réponse remplie d'office et 4 comptes de 2, 3, 3 et 4 opérations, mélangés.
+const NX_S="2027-01-11",NC_LK="nmNcLv",NC_BK="nmNcBil",NC_SK="nmNcSeen",NCXS=[0,25,50,25,0,0];
+const nxNew=s=>cmFirst(+s)>=NX_S,xnA=()=>xpOn()&&(cmx?nxNew(cmx.s):true);
+Object.assign(T.fr,{ncLvT:"Choisis ton niveau",ncLvN:"Normal",ncLvX:"Expert",ncLvNs:"les résultats s'affichent",ncLvXs:"calcul de tête, résultats cachés",
+ ncHn:"Les résultats de tes calculs s'affichent.",ncHx:"Calcul de tête : les résultats restent cachés. Une seule tentative.",
+ ncD45:"comme dans la Course des as",ncD90:"pour prendre le temps de calculer",ncD0:"sans chrono, pour apprivoiser les lettres",
+ ncBi:"Ton bilan en Expert",ncBi1:"{n} réussi sur {m}",ncBiN:"{n} réussis sur {m}",ncBiR:"record en 45 s : {n}",
+ xnAuF:"remplie toute seule · touche pour changer",xnAuE:"se remplit avec ton dernier résultat",ncW1:"Une seule tentative",
+ ncOk:"Trouvé !",ncKo:"Raté !",ncNear:"à {n} du compte : en Expert, il faut tomber juste",ncBad:"calcul impossible",ncNone:"aucune réponse validée",ncLate:"Tu avais trouvé, mais sans toucher Valider à temps !",ncCalc:"Ton calcul",
+ ncXT:"Nombre cible Expert",
+ ncXB:"<p>Tu calcules <b>de tête</b> : chaque résultat devient une lettre (a, b, c, d, e), que tu touches ensuite comme une plaque.</p>"+
+  '<div class="xnEx"><div>75 × 4 = <b class="xnB">a</b></div><div>a + 8 = <b class="xnB">b</b></div><div>Réponse : <b class="xnB">b</b></div></div>'+
+  "<p><b>La case Réponse se remplit toute seule</b> avec ton dernier résultat. Pour en choisir un autre, touche la case, puis la lettre.</p><p><b>Aucune indication avant Valider</b>, et une seule tentative. Le compte exact est toujours possible.</p>",
+ ncXD:"<p><b>45 secondes</b> en Partie rapide. En Entraînement, tu choisis la durée.</p>",
+ ncAcX:"<p>Six plaques et un nombre à trouver, <b>de tête</b> : tu calcules comme au niveau normal, mais chaque résultat devient une lettre (a, b, c, d, e) et <b>sa valeur reste cachée</b>.</p><p><b>La case Réponse se remplit toute seule</b> avec ton dernier résultat. Pour en choisir un autre, touche la case, puis la lettre. Aucune indication avant Valider.</p><p>⚠️ Une seule tentative : si le compte n'est pas exact, tu prends le temps maximum.</p><p>⏱ 45 secondes maximum.</p>",
+ nc6T:"🆕 La case Réponse se remplit toute seule",nc6B:"<p>En Nombre cible Expert, la case <b>Réponse</b> prend maintenant <b>ton dernier résultat</b>. Il ne te reste plus qu'à toucher <b>Valider</b>.</p><p>Pour choisir un autre résultat, touche la case, puis sa lettre.</p>"});
+Object.assign(T.en,{ncLvT:"Choose your level",ncLvN:"Normal",ncLvX:"Expert",ncLvNs:"results are shown",ncLvXs:"mental maths, results hidden",
+ ncHn:"The results of your calculations are shown.",ncHx:"Mental maths: results stay hidden. One attempt only.",
+ ncD45:"as in the Aces' Race",ncD90:"to take your time",ncD0:"no timer, to get used to the letters",
+ ncBi:"Your Expert record",ncBi1:"{n} found out of {m}",ncBiN:"{n} found out of {m}",ncBiR:"best time in 45 s: {n}",
+ xnAuF:"filled in for you · tap to change",xnAuE:"fills in with your last result",ncW1:"One attempt only",
+ ncOk:"Found it!",ncKo:"Missed!",ncNear:"{n} away: in Expert, only the exact target counts",ncBad:"impossible calculation",ncNone:"no answer submitted",ncLate:"You had it, but didn't tap Submit in time!",ncCalc:"Your calculation",
+ ncXT:"Expert Target Number",
+ ncXB:"<p>You calculate <b>in your head</b>: each result becomes a letter (a, b, c, d, e), which you then tap like a tile.</p>"+
+  '<div class="xnEx"><div>75 × 4 = <b class="xnB">a</b></div><div>a + 8 = <b class="xnB">b</b></div><div>Answer: <b class="xnB">b</b></div></div>'+
+  "<p><b>The Answer box fills in by itself</b> with your last result. To choose another one, tap the box, then the letter.</p><p><b>No hints before Submit</b>, and one attempt only. There is always an exact answer.</p>",
+ ncXD:"<p><b>45 seconds</b> in Quick play. In Training, you choose the time.</p>",
+ ncAcX:"<p>Six tiles and a target, <b>in your head</b>: calculate as in the normal level, but each result becomes a letter (a, b, c, d, e) and <b>its value stays hidden</b>.</p><p><b>The Answer box fills in by itself</b> with your last result. To choose another one, tap the box, then the letter. No hints before Submit.</p><p>⚠️ One attempt only: if it isn't exact, you get the maximum time.</p><p>⏱ 45 seconds maximum.</p>",
+ nc6T:"🆕 The Answer box fills in by itself",nc6B:"<p>In Expert Target Number, the <b>Answer</b> box now takes <b>your last result</b>. All you have to do is tap <b>Submit</b>.</p><p>To choose another result, tap the box, then its letter.</p>"});
+
+// ----- case Réponse remplie d'office : toujours la dernière ligne, sauf si le joueur en choisit une autre -----
+const xnLast=()=>{const n=XN.ln.length;return n?{l:XN.ln[n-1].id}:null};
+xnCommit=(o=>function(){const n=XN.ln.length,r=o.apply(this,arguments);if(xnA()&&XN.ln.length>n)XN.ans=xnLast();return r})(xnCommit);
+xnDel=(o=>function(){const r=o.apply(this,arguments);if(xnA()&&!XN.ans)XN.ans=xnLast();return r})(xnDel);
+xnTap=(o=>function(k){if(!XN.arm||!xnA())return o.apply(this,arguments);if(cl||over)return;msg("","","cmsg");XN.arm=false;if(xnFree(k)&&!xnInCur(k))XN.ans=k;xpR()})(xnTap);
+$("xpA").onclick=(o=>function(e){if(!xnA())return o.call(this,e);if(cl||over)return;msg("","","cmsg");XN.arm=!XN.arm;xpR()})($("xpA").onclick);
+xpR=(o=>function(){const r=o.apply(this,arguments);if(!xpOn())return r;const A=$("xpA"),a=xnA();A.classList.toggle("au",a);A.classList.toggle("fil",a&&!!XN.ans);
+ if(a&&!XN.arm)A.insertAdjacentHTML("beforeend",'<small class="xnAu">'+esc(t(XN.ans?"xnAuF":"xnAuE"))+"</small>");return r})(xpR);
+// toucher Valider ou Terminer pendant l'arrivée des plaques ne met plus fin à l'épreuve (solo Expert ; Course des as, Normal et Expert, dès maintenant)
+$("cdone").onclick=(o=>function(e){if(rv&&(cmx||ncxOn()))return;return o.call(this,e)})($("cdone").onclick);
+
+// ----- Course des as Expert : ordre des 4 comptes, au hasard mais fixé par la saison et la langue -----
+const nxOrd=(s,lg)=>sh([2,3,3,4],rngOf("cmxnc|"+s+"|"+lg));
+ncCm=(o=>function(s,X,i,lg){if(!X||!nxNew(s))return o.apply(this,arguments);return{g:"c",...ncDraw(Math.random,NCX,nxOrd(s,lg)[CMST_X.slice(0,i).filter(k=>k==="c").length])}})(ncCm);
+cmAnnShow=(o=>function(i){const s=CM.s||cmCur();if(CM.lv!=="x"||CMST[i]!=="c"||!nxNew(s))return o.apply(this,arguments);
+ let was=true;try{was=!!localStorage.getItem("nmXnSeen2")}catch(e){}
+ const F=T[L],k0=F.cmAcX,k1=F.xnB,k2=F.xnT;F.cmAcX=F.ncAcX;F.xnB=F.ncXB;F.xnT=F.ncXT;let r;try{r=o.apply(this,arguments)}finally{F.cmAcX=k0;F.xnB=k1;F.xnT=k2}
+ try{if(!localStorage.getItem("nmXnSeen3")){localStorage.setItem("nmXnSeen3","1");if(was&&$("modal").classList.contains("hide"))modal(t("nc6T"),t("nc6B"),[{l:t("xnOk"),c:"p",f:closeModal}])}}catch(e){}return r})(cmAnnShow);
+
+// ----- solo : lancement -----
+const ncLvGet=()=>{try{return localStorage.getItem(NC_LK)==="x"?"x":"n"}catch(e){return"n"}},ncLvPut=v=>{try{localStorage.setItem(NC_LK,v)}catch(e){}};
+const ncBil=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(NC_BK)||"null")}catch(e){}return{n:o&&o.n|0||0,k:o&&o.k|0||0,b:o&&+o.b||0}};
+function ncBilH(){const b=ncBil();return b.n?'<div class="ncBi"><b>'+t("ncBi")+"</b>"+esc(t(b.k===1?"ncBi1":"ncBiN",b.k,b.n)+(b.b?" · "+t("ncBiR",fmtT(b.b)):""))+"</div>":""}
+// explications à la première partie Expert, puis lancement
+function ncFirst(go){let s=true;try{s=!!localStorage.getItem(NC_SK);localStorage.setItem(NC_SK,"1")}catch(e){}
+ if(s)return go();modal(t("ncXT"),t("ncXB")+t("ncXD"),[{l:t("xnOk"),c:"p",f:()=>{closeModal();go()}}])}
+// un autre jeu lancé, ou la partie quittée : on sort de l'Expert
+document.addEventListener("click",e=>{if(e.target.closest("[data-m],[data-tm],[data-cm],[data-p],[data-ssgo],#resn,#resq,#chDf,.dfOpen"))ncx=null},true);
+quitGame=(o=>function(){const r=o.apply(this,arguments);ncx=null;return r})(quitGame);
+// Partie rapide : le niveau sur un deuxième écran, comme la langue pour Chasse aux mots
+$("freeP").insertAdjacentHTML("afterend",'<section id="ncLvP" class="pg hide"><h2 id="ncLvH"></h2><div id="ncLvB"></div><button class="btn mb" id="ncLvK"></button></section>');HBP.add("ncLvP");
+function ncLvR(){$("ncLvH").textContent=t("ncLvT");$("ncLvK").textContent=t("back");
+ $("ncLvB").innerHTML=["n","x"].map(v=>'<button class="btn p mb" data-nclv="'+v+'"><span>'+t(v==="x"?"ncLvX":"ncLvN")+'</span><small class="sub">'+t(v==="x"?"ncLvXs":"ncLvNs")+"</small></button>").join("")+ncBilH()}
+$("ncLvK").onclick=()=>show("freeP");
+const ncQ=x=>{party=null;trn=null;daily=null;chl=null;chNav=false;dfNav=false;dur={l:30,c:45};mode="c";ncx=x?{}:null;startC()};
+$("ncLvB").onclick=e=>{const b=e.target.closest("[data-nclv]");if(!b)return;b.dataset.nclv==="x"?ncFirst(()=>ncQ(1)):ncQ(0)};
+document.querySelector("#freeP [data-m=c]").onclick=()=>{ncLvR();show("ncLvP")};
+// Entraînement : le niveau au-dessus de la durée, comme la langue pour Chasse aux mots
+$("durLgW").insertAdjacentHTML("afterend",'<div id="durNcW" class="hide"><p style="text-align:center;color:var(--mut)" id="durNcQ"></p><div class="row tabs" id="durNc"><button class="btn" data-dnc="n"></button><button class="btn" data-dnc="x"></button></div><p class="ncH" id="durNcH"></p></div>');
+$("durB").insertAdjacentHTML("afterend",'<div id="durNcB"></div>');
+const ncDu=()=>trn==="c"&&!durDf;
+function durNcR(){const on=ncDu(),x=ncLvGet()==="x";$("durNcW").classList.toggle("hide",!on);$("durNcB").innerHTML=on&&x?ncBilH():"";if(!on)return;
+ $("durNcQ").textContent=t("ncLvT");$("durNcH").textContent=t(x?"ncHx":"ncHn");all("#durNc [data-dnc]").forEach(b=>{b.textContent=t(b.dataset.dnc==="x"?"ncLvX":"ncLvN");b.classList.toggle("on",(b.dataset.dnc==="x")===x)});
+ all("#durB [data-du]").forEach(b=>{const v=+b.dataset.du;b.innerHTML="<span>"+esc(v?t("secs",v):t("inf"))+"</span>"+(x?'<small class="sub">'+t("ncD"+v)+"</small>":"")})}
+$("durNc").onclick=e=>{const b=e.target.closest("[data-dnc]");if(b){ncLvPut(b.dataset.dnc);durNcR()}};
+$("durB").addEventListener("click",e=>{const b=e.target.closest("[data-du]");if(!b||!ncDu())return;if(ncLvGet()!=="x"){ncx=null;return}
+ let s=true;try{s=!!localStorage.getItem(NC_SK)}catch(x){}if(!s){e.stopPropagation();return ncFirst(()=>b.click())}ncx={}},true);
+onShow=(o=>function(id){const r=o.apply(this,arguments);try{if(id==="durP")durNcR();else if(id==="ncLvP")ncLvR()}catch(e){}return r})(onShow);
+
+// ----- solo : la manche -----
+startC=(o=>function(){const X=ncx&&ncxOn();if(X){ncx={};xnReset()}const r=o.apply(this,arguments);if(X){$("cdone").textContent=t("xpOk");$("xpW").textContent=t("ncW1");xpR()}return r})(startC);
+gMode=(o=>function(){const r=o.apply(this,arguments);if(r&&ncxOn())r.tx+=" · "+t("ncLvX");return r})(gMode);
+plMk=(o=>function(){return ncxOn()?null:o.apply(this,arguments)})(plMk);
+const ncTm=ms=>ms<60000?fmtT(ms):fmtCM(ms);
+cEnd=(o=>function(){if(!ncxOn())return o.apply(this,arguments);if(over)return;cl=true;
+ // temps écoulé : on montre quand même le calcul commencé
+ const late=!ncx.xpN;if(late)ncx.xpN=xnSnap();const N=ncx.xpN,v=late?null:bv,ok=v!==null&&v===tgt,s=solve(P,tgt),near=late&&N.v===tgt;score=ok?10:0;
+ const cap=ok?"":near?t("ncLate"):late?t("ncNone"):v===null?t("ncBad"):t("ncNear",Math.abs(tgt-v)),sv=ok||!near?v:N.v;
+ const calc=N.ln.map(l=>'<div class="ncCa"><b class="xnB">'+l.x+"</b><span>"+esc(l.a)+" "+l.o+" "+esc(l.b)+" =</span>"+(l.r==null?'<i class="x">✗</i>':"<i>"+l.r+"</i>")+"</div>").join("");
+ {const b=ncBil();b.n++;if(ok){b.k++;if(dur.c===45&&(!b.b||bt<b.b))b.b=Math.max(1,Math.round(bt))}try{localStorage.setItem(NC_BK,JSON.stringify(b))}catch(e){}}
+ results(t(ok?"ncOk":late&&ctu?"timeUp":"ncKo"),'<div class="ewc"><div class="ecr"><div><small>'+t("a3Tg")+"</small>"+a3T(tgt,"n")+"</div><div><small>"+t("a3Mine")+"</small>"+(sv===null?a3T("?","e"):a3T(sv,ok?"":"w"))+"</div></div>"+(cap?'<span class="ecap y">'+esc(cap)+"</span>":"")+"</div>"+
+  (calc?'<div class="exh"><b>'+t("ncCalc")+"</b></div>"+calc+(N.ans&&N.ln.length&&N.ans!==N.ln[N.ln.length-1].x?'<p class="xnRa" style="text-align:center">'+t("xnAns")+" <b>"+esc(N.ans)+"</b></p>":""):"")+
+  (ok?"":'<div class="exh" style="margin-top:14px"><b>'+t("a3Sol")+'</b></div><div class="esol">'+solHTML(s)+"</div>")+ncBilH());
+ const f=$("final"),tx=ok?"✓ "+ncTm(bt):"✗";f.textContent=tx;f.dataset.a3=tx;f.classList.remove("ok","z","ko","tx");f.classList.add(ok?"ok":"ko")})(cEnd);
+
+// ----- règles et nouveautés -----
+{const X={fr:["<p>🎓 <b>Niveau Expert</b> (Partie rapide et Entraînement) : chaque résultat devient une lettre et reste caché, tout se calcule de tête. La case Réponse se remplit avec ton dernier résultat ; touche-la pour choisir une autre lettre. Une seule tentative, et le compte exact est toujours possible.</p>",
+  "à la fin, tu choisis la lettre de ta réponse","la case Réponse se remplit avec ton dernier résultat, et tu peux choisir une autre lettre"],
+ en:["<p>🎓 <b>Expert level</b> (Quick play and Training): each result becomes a letter and stays hidden, so it's all mental maths. The Answer box fills in with your last result; tap it to choose another letter. One attempt only, and there is always an exact answer.</p>",
+  "at the end, you choose the letter of your answer","the Answer box fills in with your last result, and you can choose another letter"]};
+ for(const l of["fr","en"]){for(const k of["iC","rC"])T[l][k]+=X[l][0];if(pToday()>=NX_S)for(const k of["iCM","rCM"])T[l][k]=T[l][k].split(X[l][1]).join(X[l][2])}}
+NW0.push({d:"2026-12-31",e:"🎓",t:"Nombre cible Expert en solo",b:"Tu peux maintenant t'exercer au **niveau Expert de Nombre cible**, dans **Partie rapide** et dans **Entraînement**.\n\n• Calcul **de tête** : chaque résultat devient une lettre et reste caché.\n• **La case Réponse se remplit toute seule** avec ton dernier résultat.\n• Une seule tentative, et le compte exact est toujours possible.\n• En Entraînement : 45 secondes, 90 secondes ou infini.\n\nLa case Réponse automatique arrive aussi dans la **Course des as Expert**, à partir de la saison du lundi 11 janvier."});
 </script>
 </body></html>
